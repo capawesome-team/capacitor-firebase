@@ -70,11 +70,40 @@ This can be useful if you encounter dependency conflicts with other plugins in y
 
 ### iOS
 
-On **iOS 14 and later**, see [Set up your Firebase project](https://firebase.google.com/docs/app-check/ios/app-attest-provider#project-setup) and follow the instructions to set up your app correctly.
+On iOS, the plugin uses the default provider of the Firebase SDK. On a device, this is DeviceCheck. On a simulator, it is the debug provider from version `12.15.0` of the Firebase SDK. The `debugToken` option of the `initialize(...)` method has no effect on iOS.
 
-On **iOS 13**, see [Set up your Firebase project](https://firebase.google.com/docs/app-check/ios/devicecheck-provider#project-setup) and follow the instructions to set up your app correctly.
+See [Set up your Firebase project](https://firebase.google.com/docs/app-check/ios/devicecheck-provider#project-setup) and follow the instructions to set up your app correctly. Make sure that the private key (\*.p8) you upload to Firebase has `DeviceCheck` selected as a service.
 
-Make sure that the private key (\*.p8) you upload to Firebase has `DeviceCheck` selected as a service.
+#### App Attest and debug provider
+
+To use App Attest or the debug provider, set your own provider factory and configure Firebase in your `AppDelegate.swift` (usually `ios/App/App/AppDelegate.swift`):
+
+```swift
+import FirebaseAppCheck
+import FirebaseCore
+
+class MyAppCheckProviderFactory: NSObject, AppCheckProviderFactory {
+    func createProvider(with app: FirebaseApp) -> AppCheckProvider? {
+        #if targetEnvironment(simulator)
+        return AppCheckDebugProvider(app: app)
+        #else
+        return AppAttestProvider(app: app)
+        #endif
+    }
+}
+```
+
+Then set the provider factory before Firebase is configured:
+
+```swift
+func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
+    AppCheck.setAppCheckProviderFactory(MyAppCheckProviderFactory())
+    FirebaseApp.configure()
+    return true
+}
+```
+
+For App Attest, see [Set up your Firebase project](https://firebase.google.com/docs/app-check/ios/app-attest-provider#project-setup) and follow the instructions to set up your app correctly.
 
 #### Swift Package Manager
 
@@ -380,7 +409,7 @@ the Firebase Console for your project: XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX
 
 ### Which attestation providers does this plugin use?
 
-On Android, the plugin uses the [Play Integrity](https://firebase.google.com/docs/app-check/android/play-integrity-provider#project-setup) provider. On iOS, it uses [App Attest](https://firebase.google.com/docs/app-check/ios/app-attest-provider#project-setup) on iOS 14 and later and [DeviceCheck](https://firebase.google.com/docs/app-check/ios/devicecheck-provider#project-setup) on iOS 13. On the Web, it uses [reCAPTCHA v3](https://firebase.google.com/docs/app-check/web/recaptcha-provider#project-setup) by default, but you can also pass a `ReCaptchaEnterpriseProvider` or `CustomProvider` instance via the `provider` option.
+On Android, the plugin uses the [Play Integrity](https://firebase.google.com/docs/app-check/android/play-integrity-provider#project-setup) provider. On iOS, it uses [DeviceCheck](https://firebase.google.com/docs/app-check/ios/devicecheck-provider#project-setup), unless you set your own provider factory (see [App Attest and debug provider](#app-attest-and-debug-provider)). On the Web, it uses [reCAPTCHA v3](https://firebase.google.com/docs/app-check/web/recaptcha-provider#project-setup) by default, but you can also pass a `ReCaptchaEnterpriseProvider` or `CustomProvider` instance via the `provider` option.
 
 ### How can I test App Check on emulators and other unverified devices?
 
