@@ -88,7 +88,7 @@ public class FirebaseMessaging {
     }
 
     public void isSupported(@NonNull NonEmptyResultCallback<IsSupportedResult> callback) {
-        IsSupportedResult result = new IsSupportedResult(true);
+        IsSupportedResult result = new IsSupportedResult(isGooglePlayServicesInstalled());
         callback.success(result);
     }
 

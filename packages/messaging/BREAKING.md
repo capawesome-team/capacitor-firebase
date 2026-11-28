@@ -39,6 +39,10 @@ Things to know about `subscribeToTopic` and `unsubscribeFromTopic`:
 - On a device without Google Play services, the call rejects with `Google Play services are not available on this device.`
 - If your app sets the `firebaseMessagingVersion` variable itself, use `26.0.2` or later. With an older version, a topic call can stay open for good, for example when the server refuses it or when it starts without a network.
 
+### `isSupported` on Android
+
+On Android, `isSupported` now returns `false` on a device without Google Play services. Before, it always returned `true`.
+
 ## Version 8.x.x
 
 ### Capacitor 8

@@ -50,7 +50,8 @@ export interface FirebaseMessagingPlugin {
   /**
    * Checks if all required APIs exist.
    *
-   * Always returns `true` on Android and iOS.
+   * On Android, returns `false` if Google Play services are not installed.
+   * Always returns `true` on iOS.
    *
    * @since 0.3.1
    */
