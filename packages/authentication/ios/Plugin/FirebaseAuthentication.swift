@@ -817,7 +817,10 @@ public typealias AuthStateChangedObserver = () -> Void
             self.facebookAuthProviderHandler = FacebookAuthProviderHandler(self)
         }
         if config.providers.contains(ProviderId.google) {
-            self.googleAuthProviderHandler = GoogleAuthProviderHandler(self, useAppCheck: config.useAppCheckForGoogleSignIn)
+            self.googleAuthProviderHandler = GoogleAuthProviderHandler(self)
+            if config.useAppCheckForGoogleSignIn {
+                self.googleAuthProviderHandler?.configureAppCheck()
+            }
         }
         if config.providers.contains(ProviderId.phone) {
             self.phoneAuthProviderHandler = PhoneAuthProviderHandler(self)

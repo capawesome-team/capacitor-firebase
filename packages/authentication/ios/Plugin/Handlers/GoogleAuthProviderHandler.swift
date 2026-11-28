@@ -10,12 +10,9 @@ class GoogleAuthProviderHandler: NSObject {
     let errorSdkNotIncluded = "The Google Sign-In SDK is not included in this build. Add the required CocoaPods subspec or Swift package trait."
     var pluginImplementation: FirebaseAuthentication
 
-    init(_ pluginImplementation: FirebaseAuthentication, useAppCheck: Bool) {
+    init(_ pluginImplementation: FirebaseAuthentication) {
         self.pluginImplementation = pluginImplementation
         super.init()
-        if useAppCheck {
-            configureAppCheck()
-        }
     }
 
     func signIn(call: CAPPluginCall) {
@@ -32,16 +29,18 @@ class GoogleAuthProviderHandler: NSObject {
         #endif
     }
 
-    private func configureAppCheck() {
+    func configureAppCheck() {
         #if RGCFA_INCLUDE_GOOGLE
-        if Bundle.main.object(forInfoDictionaryKey: "GIDClientID") == nil {
+        guard Bundle.main.object(forInfoDictionaryKey: "GIDClientID") != nil else {
             CAPLog.print("[FirebaseAuthentication] App Check for Google Sign-In requires the `GIDClientID` key in the Info.plist.")
+            return
         }
         #if targetEnvironment(simulator)
         if let apiKey = FirebaseApp.app()?.options.apiKey {
             GIDSignIn.sharedInstance.configureDebugProvider(withAPIKey: apiKey, completion: nil)
         }
         #endif
+        // On a simulator, this prepares the debug provider that was set above.
         GIDSignIn.sharedInstance.configure { error in
             guard let error = error else { return }
             CAPLog.print("[FirebaseAuthentication] Failed to configure App Check for Google Sign-In: \(error.localizedDescription)")
