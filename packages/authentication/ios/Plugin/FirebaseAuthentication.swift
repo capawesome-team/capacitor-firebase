@@ -4,8 +4,6 @@ import FirebaseCore
 import FirebaseAuth
 import AppTrackingTransparency
 
-public typealias AuthStateChangedObserver = () -> Void
-
 // swiftlint:disable type_body_length
 @objc public class FirebaseAuthentication: NSObject {
     private var appleAuthProviderHandler: AppleAuthProviderHandler?
@@ -491,16 +489,15 @@ public typealias AuthStateChangedObserver = () -> Void
         }
     }
 
-    @objc func confirmVerificationCode(_ options: ConfirmVerificationCodeOptions, completion: @escaping (Result?, Error?) -> Void) {
+    @objc public func confirmVerificationCode(
+        _ options: ConfirmVerificationCodeOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
         guard let phoneAuthProviderHandler = self.phoneAuthProviderHandler else {
-            completion(nil, RuntimeError(createProviderNotEnabledErrorMessage("Phone")))
+            completion(nil, CustomError.phoneProviderNotEnabled)
             return
         }
         phoneAuthProviderHandler.confirmVerificationCode(options, completion: completion)
-    }
-
-    func getConfig() -> FirebaseAuthenticationConfig {
-        return self.config
     }
 
     func getPlugin() -> FirebaseAuthenticationPlugin {
@@ -519,14 +516,6 @@ public typealias AuthStateChangedObserver = () -> Void
             return
         }
         rejectCall(savedCall, message: message, error: error)
-    }
-
-    func handlePhoneCodeSent(_ verificationId: String) {
-        plugin.handlePhoneCodeSent(verificationId)
-    }
-
-    func handlePhoneVerificationFailed(_ error: Error) {
-        plugin.handlePhoneVerificationFailed(error)
     }
 
     func handleSuccessfulLink(credential: AuthCredential, idToken: String?, nonce: String?, accessToken: String?, serverAuthCode: String?, displayName: String?, authorizationCode: String?) {
@@ -590,10 +579,10 @@ public typealias AuthStateChangedObserver = () -> Void
 
     @objc func linkWithCredential(
         credential: AuthCredential,
-        completion: @escaping (Result?, Error?) -> Void
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
     ) {
         guard let user = Auth.auth().currentUser else {
-            completion(nil, RuntimeError(plugin.errorNoUserSignedIn))
+            completion(nil, CustomError.noUserSignedIn)
             return
         }
         user.link(with: credential) { (authResult, error) in
@@ -650,11 +639,13 @@ public typealias AuthStateChangedObserver = () -> Void
         self.oAuthProviderHandler?.link(call: call, providerId: providerId)
     }
 
-    func linkWithPhoneNumber(_ options: LinkWithPhoneNumberOptions) throws {
+    @objc public func linkWithPhoneNumber(_ options: LinkWithPhoneNumberOptions, completion: @escaping (_ error: Error?) -> Void) {
         guard let phoneAuthProviderHandler = self.phoneAuthProviderHandler else {
-            throw RuntimeError(createProviderNotEnabledErrorMessage("Phone"))
+            completion(CustomError.phoneProviderNotEnabled)
+            return
         }
         phoneAuthProviderHandler.link(options)
+        completion(nil)
     }
 
     @objc func linkWithTwitter(_ call: CAPPluginCall) {
@@ -679,7 +670,7 @@ public typealias AuthStateChangedObserver = () -> Void
     @objc func signInWithCredential(
         _ options: SignInOptions,
         credential: AuthCredential,
-        completion: @escaping (Result?, Error?) -> Void
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
     ) {
         let skipNativeAuth = options.getSkipNativeAuth()
         if skipNativeAuth == true {
@@ -741,11 +732,13 @@ public typealias AuthStateChangedObserver = () -> Void
         self.oAuthProviderHandler?.signIn(call: call, providerId: providerId)
     }
 
-    func signInWithPhoneNumber(_ options: SignInWithPhoneNumberOptions) throws {
+    @objc public func signInWithPhoneNumber(_ options: SignInWithPhoneNumberOptions, completion: @escaping (_ error: Error?) -> Void) {
         guard let phoneAuthProviderHandler = self.phoneAuthProviderHandler else {
-            throw RuntimeError(createProviderNotEnabledErrorMessage("Phone"))
+            completion(CustomError.phoneProviderNotEnabled)
+            return
         }
         phoneAuthProviderHandler.signIn(options)
+        completion(nil)
     }
 
     @objc func signInWithTwitter(_ call: CAPPluginCall) {

@@ -12,14 +12,9 @@ import FirebaseAuth
 public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
     public let errorDeviceUnsupported = "Device is not supported. At least iOS 13 is required."
     public let errorNoUserSignedIn = "No user is signed in."
-    public let errorPhoneNumberMissing = "phoneNumber must be provided."
     public let errorProviderIdMissing = "providerId must be provided."
-    public let errorVerificationCodeMissing = "verificationCode must be provided."
-    public let errorVerificationIdMissing = "verificationId must be provided."
     public let identifier = "FirebaseAuthenticationPlugin"
     public let jsName = "FirebaseAuthentication"
-    public let phoneCodeSentEvent = "phoneCodeSent"
-    public let phoneVerificationFailedEvent = "phoneVerificationFailed"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "applyActionCode", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "confirmPasswordReset", returnType: CAPPluginReturnPromise),
@@ -84,6 +79,8 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
     public let tag = "FirebaseAuthentication"
     static let eventAuthStateChange = "authStateChange"
     static let eventIdTokenChange = "idTokenChange"
+    static let eventPhoneCodeSent = "phoneCodeSent"
+    static let eventPhoneVerificationFailed = "phoneVerificationFailed"
     private var config = FirebaseAuthenticationConfig()
     private var implementation: FirebaseAuthentication?
 
@@ -98,6 +95,14 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc public func notifyIdTokenChangeListeners(_ event: IdTokenChangeEvent) {
         self.notifyListeners(Self.eventIdTokenChange, data: event.toJSObject() as? [String: Any], retainUntilConsumed: true)
+    }
+
+    @objc public func notifyPhoneCodeSentListeners(_ event: PhoneCodeSentEvent) {
+        self.notifyListeners(Self.eventPhoneCodeSent, data: event.toJSObject() as? [String: Any], retainUntilConsumed: true)
+    }
+
+    @objc public func notifyPhoneVerificationFailedListeners(_ event: PhoneVerificationFailedEvent) {
+        self.notifyListeners(Self.eventPhoneVerificationFailed, data: event.toJSObject() as? [String: Any], retainUntilConsumed: true)
     }
 
     @objc func applyActionCode(_ call: CAPPluginCall) {
@@ -143,27 +148,19 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func confirmVerificationCode(_ call: CAPPluginCall) {
-        guard let verificationId = call.getString("verificationId") else {
-            call.reject(errorVerificationIdMissing)
-            return
-        }
-        guard let verificationCode = call.getString("verificationCode") else {
-            call.reject(errorVerificationCodeMissing)
-            return
-        }
-        let options = ConfirmVerificationCodeOptions(verificationId: verificationId, verificationCode: verificationCode)
+        do {
+            let options = try ConfirmVerificationCodeOptions(call)
 
-        implementation?.confirmVerificationCode(options, completion: { result, error in
-            if let error = error {
-                CAPLog.print("[", self.tag, "] ", error)
-                let code = FirebaseAuthenticationHelper.createErrorCode(error: error)
-                call.reject(error.localizedDescription, code)
-                return
-            }
-            if let result = result?.toJSObject() as? JSObject {
-                call.resolve(result)
-            }
-        })
+            implementation?.confirmVerificationCode(options, completion: { result, error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call, result)
+                }
+            })
+        } catch {
+            rejectCall(call, error)
+        }
     }
 
     @objc func createUserWithEmailAndPassword(_ call: CAPPluginCall) {
@@ -286,20 +283,6 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    @objc func handlePhoneCodeSent(_ verificationId: String) {
-        var result = JSObject()
-        result["verificationId"] = verificationId
-        notifyListeners(phoneCodeSentEvent, data: result, retainUntilConsumed: true)
-    }
-
-    @objc func handlePhoneVerificationFailed(_ error: Error) {
-        CAPLog.print("[", self.tag, "] ", error)
-        var result = JSObject()
-        result["message"] = error.localizedDescription
-        result["code"] = FirebaseAuthenticationHelper.createErrorCode(error: error)
-        notifyListeners(phoneVerificationFailedEvent, data: result, retainUntilConsumed: true)
-    }
-
     @objc func isSignInWithEmailLink(_ call: CAPPluginCall) {
         do {
             let options = try IsSignInWithEmailLinkOptions(call)
@@ -322,7 +305,7 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func linkWithEmailAndPassword(_ call: CAPPluginCall) {
         do {
-            let options = LinkWithEmailAndPasswordOptions(call, config: config)
+            let options = try LinkWithEmailAndPasswordOptions(call, config: config)
 
             try implementation?.linkWithEmailAndPassword(options, completion: { result, error in
                 if let error = error {
@@ -382,18 +365,18 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func linkWithPhoneNumber(_ call: CAPPluginCall) {
-        guard let phoneNumber = call.getString("phoneNumber") else {
-            call.reject(errorPhoneNumberMissing)
-            return
-        }
-        let options = LinkWithPhoneNumberOptions(phoneNumber: phoneNumber)
-
         do {
-            try implementation?.linkWithPhoneNumber(options)
-            call.resolve()
+            let options = try LinkWithPhoneNumberOptions(call, config: config)
+
+            implementation?.linkWithPhoneNumber(options, completion: { error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call)
+                }
+            })
         } catch {
-            CAPLog.print("[", self.tag, "] ", error)
-            call.reject(error.localizedDescription)
+            rejectCall(call, error)
         }
     }
 
@@ -557,7 +540,7 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func signInWithCustomToken(_ call: CAPPluginCall) {
         do {
-            let options = SignInWithCustomTokenOptions(call, config: config)
+            let options = try SignInWithCustomTokenOptions(call, config: config)
 
             try implementation?.signInWithCustomToken(options, completion: { result, error in
                 if let error = error {
@@ -633,19 +616,18 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func signInWithPhoneNumber(_ call: CAPPluginCall) {
-        let skipNativeAuth = call.getBool("skipNativeAuth", firebaseAuthenticationConfig().skipNativeAuth)
-        guard let phoneNumber = call.getString("phoneNumber") else {
-            call.reject(errorPhoneNumberMissing)
-            return
-        }
-        let options = SignInWithPhoneNumberOptions(skipNativeAuth: skipNativeAuth, phoneNumber: phoneNumber)
-
         do {
-            try implementation?.signInWithPhoneNumber(options)
-            call.resolve()
+            let options = try SignInWithPhoneNumberOptions(call, config: config)
+
+            implementation?.signInWithPhoneNumber(options, completion: { error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call)
+                }
+            })
         } catch {
-            CAPLog.print("[", self.tag, "] ", error)
-            call.reject(error.localizedDescription)
+            rejectCall(call, error)
         }
     }
 

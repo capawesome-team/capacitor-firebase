@@ -2,7 +2,7 @@ import Foundation
 import FirebaseAuth
 import Capacitor
 
-@objc class SignInResult: NSObject, Result {
+@objc public class SignInResult: NSObject, Result {
     let user: User?
     let credential: AuthCredential?
     let additionalUserInfo: AdditionalUserInfo?
@@ -19,7 +19,7 @@ import Capacitor
         self.additionalUserInfo = additionalUserInfo
     }
 
-    func toJSObject() -> AnyObject {
+    @objc public func toJSObject() -> AnyObject {
         return FirebaseAuthenticationHelper.createSignInResult(credential: credential, user: user, idToken: nil, nonce: nil, accessToken: nil, additionalUserInfo: additionalUserInfo) as AnyObject
     }
 }

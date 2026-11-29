@@ -14,16 +14,21 @@ enum CustomError: Error {
     case noUserSignedIn
     case oobCodeMissing
     case passwordMissing
+    case phoneNumberMissing
+    case phoneProviderNotEnabled
     case providerIdMissing
     case signInAnonymouslySkipNativeAuth
     case tenantIdMissing
     case tokenMissing
+    case verificationCodeMissing
+    case verificationIdMissing
 
     var code: String? {
         switch self {
         case .actionCodeSettingsMissing, .appNotFound, .customTokenSkipNativeAuth, .emailLinkMissing, .emailLinkSignInSkipNativeAuth, .emailMissing,
              .emailSignInSkipNativeAuth, .hostMissing, .newEmailMissing, .newPasswordMissing, .noUserSignedIn, .oobCodeMissing,
-             .passwordMissing, .providerIdMissing, .signInAnonymouslySkipNativeAuth, .tenantIdMissing, .tokenMissing:
+             .passwordMissing, .phoneNumberMissing, .phoneProviderNotEnabled, .providerIdMissing, .signInAnonymouslySkipNativeAuth,
+             .tenantIdMissing, .tokenMissing, .verificationCodeMissing, .verificationIdMissing:
             return nil
         }
     }
@@ -67,6 +72,13 @@ extension CustomError: LocalizedError {
             return NSLocalizedString("oobCode must be provided.", comment: "oobCodeMissing")
         case .passwordMissing:
             return NSLocalizedString("password must be provided.", comment: "passwordMissing")
+        case .phoneNumberMissing:
+            return NSLocalizedString("phoneNumber must be provided.", comment: "phoneNumberMissing")
+        case .phoneProviderNotEnabled:
+            return NSLocalizedString(
+                "Phone sign-in provider is not enabled. Make sure to add the provider to the 'providers' list in the Capacitor configuration.",
+                comment: "phoneProviderNotEnabled"
+            )
         case .providerIdMissing:
             return NSLocalizedString("providerId must be provided.", comment: "providerIdMissing")
         case .signInAnonymouslySkipNativeAuth:
@@ -78,6 +90,10 @@ extension CustomError: LocalizedError {
             return NSLocalizedString("tenantId must be provided.", comment: "tenantIdMissing")
         case .tokenMissing:
             return NSLocalizedString("token must be provided.", comment: "tokenMissing")
+        case .verificationCodeMissing:
+            return NSLocalizedString("verificationCode must be provided.", comment: "verificationCodeMissing")
+        case .verificationIdMissing:
+            return NSLocalizedString("verificationId must be provided.", comment: "verificationIdMissing")
         }
     }
 }
