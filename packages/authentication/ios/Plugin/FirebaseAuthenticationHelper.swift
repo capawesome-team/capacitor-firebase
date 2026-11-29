@@ -51,7 +51,8 @@ public class FirebaseAuthenticationHelper {
 
     public static func createErrorCode(error: Error?) -> String? {
         if let error = error as NSError? {
-            if let errorCode = convertErrorCodeToString(errorCode: error.code) {
+            let authErrorCode = isResetPasswordLimitExceeded(error) ? AuthErrorCode.tooManyRequests.rawValue : error.code
+            if let errorCode = convertErrorCodeToString(errorCode: authErrorCode) {
                 let prefixedErrorCode = "auth/" + errorCode
                 return prefixedErrorCode
             } else {
@@ -260,5 +261,17 @@ public class FirebaseAuthenticationHelper {
         ]
 
         return errorCodes[errorCode]
+    }
+
+    /// The SDK does not know this server error and returns its internal error for it. The server error is in the underlying error.
+    private static func isResetPasswordLimitExceeded(_ error: NSError) -> Bool {
+        guard error.code == AuthErrorCode.internalError.rawValue else {
+            return false
+        }
+        let underlyingError = error.userInfo[NSUnderlyingErrorKey] as? NSError
+        // ALWAYS the exact key of the Firebase SDK, which is not public.
+        let serverError = underlyingError?.userInfo["FIRAuthErrorUserInfoDeserializedResponseKey"] as? [String: Any]
+        let serverErrorMessage = serverError?["message"] as? String
+        return serverErrorMessage?.hasPrefix("RESET_PASSWORD_EXCEED_LIMIT") == true
     }
 }
