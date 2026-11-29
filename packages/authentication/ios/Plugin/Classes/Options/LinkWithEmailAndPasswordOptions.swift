@@ -6,11 +6,11 @@ import Capacitor
     let email: String
     let password: String
 
-    override init(_ call: CAPPluginCall, config: FirebaseAuthenticationConfig) {
+    override init(_ call: CAPPluginCall, config: FirebaseAuthenticationConfig) throws {
         self.email = LinkWithEmailAndPasswordOptions.getEmailFromCall(call)
         self.password = LinkWithEmailAndPasswordOptions.getPasswordFromCall(call)
         self.appName = LinkWithEmailAndPasswordOptions.getAppNameFromCall(call)
-        super.init(call, config: config)
+        try super.init(call, config: config)
     }
 
     private static func getAppNameFromCall(_ call: CAPPluginCall) -> String? {

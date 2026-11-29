@@ -30,17 +30,12 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GetTokenResult;
 import com.google.firebase.auth.UserProfileChangeRequest;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthenticationHelper.ProviderId;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.ConfirmVerificationCodeOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.CustomExceptions;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.LinkWithPhoneNumberOptions;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.PhoneVerificationCompletedEvent;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.SignInOptions;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.SignInResult;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.SignInWithPhoneNumberOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.events.AuthStateChangeEvent;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.events.IdTokenChangeEvent;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.ApplyActionCodeOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.ConfirmPasswordResetOptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.ConfirmVerificationCodeOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.CreateUserWithEmailAndPasswordOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.DeleteUserOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.FetchSignInMethodsForEmailOptions;
@@ -51,6 +46,7 @@ import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.IsSignInWithEmailLinkOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.LinkWithEmailAndPasswordOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.LinkWithEmailLinkOptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.LinkWithPhoneNumberOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.ReloadOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.RevokeAccessTokenOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SendEmailVerificationOptions;
@@ -59,9 +55,11 @@ import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SetLanguageCodeOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SetTenantIdOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInAnonymouslyOptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithCustomTokenOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithEmailAndPasswordOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithEmailLinkOptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithPhoneNumberOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignOutOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.UnlinkOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.UpdateEmailOptions;
@@ -76,6 +74,7 @@ import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results.GetIdTokenResultResult;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results.GetTenantIdResult;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results.IsSignInWithEmailLinkResult;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results.SignInResult;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results.UnlinkResult;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.handlers.AppleAuthProviderHandler;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.handlers.FacebookAuthProviderHandler;
@@ -152,9 +151,12 @@ public class FirebaseAuthentication {
             .addOnFailureListener(exception -> callback.error(exception));
     }
 
-    public void confirmVerificationCode(@NonNull ConfirmVerificationCodeOptions options, @NonNull NonEmptyResultCallback callback) {
+    public void confirmVerificationCode(
+        @NonNull ConfirmVerificationCodeOptions options,
+        @NonNull NonEmptyResultCallback<SignInResult> callback
+    ) {
         if (phoneAuthProviderHandler == null) {
-            callback.error(new Exception(createProviderNotEnabledErrorMessage("Phone")));
+            callback.error(CustomExceptions.PHONE_PROVIDER_NOT_ENABLED);
             return;
         }
         phoneAuthProviderHandler.confirmVerificationCode(options, callback);
@@ -220,10 +222,6 @@ public class FirebaseAuthentication {
                     callback.error(exception);
                 }
             });
-    }
-
-    public FirebaseAuthenticationConfig getConfig() {
-        return config;
     }
 
     public void getCurrentUser(@NonNull GetCurrentUserOptions options, @NonNull NonEmptyResultCallback<GetCurrentUserResult> callback) {
@@ -310,18 +308,6 @@ public class FirebaseAuthentication {
             return;
         }
         googleAuthProviderHandler.handleOnActivityResult(call, result, false);
-    }
-
-    public void handlePhoneCodeSent(String verificationId) {
-        plugin.handlePhoneCodeSent(verificationId);
-    }
-
-    public void handlePhoneVerificationCompleted(@NonNull final PhoneVerificationCompletedEvent event) {
-        plugin.handlePhoneVerificationCompleted(event);
-    }
-
-    public void handlePhoneVerificationFailed(Exception exception) {
-        plugin.handlePhoneVerificationFailed(exception);
     }
 
     public void handlePlayGamesAuthProviderLinkActivityResult(@NonNull final PluginCall call, @NonNull ActivityResult result) {
@@ -519,10 +505,10 @@ public class FirebaseAuthentication {
         appleAuthProviderHandler.link(call);
     }
 
-    public void linkWithCredential(@NonNull AuthCredential credential, @NonNull NonEmptyResultCallback callback) {
+    public void linkWithCredential(@NonNull AuthCredential credential, @NonNull NonEmptyResultCallback<SignInResult> callback) {
         FirebaseUser user = getFirebaseAuthInstance().getCurrentUser();
         if (user == null) {
-            callback.error(new Exception(ERROR_NO_USER_SIGNED_IN));
+            callback.error(CustomExceptions.NO_USER_SIGNED_IN);
             return;
         }
         user.linkWithCredential(credential).addOnCompleteListener(plugin.getActivity(), task -> {
@@ -532,7 +518,6 @@ public class FirebaseAuthentication {
                 SignInResult result = new SignInResult(authResult);
                 callback.success(result);
             } else {
-                Logger.error(TAG, "linkWithCredential failed.", task.getException());
                 callback.error(task.getException());
             }
         });
@@ -625,11 +610,13 @@ public class FirebaseAuthentication {
         oAuthProviderHandler.link(call, providerId);
     }
 
-    public void linkWithPhoneNumber(@NonNull final LinkWithPhoneNumberOptions options) throws Exception {
+    public void linkWithPhoneNumber(@NonNull LinkWithPhoneNumberOptions options, @NonNull EmptyResultCallback callback) throws Exception {
         if (phoneAuthProviderHandler == null) {
-            throw new Exception(createProviderNotEnabledErrorMessage("Phone"));
+            callback.error(CustomExceptions.PHONE_PROVIDER_NOT_ENABLED);
+            return;
         }
         phoneAuthProviderHandler.link(options);
+        callback.success();
     }
 
     public void linkWithPlayGames(final PluginCall call) {
@@ -754,7 +741,7 @@ public class FirebaseAuthentication {
     public void signInWithCredential(
         @NonNull SignInOptions options,
         @NonNull AuthCredential credential,
-        @NonNull NonEmptyResultCallback callback
+        @NonNull NonEmptyResultCallback<SignInResult> callback
     ) {
         boolean skipNativeAuth = options.getSkipNativeAuth();
         if (skipNativeAuth) {
@@ -771,7 +758,6 @@ public class FirebaseAuthentication {
                     SignInResult result = new SignInResult(authResult);
                     callback.success(result);
                 } else {
-                    Logger.error(TAG, "signInWithCredential failed.", task.getException());
                     callback.error(task.getException());
                 }
             });
@@ -880,11 +866,14 @@ public class FirebaseAuthentication {
         oAuthProviderHandler.signIn(call, providerId);
     }
 
-    public void signInWithPhoneNumber(final SignInWithPhoneNumberOptions options) throws Exception {
+    public void signInWithPhoneNumber(@NonNull SignInWithPhoneNumberOptions options, @NonNull EmptyResultCallback callback)
+        throws Exception {
         if (phoneAuthProviderHandler == null) {
-            throw new Exception(createProviderNotEnabledErrorMessage("Phone"));
+            callback.error(CustomExceptions.PHONE_PROVIDER_NOT_ENABLED);
+            return;
         }
         phoneAuthProviderHandler.signIn(options);
+        callback.success();
     }
 
     public void signInWithPlayGames(final PluginCall call) {

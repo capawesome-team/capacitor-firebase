@@ -1,4 +1,4 @@
-package io.capawesome.capacitorjs.plugins.firebase.authentication.classes;
+package io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -48,6 +48,8 @@ public class SignInResult implements Result {
         return additionalUserInfo;
     }
 
+    @Override
+    @NonNull
     public JSObject toJSObject() {
         return FirebaseAuthenticationHelper.createSignInResult(this.user, this.credential, null, null, null, this.additionalUserInfo);
     }
