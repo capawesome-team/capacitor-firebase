@@ -22,6 +22,8 @@
 		7CF3C0032EC0000000000105 /* InitializeOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CF3C0032EC0000000000005 /* InitializeOptions.swift */; };
 		7CF3C0032EC0000000000106 /* SetTokenAutoRefreshEnabledOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CF3C0032EC0000000000006 /* SetTokenAutoRefreshEnabledOptions.swift */; };
 		7CF3C0032EC0000000000107 /* GetTokenResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CF3C0032EC0000000000007 /* GetTokenResult.swift */; };
+		7CF3C0032EC0000000000108 /* CustomAppCheckProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CF3C0032EC0000000000008 /* CustomAppCheckProvider.swift */; };
+		7CF3C0032EC0000000000109 /* CustomAppCheckProviderType.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CF3C0032EC0000000000009 /* CustomAppCheckProviderType.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -53,6 +55,8 @@
 		7CF3C0032EC0000000000005 /* InitializeOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InitializeOptions.swift; sourceTree = "<group>"; };
 		7CF3C0032EC0000000000006 /* SetTokenAutoRefreshEnabledOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetTokenAutoRefreshEnabledOptions.swift; sourceTree = "<group>"; };
 		7CF3C0032EC0000000000007 /* GetTokenResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetTokenResult.swift; sourceTree = "<group>"; };
+		7CF3C0032EC0000000000008 /* CustomAppCheckProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomAppCheckProvider.swift; sourceTree = "<group>"; };
+		7CF3C0032EC0000000000009 /* CustomAppCheckProviderType.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomAppCheckProviderType.swift; sourceTree = "<group>"; };
 		91781294A431A2A7CC6EB714 /* Pods-Plugin.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Plugin.release.xcconfig"; path = "Pods/Target Support Files/Pods-Plugin/Pods-Plugin.release.xcconfig"; sourceTree = "<group>"; };
 		96ED1B6440D6672E406C8D19 /* Pods-PluginTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PluginTests.debug.xcconfig"; path = "Pods/Target Support Files/Pods-PluginTests/Pods-PluginTests.debug.xcconfig"; sourceTree = "<group>"; };
 		F65BB2953ECE002E1EF3E424 /* Pods-PluginTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PluginTests.release.xcconfig"; path = "Pods/Target Support Files/Pods-PluginTests/Pods-PluginTests.release.xcconfig"; sourceTree = "<group>"; };
@@ -109,6 +113,7 @@
 				7CF3C0032EC0000000000206 /* Protocols */,
 				50E1A94720377CB70090CE1A /* FirebaseAppCheckPlugin.swift */,
 				2F98D68124C9AAE400613A4C /* FirebaseAppCheck.swift */,
+				7CF3C0032EC0000000000008 /* CustomAppCheckProvider.swift */,
 				7C7664AA2917181500B2C286 /* CustomAppCheckProviderFactory.swift */,
 				50ADFF8C201F53D600D50D53 /* Info.plist */,
 			);
@@ -163,6 +168,7 @@
 		7CF3C0032EC0000000000205 /* Enums */ = {
 			isa = PBXGroup;
 			children = (
+				7CF3C0032EC0000000000009 /* CustomAppCheckProviderType.swift */,
 				7CF3C0032EC0000000000001 /* CustomError.swift */,
 			);
 			path = Enums;
@@ -395,6 +401,8 @@
 				7CF3C0032EC0000000000105 /* InitializeOptions.swift in Sources */,
 				7CF3C0032EC0000000000106 /* SetTokenAutoRefreshEnabledOptions.swift in Sources */,
 				7CF3C0032EC0000000000107 /* GetTokenResult.swift in Sources */,
+				7CF3C0032EC0000000000108 /* CustomAppCheckProvider.swift in Sources */,
+				7CF3C0032EC0000000000109 /* CustomAppCheckProviderType.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
