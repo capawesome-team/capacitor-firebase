@@ -432,8 +432,6 @@ export interface FirebaseAuthenticationPlugin {
    * Use the `phoneVerificationFailed` listener to be notified when the verification is failed.
    * Use the `phoneCodeSent` listener to get the verification id.
    *
-   * Only available for Android and iOS.
-   *
    * @since 0.1.0
    */
   signInWithPhoneNumber(options: SignInWithPhoneNumberOptions): Promise<void>;

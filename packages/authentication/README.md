@@ -316,7 +316,7 @@ const signInWithYahoo = async () => {
 
 ### Sign in with a phone number
 
-Start the phone number sign-in flow, which sends an SMS code to the user, and confirm the code with `confirmVerificationCode(...)`. Only available on Android and iOS:
+Start the phone number sign-in flow, which sends an SMS code to the user, and confirm the code with `confirmVerificationCode(...)`. On the Web, the `recaptchaVerifier` option is also required:
 
 ```typescript
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
@@ -1633,8 +1633,6 @@ Starts the sign-in flow using a phone number.
 Use the `phoneVerificationCompleted` listener to be notified when the verification is completed.
 Use the `phoneVerificationFailed` listener to be notified when the verification is failed.
 Use the `phoneCodeSent` listener to get the verification id.
-
-Only available for Android and iOS.
 
 | Param         | Type                                                                                  |
 | ------------- | ------------------------------------------------------------------------------------- |
