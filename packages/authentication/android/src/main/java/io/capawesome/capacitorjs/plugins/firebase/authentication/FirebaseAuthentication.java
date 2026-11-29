@@ -615,6 +615,10 @@ public class FirebaseAuthentication {
             callback.error(CustomExceptions.PHONE_PROVIDER_NOT_ENABLED);
             return;
         }
+        if (getFirebaseAuthInstance().getCurrentUser() == null) {
+            callback.error(CustomExceptions.NO_USER_SIGNED_IN);
+            return;
+        }
         phoneAuthProviderHandler.link(options);
         callback.success();
     }
@@ -1094,7 +1098,7 @@ public class FirebaseAuthentication {
                 );
         }
         if (providerList.contains(ProviderId.PHONE)) {
-            phoneAuthProviderHandler = new PhoneAuthProviderHandler(this);
+            phoneAuthProviderHandler = new PhoneAuthProviderHandler(this, config);
         }
         if (providerList.contains(ProviderId.PLAY_GAMES)) {
             playGamesAuthProviderHandler = new PlayGamesAuthProviderHandler(this);

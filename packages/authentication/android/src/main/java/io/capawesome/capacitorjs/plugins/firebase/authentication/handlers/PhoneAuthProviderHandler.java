@@ -8,6 +8,7 @@ import com.google.firebase.auth.PhoneAuthCredential;
 import com.google.firebase.auth.PhoneAuthOptions;
 import com.google.firebase.auth.PhoneAuthProvider;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthentication;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthenticationConfig;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthenticationPlugin;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.CustomExceptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.events.PhoneCodeSentEvent;
@@ -19,21 +20,28 @@ import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithPhoneNumberOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results.SignInResult;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.interfaces.NonEmptyResultCallback;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
 public class PhoneAuthProviderHandler {
 
+    @NonNull
+    private final FirebaseAuthenticationConfig config;
+
     @Nullable
     private PhoneAuthProvider.ForceResendingToken forceResendingToken;
+
+    /** The options of the call that started each verification. The SDK callback writes it on the main thread and a plugin call reads it on another thread. */
+    @NonNull
+    private final Map<String, SignInWithPhoneNumberOptions> phoneNumberOptionsByVerificationId = new ConcurrentHashMap<>();
 
     @NonNull
     private final FirebaseAuthentication pluginImplementation;
 
-    private boolean signInOnConfirm = true;
-    private boolean skipNativeAuthOnConfirm = false;
-
-    public PhoneAuthProviderHandler(@NonNull FirebaseAuthentication pluginImplementation) {
+    public PhoneAuthProviderHandler(@NonNull FirebaseAuthentication pluginImplementation, @NonNull FirebaseAuthenticationConfig config) {
         this.pluginImplementation = pluginImplementation;
+        this.config = config;
     }
 
     public void confirmVerificationCode(
@@ -41,21 +49,21 @@ public class PhoneAuthProviderHandler {
         @NonNull NonEmptyResultCallback<SignInResult> callback
     ) {
         PhoneAuthCredential credential = PhoneAuthProvider.getCredential(options.getVerificationId(), options.getVerificationCode());
-        if (signInOnConfirm) {
-            pluginImplementation.signInWithCredential(new SignInOptions(skipNativeAuthOnConfirm), credential, callback);
-        } else {
+        SignInWithPhoneNumberOptions phoneNumberOptions = phoneNumberOptionsByVerificationId.get(options.getVerificationId());
+        if (phoneNumberOptions instanceof LinkWithPhoneNumberOptions) {
             pluginImplementation.linkWithCredential(credential, callback);
+        } else {
+            // An unknown verification, for example after an app restart, signs in with the `skipNativeAuth` configuration option.
+            SignInOptions signInOptions = phoneNumberOptions == null ? new SignInOptions(config.getSkipNativeAuth()) : phoneNumberOptions;
+            pluginImplementation.signInWithCredential(signInOptions, credential, callback);
         }
     }
 
     public void link(@NonNull LinkWithPhoneNumberOptions options) throws Exception {
-        signInOnConfirm = false;
         verifyPhoneNumber(options, true);
     }
 
     public void signIn(@NonNull SignInWithPhoneNumberOptions options) throws Exception {
-        signInOnConfirm = true;
-        skipNativeAuthOnConfirm = options.getSkipNativeAuth();
         verifyPhoneNumber(options, false);
     }
 
@@ -93,6 +101,7 @@ public class PhoneAuthProviderHandler {
             @Override
             public void onCodeSent(@NonNull String verificationId, @NonNull PhoneAuthProvider.ForceResendingToken token) {
                 forceResendingToken = token;
+                phoneNumberOptionsByVerificationId.put(verificationId, options);
                 PhoneCodeSentEvent event = new PhoneCodeSentEvent(verificationId);
                 pluginImplementation.getPlugin().notifyPhoneCodeSentListeners(event);
             }

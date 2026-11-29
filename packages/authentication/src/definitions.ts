@@ -79,6 +79,8 @@ export interface FirebaseAuthenticationPlugin {
   /**
    * Finishes the phone number verification process.
    *
+   * The code signs in or links, as the call that started the verification asked for.
+   *
    * @since 5.0.0
    */
   confirmVerificationCode(
