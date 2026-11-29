@@ -44,6 +44,21 @@ declare module '@capacitor/cli' {
        * @since 0.1.0
        */
       providers?: string[];
+      /**
+       * Configure whether the plugin should use App Check for Google Sign-In.
+       *
+       * If `true`, the plugin configures the Google Sign-In SDK on startup to send an App Check token with sign-in requests.
+       * This is required if App Check enforcement is enabled for **Google Identity for iOS** in the Firebase console.
+       * Only has an effect if `google.com` is part of the `providers` configuration option.
+       * See [Set up authentication using Google Sign-In](https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/authentication/docs/setup-google.md) for the required setup.
+       *
+       * Only available for iOS.
+       *
+       * @default false
+       * @example true
+       * @since 8.7.0
+       */
+      useAppCheckForGoogleSignIn?: boolean;
     };
   }
 }
