@@ -1045,16 +1045,16 @@ The user must be logged in on the native layer.
 ### linkWithFacebook(...)
 
 ```typescript
-linkWithFacebook(options?: SignInWithOAuthOptions | undefined) => Promise<LinkResult>
+linkWithFacebook(options?: SignInWithFacebookOptions | undefined) => Promise<LinkResult>
 ```
 
 Links the user account with Facebook authentication provider.
 
 The user must be logged in on the native layer.
 
-| Param         | Type                                                                      |
-| ------------- | ------------------------------------------------------------------------- |
-| **`options`** | <code><a href="#signinwithoauthoptions">SignInWithOAuthOptions</a></code> |
+| Param         | Type                                                                            |
+| ------------- | ------------------------------------------------------------------------------- |
+| **`options`** | <code><a href="#signinwithfacebookoptions">SignInWithFacebookOptions</a></code> |
 
 **Returns:** <code>Promise&lt;<a href="#signinresult">SignInResult</a>&gt;</code>
 
@@ -1110,16 +1110,16 @@ The user must be logged in on the native layer.
 ### linkWithGoogle(...)
 
 ```typescript
-linkWithGoogle(options?: SignInWithOAuthOptions | undefined) => Promise<LinkResult>
+linkWithGoogle(options?: SignInWithGoogleOptions | undefined) => Promise<LinkResult>
 ```
 
 Links the user account with Google authentication provider.
 
 The user must be logged in on the native layer.
 
-| Param         | Type                                                                      |
-| ------------- | ------------------------------------------------------------------------- |
-| **`options`** | <code><a href="#signinwithoauthoptions">SignInWithOAuthOptions</a></code> |
+| Param         | Type                                                                        |
+| ------------- | --------------------------------------------------------------------------- |
+| **`options`** | <code><a href="#signinwithgoogleoptions">SignInWithGoogleOptions</a></code> |
 
 **Returns:** <code>Promise&lt;<a href="#signinresult">SignInResult</a>&gt;</code>
 
@@ -2229,6 +2229,20 @@ Remove all listeners for this plugin.
 | **`appName`**   | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
+#### SignInWithFacebookOptions
+
+| Prop                  | Type                 | Description                                                                                                                                                                                                                                                                                                                                                           | Default            | Since |
+| --------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----- |
+| **`useLimitedLogin`** | <code>boolean</code> | Whether to use the Facebook Limited Login mode. If set to `true`, no access token will be returned but the user does not have to grant App Tracking Transparency permission. If set to `false`, the user has to grant App Tracking Transparency permission. You can request the permission with `requestAppTrackingTransparencyPermission()`. Only available for iOS. | <code>false</code> | 7.2.0 |
+
+
+#### SignInWithGoogleOptions
+
+| Prop                       | Type                 | Description                                                                       | Default           | Since |
+| -------------------------- | -------------------- | --------------------------------------------------------------------------------- | ----------------- | ----- |
+| **`useCredentialManager`** | <code>boolean</code> | Whether to use the Credential Manager API to sign in. Only available for Android. | <code>true</code> | 7.2.0 |
+
+
 #### SignInWithOpenIdConnectOptions
 
 | Prop             | Type                | Description                     | Since |
@@ -2358,25 +2372,11 @@ bundle identifiers.
 | **`appName`**   | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
-#### SignInWithFacebookOptions
-
-| Prop                  | Type                 | Description                                                                                                                                                                                                                                                                                                                                                           | Default            | Since |
-| --------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----- |
-| **`useLimitedLogin`** | <code>boolean</code> | Whether to use the Facebook Limited Login mode. If set to `true`, no access token will be returned but the user does not have to grant App Tracking Transparency permission. If set to `false`, the user has to grant App Tracking Transparency permission. You can request the permission with `requestAppTrackingTransparencyPermission()`. Only available for iOS. | <code>false</code> | 7.2.0 |
-
-
 #### SignInOptions
 
 | Prop                 | Type                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Since |
 | -------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
 | **`skipNativeAuth`** | <code>boolean</code> | Whether the plugin should skip the native authentication or not. Only needed if you want to use the Firebase JavaScript SDK. This value overwrites the configrations value of the `skipNativeAuth` option. If no value is set, the configuration value is used. **Note that the plugin may behave differently across the platforms.** This option only works with `signInWithApple` (iOS only), `signInWithFacebook`, `signInWithGoogle` and `signInWithPhoneNumber`. Only available for Android and iOS. | 1.1.0 |
-
-
-#### SignInWithGoogleOptions
-
-| Prop                       | Type                 | Description                                                                       | Default           | Since |
-| -------------------------- | -------------------- | --------------------------------------------------------------------------------- | ----------------- | ----- |
-| **`useCredentialManager`** | <code>boolean</code> | Whether to use the Credential Manager API to sign in. Only available for Android. | <code>true</code> | 7.2.0 |
 
 
 #### SignOutOptions
@@ -2507,6 +2507,16 @@ bundle identifiers.
 #### LinkResult
 
 <code><a href="#signinresult">SignInResult</a></code>
+
+
+#### LinkWithFacebookOptions
+
+<code><a href="#signinwithfacebookoptions">SignInWithFacebookOptions</a></code>
+
+
+#### LinkWithGoogleOptions
+
+<code><a href="#signinwithgoogleoptions">SignInWithGoogleOptions</a></code>
 
 
 #### LinkWithOpenIdConnectOptions
