@@ -3,8 +3,8 @@
 Unofficial Capacitor plugin for [Firebase App Check](https://firebase.google.com/docs/app-check).[^1]
 
 <div class="capawesome-z29o10a">
-  <a href="https://cloud.capawesome.io/" target="_blank">
-    <img alt="Deliver Live Updates to your Capacitor app with Capawesome Cloud" src="https://cloud.capawesome.io/assets/banners/cloud-build-and-deploy-capacitor-apps.png?t=1" />
+  <a href="https://capawesome.io/" target="_blank">
+    <img alt="Ship a fix in one command with Capawesome Cloud Live Updates, no store review" src="https://capawesome.io/assets/banners/cloud-ship-a-fix-in-one-command.png" />
   </a>
 </div>
 
@@ -70,11 +70,9 @@ This can be useful if you encounter dependency conflicts with other plugins in y
 
 ### iOS
 
-On **iOS 14 and later**, see [Set up your Firebase project](https://firebase.google.com/docs/app-check/ios/app-attest-provider#project-setup) and follow the instructions to set up your app correctly.
+On iOS, the plugin uses the default provider of the Firebase SDK, which is DeviceCheck on a device. The `debugToken` option of the `initialize(...)` method has no effect on iOS.
 
-On **iOS 13**, see [Set up your Firebase project](https://firebase.google.com/docs/app-check/ios/devicecheck-provider#project-setup) and follow the instructions to set up your app correctly.
-
-Make sure that the private key (\*.p8) you upload to Firebase has `DeviceCheck` selected as a service.
+See [Set up your Firebase project](https://firebase.google.com/docs/app-check/ios/devicecheck-provider#project-setup) and follow the instructions to set up your app correctly. Make sure that the private key (\*.p8) you upload to Firebase has `DeviceCheck` selected as a service.
 
 #### Swift Package Manager
 
@@ -97,6 +95,33 @@ Add the following to your `capacitor.config.json` (or `capacitor.config.ts`) to 
 ```
 
 **Attention**: SPM `packageOptions` support requires Capacitor CLI **8.4.0+**.
+
+#### Use App Attest or the debug provider
+
+To use App Attest or the debug provider, set your own provider factory before Firebase is configured. Add the following to your app's `AppDelegate.swift`:
+
+```diff
++ import FirebaseAppCheck
++ import FirebaseCore
+
++ class MyAppCheckProviderFactory: NSObject, AppCheckProviderFactory {
++     func createProvider(with app: FirebaseApp) -> AppCheckProvider? {
++         #if targetEnvironment(simulator)
++         return AppCheckDebugProvider(app: app)
++         #else
++         return AppAttestProvider(app: app)
++         #endif
++     }
++ }
+
+func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
++    AppCheck.setAppCheckProviderFactory(MyAppCheckProviderFactory())
++    FirebaseApp.configure()
+    return true
+}
+```
+
+For App Attest, see [Set up your Firebase project](https://firebase.google.com/docs/app-check/ios/app-attest-provider#project-setup) and follow the instructions to set up your app correctly.
 
 ### Web
 
@@ -380,7 +405,7 @@ the Firebase Console for your project: XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX
 
 ### Which attestation providers does this plugin use?
 
-On Android, the plugin uses the [Play Integrity](https://firebase.google.com/docs/app-check/android/play-integrity-provider#project-setup) provider. On iOS, it uses [App Attest](https://firebase.google.com/docs/app-check/ios/app-attest-provider#project-setup) on iOS 14 and later and [DeviceCheck](https://firebase.google.com/docs/app-check/ios/devicecheck-provider#project-setup) on iOS 13. On the Web, it uses [reCAPTCHA v3](https://firebase.google.com/docs/app-check/web/recaptcha-provider#project-setup) by default, but you can also pass a `ReCaptchaEnterpriseProvider` or `CustomProvider` instance via the `provider` option.
+On Android, the plugin uses the [Play Integrity](https://firebase.google.com/docs/app-check/android/play-integrity-provider#project-setup) provider. On iOS, it uses [DeviceCheck](https://firebase.google.com/docs/app-check/ios/devicecheck-provider#project-setup), unless you set your own provider factory (see [Use App Attest or the debug provider](#use-app-attest-or-the-debug-provider)). On the Web, it uses [reCAPTCHA v3](https://firebase.google.com/docs/app-check/web/recaptcha-provider#project-setup) by default, but you can also pass a `ReCaptchaEnterpriseProvider` or `CustomProvider` instance via the `provider` option.
 
 ### How can I test App Check on emulators and other unverified devices?
 

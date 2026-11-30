@@ -32,6 +32,25 @@ class GoogleAuthProviderHandler: NSObject {
         #endif
     }
 
+    func configureAppCheck() {
+        #if RGCFA_INCLUDE_GOOGLE
+        guard Bundle.main.object(forInfoDictionaryKey: "GIDClientID") != nil else {
+            CAPLog.print("[FirebaseAuthentication] App Check for Google Sign-In requires the `GIDClientID` key in the Info.plist.")
+            return
+        }
+        #if targetEnvironment(simulator)
+        if let apiKey = FirebaseApp.app()?.options.apiKey {
+            GIDSignIn.sharedInstance.configureDebugProvider(withAPIKey: apiKey, completion: nil)
+        }
+        #endif
+        // On a simulator, this prepares the debug provider that was set above.
+        GIDSignIn.sharedInstance.configure { error in
+            guard let error = error else { return }
+            CAPLog.print("[FirebaseAuthentication] Failed to configure App Check for Google Sign-In: \(error.localizedDescription)")
+        }
+        #endif
+    }
+
     private func handleFailed(isLink: Bool, message: String?, error: Error?) {
         if isLink {
             pluginImplementation.handleFailedLink(message: message, error: error)
@@ -55,7 +74,7 @@ class GoogleAuthProviderHandler: NSObject {
         let scopes = call.getArray("scopes", String.self) ?? []
 
         DispatchQueue.main.async {
-            GIDSignIn.sharedInstance.signIn(withPresenting: controller, hint: nil, additionalScopes: scopes) { [unowned self] result, error in
+            GIDSignIn.sharedInstance.signIn(withPresenting: controller, hint: nil, additionalScopes: scopes) { result, error in
                 if let error = error {
                     self.handleFailed(isLink: isLink, message: nil, error: error)
                     return

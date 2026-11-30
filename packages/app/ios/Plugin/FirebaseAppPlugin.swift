@@ -1,8 +1,6 @@
 import Foundation
 import Capacitor
 
-import FirebaseCore
-
 /**
  * Please read the Capacitor iOS Plugin Development Guide
  * here: https://capacitorjs.com/docs/plugins/ios
@@ -12,34 +10,83 @@ public class FirebaseAppPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "FirebaseAppPlugin"
     public let jsName = "FirebaseApp"
     public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "getApps", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getName", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "getOptions", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "getOptions", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "initializeApp", returnType: CAPPluginReturnPromise)
     ]
+    public static let tag = "FirebaseApp"
+
+    private var implementation: FirebaseApp?
 
     override public func load() {
-        if FirebaseApp.app() == nil {
-            guard FirebaseOptions.defaultOptions() != nil else {
-                CAPLog.print("[FirebaseApp] Firebase was not configured: GoogleService-Info.plist is missing from the app bundle.")
-                return
+        implementation = FirebaseApp()
+    }
+
+    @objc func getApps(_ call: CAPPluginCall) {
+        implementation?.getApps(completion: { result, error in
+            if let error = error {
+                self.rejectCall(call, error)
+            } else {
+                self.resolveCall(call, result)
             }
-            FirebaseApp.configure()
-        }
+        })
     }
 
     @objc func getName(_ call: CAPPluginCall) {
-        call.resolve([
-            "name": FirebaseApp.app()?.name ?? ""
-        ])
+        implementation?.getName(completion: { result, error in
+            if let error = error {
+                self.rejectCall(call, error)
+            } else {
+                self.resolveCall(call, result)
+            }
+        })
     }
 
     @objc func getOptions(_ call: CAPPluginCall) {
-        call.resolve([
-            "apiKey": FirebaseApp.app()?.options.apiKey ?? "",
-            "applicationId": FirebaseApp.app()?.options.googleAppID ?? "",
-            "databaseUrl": FirebaseApp.app()?.options.databaseURL ?? "",
-            "gcmSenderId": FirebaseApp.app()?.options.gcmSenderID ?? "",
-            "projectId": FirebaseApp.app()?.options.projectID ?? "",
-            "storageBucket": FirebaseApp.app()?.options.storageBucket ?? ""
-        ])
+        implementation?.getOptions(completion: { result, error in
+            if let error = error {
+                self.rejectCall(call, error)
+            } else {
+                self.resolveCall(call, result)
+            }
+        })
+    }
+
+    @objc func initializeApp(_ call: CAPPluginCall) {
+        do {
+            let options = try InitializeAppOptions(call)
+
+            implementation?.initializeApp(options, completion: { error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call)
+                }
+            })
+        } catch {
+            self.rejectCall(call, error)
+        }
+    }
+
+    private func rejectCall(_ call: CAPPluginCall, _ error: Error) {
+        CAPLog.print("[", FirebaseAppPlugin.tag, "] ", error)
+        if let error = error as? CustomError {
+            call.reject(error.localizedDescription, error.code)
+        } else {
+            call.reject(error.localizedDescription)
+        }
+    }
+
+    private func resolveCall(_ call: CAPPluginCall) {
+        call.resolve()
+    }
+
+    private func resolveCall(_ call: CAPPluginCall, _ result: Result?) {
+        if let result = result?.toJSObject() as? JSObject {
+            call.resolve(result)
+        } else {
+            call.resolve()
+        }
     }
 }
