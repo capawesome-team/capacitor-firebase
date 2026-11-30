@@ -28,7 +28,9 @@
 		7CF2B0052EC000000000010A /* ApnsTokenReceivedEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CF2B0052EC000000000000A /* ApnsTokenReceivedEvent.swift */; };
 		7CF2B0052EC000000000010B /* NotificationActionPerformedEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CF2B0052EC000000000000B /* NotificationActionPerformedEvent.swift */; };
 		7CF2B0052EC000000000010C /* NotificationReceivedEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CF2B0052EC000000000000C /* NotificationReceivedEvent.swift */; };
+		7CF2B0052EC000000000010E /* RegisteredEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CF2B0052EC000000000000E /* RegisteredEvent.swift */; };
 		7CF2B0052EC000000000010D /* TokenReceivedEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CF2B0052EC000000000000D /* TokenReceivedEvent.swift */; };
+		7CF2B0052EC000000000010F /* UnregisteredEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CF2B0052EC000000000000F /* UnregisteredEvent.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -66,7 +68,9 @@
 		7CF2B0052EC000000000000A /* ApnsTokenReceivedEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ApnsTokenReceivedEvent.swift; sourceTree = "<group>"; };
 		7CF2B0052EC000000000000B /* NotificationActionPerformedEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationActionPerformedEvent.swift; sourceTree = "<group>"; };
 		7CF2B0052EC000000000000C /* NotificationReceivedEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationReceivedEvent.swift; sourceTree = "<group>"; };
+		7CF2B0052EC000000000000E /* RegisteredEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RegisteredEvent.swift; sourceTree = "<group>"; };
 		7CF2B0052EC000000000000D /* TokenReceivedEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TokenReceivedEvent.swift; sourceTree = "<group>"; };
+		7CF2B0052EC000000000000F /* UnregisteredEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnregisteredEvent.swift; sourceTree = "<group>"; };
 		91781294A431A2A7CC6EB714 /* Pods-Plugin.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Plugin.release.xcconfig"; path = "Pods/Target Support Files/Pods-Plugin/Pods-Plugin.release.xcconfig"; sourceTree = "<group>"; };
 		96ED1B6440D6672E406C8D19 /* Pods-PluginTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PluginTests.debug.xcconfig"; path = "Pods/Target Support Files/Pods-PluginTests/Pods-PluginTests.debug.xcconfig"; sourceTree = "<group>"; };
 		F65BB2953ECE002E1EF3E424 /* Pods-PluginTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-PluginTests.release.xcconfig"; path = "Pods/Target Support Files/Pods-PluginTests/Pods-PluginTests.release.xcconfig"; sourceTree = "<group>"; };
@@ -146,7 +150,9 @@
 				7CF2B0052EC000000000000A /* ApnsTokenReceivedEvent.swift */,
 				7CF2B0052EC000000000000B /* NotificationActionPerformedEvent.swift */,
 				7CF2B0052EC000000000000C /* NotificationReceivedEvent.swift */,
+				7CF2B0052EC000000000000E /* RegisteredEvent.swift */,
 				7CF2B0052EC000000000000D /* TokenReceivedEvent.swift */,
+				7CF2B0052EC000000000000F /* UnregisteredEvent.swift */,
 			);
 			path = Events;
 			sourceTree = "<group>";
@@ -424,7 +430,9 @@
 				7CF2B0052EC000000000010A /* ApnsTokenReceivedEvent.swift in Sources */,
 				7CF2B0052EC000000000010B /* NotificationActionPerformedEvent.swift in Sources */,
 				7CF2B0052EC000000000010C /* NotificationReceivedEvent.swift in Sources */,
+				7CF2B0052EC000000000010E /* RegisteredEvent.swift in Sources */,
 				7CF2B0052EC000000000010D /* TokenReceivedEvent.swift in Sources */,
+				7CF2B0052EC000000000010F /* UnregisteredEvent.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

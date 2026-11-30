@@ -22,17 +22,21 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "getToken", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "isSupported", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "listChannels", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "register", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "removeAllDeliveredNotifications", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "removeDeliveredNotifications", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestPermissions", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "subscribeToTopic", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "unregister", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "unsubscribeFromTopic", returnType: CAPPluginReturnPromise)
     ]
     public let tag = "FirebaseMessaging"
     static let eventApnsTokenReceived = "apnsTokenReceived"
     static let eventNotificationActionPerformed = "notificationActionPerformed"
     static let eventNotificationReceived = "notificationReceived"
+    static let eventRegistered = "registered"
     static let eventTokenReceived = "tokenReceived"
+    static let eventUnregistered = "unregistered"
     private var implementation: FirebaseMessaging?
     private var isFirebaseConfigured: Bool {
         return implementation?.isFirebaseConfigured == true
@@ -70,8 +74,16 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
         self.notifyListeners(Self.eventNotificationReceived, data: event.toJSObject() as? [String: Any], retainUntilConsumed: true)
     }
 
+    @objc public func notifyRegisteredListeners(_ event: RegisteredEvent) {
+        self.notifyListeners(Self.eventRegistered, data: event.toJSObject() as? [String: Any], retainUntilConsumed: true)
+    }
+
     @objc public func notifyTokenReceivedListeners(_ event: TokenReceivedEvent) {
         self.notifyListeners(Self.eventTokenReceived, data: event.toJSObject() as? [String: Any], retainUntilConsumed: true)
+    }
+
+    @objc public func notifyUnregisteredListeners(_ event: UnregisteredEvent) {
+        self.notifyListeners(Self.eventUnregistered, data: event.toJSObject() as? [String: Any], retainUntilConsumed: true)
     }
 
     @objc override public func requestPermissions(_ call: CAPPluginCall) {
@@ -146,6 +158,21 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
         rejectCallAsUnimplemented(call)
     }
 
+    @objc func register(_ call: CAPPluginCall) {
+        guard isFirebaseConfigured else {
+            rejectCallAsUnavailable(call)
+            return
+        }
+
+        implementation?.register(completion: { error in
+            if let error = error {
+                self.rejectCall(call, error)
+            } else {
+                self.resolveCall(call)
+            }
+        })
+    }
+
     @objc func removeAllDeliveredNotifications(_ call: CAPPluginCall) {
         implementation?.removeAllDeliveredNotifications(completion: { error in
             if let error = error {
@@ -191,6 +218,21 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
         } catch {
             rejectCall(call, error)
         }
+    }
+
+    @objc func unregister(_ call: CAPPluginCall) {
+        guard isFirebaseConfigured else {
+            rejectCallAsUnavailable(call)
+            return
+        }
+
+        implementation?.unregister(completion: { error in
+            if let error = error {
+                self.rejectCall(call, error)
+            } else {
+                self.resolveCall(call)
+            }
+        })
     }
 
     @objc func unsubscribeFromTopic(_ call: CAPPluginCall) {

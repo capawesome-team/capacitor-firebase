@@ -91,6 +91,19 @@ public class FirebaseMessaging {
         callback.success(result);
     }
 
+    public void register(@NonNull EmptyResultCallback callback) {
+        getFirebaseMessagingInstance().setAutoInitEnabled(true);
+        getFirebaseMessagingInstance()
+            .register()
+            .addOnCompleteListener(task -> {
+                if (!task.isSuccessful()) {
+                    callback.error(task.getException());
+                    return;
+                }
+                callback.success();
+            });
+    }
+
     public void removeAllDeliveredNotifications(@NonNull EmptyResultCallback callback) {
         notificationManager.cancelAll();
         callback.success();
@@ -114,6 +127,18 @@ public class FirebaseMessaging {
     public void subscribeToTopic(@NonNull SubscribeToTopicOptions options, @NonNull EmptyResultCallback callback) {
         getFirebaseMessagingInstance().subscribeToTopic(options.getTopic());
         callback.success();
+    }
+
+    public void unregister(@NonNull EmptyResultCallback callback) {
+        getFirebaseMessagingInstance()
+            .unregister()
+            .addOnCompleteListener(task -> {
+                if (!task.isSuccessful()) {
+                    callback.error(task.getException());
+                    return;
+                }
+                callback.success();
+            });
     }
 
     public void unsubscribeFromTopic(@NonNull UnsubscribeFromTopicOptions options, @NonNull EmptyResultCallback callback) {

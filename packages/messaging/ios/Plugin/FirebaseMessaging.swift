@@ -92,6 +92,17 @@ import FirebaseCore
         completion(result, nil)
     }
 
+    @objc public func register(completion: @escaping (_ error: Error?) -> Void) {
+        Messaging.messaging().isAutoInitEnabled = true
+        Messaging.messaging().register(completion: { error in
+            if let error = error {
+                completion(error)
+                return
+            }
+            completion(nil)
+        })
+    }
+
     @objc public func removeAllDeliveredNotifications(completion: @escaping (_ error: Error?) -> Void) {
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
         completion(nil)
@@ -137,6 +148,16 @@ import FirebaseCore
         }
     }
 
+    @objc public func unregister(completion: @escaping (_ error: Error?) -> Void) {
+        Messaging.messaging().unregister(completion: { error in
+            if let error = error {
+                completion(error)
+                return
+            }
+            completion(nil)
+        })
+    }
+
     @objc public func unsubscribeFromTopic(_ options: UnsubscribeFromTopicOptions, completion: @escaping (_ error: Error?) -> Void) {
         Messaging.messaging().unsubscribe(fromTopic: options.topic, completion: { error in
             if let error = error {
@@ -164,6 +185,17 @@ extension FirebaseMessaging: MessagingDelegate {
 
     public func didReceive(response: UNNotificationResponse) {
         self.handleNotificationActionPerformed(response: response)
+    }
+
+    public func messaging(_ messaging: Messaging, didReceiveRegistration installationId: String?) {
+        guard let installationId = installationId else {
+            return
+        }
+        self.plugin.notifyRegisteredListeners(RegisteredEvent(installationId: installationId))
+    }
+
+    public func messaging(_ messaging: Messaging, didUnregister installationId: String) {
+        self.plugin.notifyUnregisteredListeners(UnregisteredEvent(installationId: installationId))
     }
 
     public func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
