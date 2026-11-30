@@ -198,7 +198,7 @@ export interface FirebaseAuthenticationPlugin {
    *
    * @since 1.1.0
    */
-  linkWithFacebook(options?: LinkWithOAuthOptions): Promise<LinkResult>;
+  linkWithFacebook(options?: LinkWithFacebookOptions): Promise<LinkResult>;
   /**
    * Links the user account with Game Center authentication provider.
    *
@@ -224,7 +224,7 @@ export interface FirebaseAuthenticationPlugin {
    *
    * @since 1.1.0
    */
-  linkWithGoogle(options?: LinkWithOAuthOptions): Promise<LinkResult>;
+  linkWithGoogle(options?: LinkWithGoogleOptions): Promise<LinkResult>;
   /**
    * Links the user account with Microsoft authentication provider.
    *
@@ -1264,6 +1264,16 @@ export interface LinkWithEmailLinkOptions {
    */
   appName?: string;
 }
+
+/**
+ * @since 8.7.0
+ */
+export type LinkWithFacebookOptions = SignInWithFacebookOptions;
+
+/**
+ * @since 8.7.0
+ */
+export type LinkWithGoogleOptions = SignInWithGoogleOptions;
 
 /**
  * @since 6.1.0
