@@ -3,22 +3,26 @@ import FirebaseFirestore
 import Capacitor
 
 public class FirebaseFirestoreHelper {
-    public static func createServerTimestampBehavior(_ value: String?) -> ServerTimestampBehavior {
-        switch value {
-        case "estimate":
-            return .estimate
-        case "previous":
-            return .previous
-        default:
-            return .none
+    public static func createErrorCode(error: Error?) -> String? {
+        if let error = error as NSError? {
+            if let errorCode = convertErrorCodeToString(errorCode: error.code) {
+                let prefixedErrorCode = "firestore/" + errorCode
+                return prefixedErrorCode
+            } else {
+                return nil
+            }
         }
+        return nil
     }
 
-    public static func createHashMapFromJSObject(_ object: JSObject, firestore: Firestore) -> [String: Any] {
+    public static func createHashMapFromJSObject(_ object: JSObject, firestore: Firestore) throws -> [String: Any] {
         var map: [String: Any] = [:]
         for key in object.keys {
+            guard !key.isEmpty else {
+                throw CustomError.fieldNameEmpty
+            }
             if let value = object[key] {
-                map[key] = createNativeValue(value, firestore: firestore)
+                map[key] = try createNativeValue(value, firestore: firestore)
             }
         }
         return map
@@ -35,6 +39,28 @@ public class FirebaseFirestoreHelper {
         return object
     }
 
+    public static func createNativeValue(_ value: Any, firestore: Firestore) throws -> Any {
+        if let dict = value as? [String: Any], let type = dict["__type__"] as? String {
+            if let markerValue = try createNativeValueFromMarker(type: type, dict: dict, firestore: firestore) {
+                return markerValue
+            }
+        }
+        if let dict = value as? [String: Any] {
+            var result: [String: Any] = [:]
+            for (key, val) in dict {
+                guard !key.isEmpty else {
+                    throw CustomError.fieldNameEmpty
+                }
+                result[key] = try createNativeValue(val, firestore: firestore)
+            }
+            return result
+        }
+        if let array = value as? [Any] {
+            return try array.map { try createNativeValue($0, firestore: firestore) }
+        }
+        return value
+    }
+
     public static func createQueryCompositeFilterConstraintFromJSObject(
         _ compositeFilter: JSObject?,
         firestore: Firestore
@@ -49,20 +75,24 @@ public class FirebaseFirestoreHelper {
     public static func createQueryNonFilterConstraintArrayFromJSArray(_ queryConstraints: [JSObject]?) -> [QueryNonFilterConstraint] {
         if let queryConstraints = queryConstraints {
             var queryNonFilterConstraint: [QueryNonFilterConstraint] = []
+            var orderByFieldPaths: [String] = []
             for queryConstraint in queryConstraints {
                 let queryConstraintType = queryConstraint["type"] as? String
                 switch queryConstraintType {
                 case "orderBy":
                     let queryOrderByConstraint = QueryOrderByConstraint(queryConstraint)
                     queryNonFilterConstraint.append(queryOrderByConstraint)
+                    if let fieldPath = queryConstraint["fieldPath"] as? String {
+                        orderByFieldPaths.append(fieldPath)
+                    }
                 case "limit", "limitToLast":
                     let queryLimitConstraint = QueryLimitConstraint(queryConstraint)
                     queryNonFilterConstraint.append(queryLimitConstraint)
                 case "startAt", "startAfter":
-                    let queryStartAtConstraint = QueryStartAtConstraint(queryConstraint)
+                    let queryStartAtConstraint = QueryStartAtConstraint(queryConstraint, orderByFieldPaths: orderByFieldPaths)
                     queryNonFilterConstraint.append(queryStartAtConstraint)
                 case "endAt", "endBefore":
-                    let queryEndAtConstraint = QueryEndAtConstraint(queryConstraint)
+                    let queryEndAtConstraint = QueryEndAtConstraint(queryConstraint, orderByFieldPaths: orderByFieldPaths)
                     queryNonFilterConstraint.append(queryEndAtConstraint)
                 default:
                     break
@@ -74,66 +104,118 @@ public class FirebaseFirestoreHelper {
         }
     }
 
-    public static func createNativeValue(_ value: Any, firestore: Firestore) -> Any {
-        if let dict = value as? [String: Any], let type = dict["__type__"] as? String {
-            if let markerValue = createNativeValueFromMarker(type: type, dict: dict, firestore: firestore) {
-                return markerValue
-            }
+    public static func createServerTimestampBehavior(_ value: String?) -> ServerTimestampBehavior {
+        switch value {
+        case "estimate":
+            return .estimate
+        case "previous":
+            return .previous
+        default:
+            return .none
         }
-        if let dict = value as? [String: Any] {
-            var result: [String: Any] = [:]
-            for (key, val) in dict {
-                result[key] = createNativeValue(val, firestore: firestore)
-            }
-            return result
-        }
-        if let array = value as? [Any] {
-            return array.map { createNativeValue($0, firestore: firestore) }
-        }
-        return value
     }
 
-    private static func createNativeValueFromMarker(type: String, dict: [String: Any], firestore: Firestore) -> Any? {
-        switch type {
-        case "timestamp":
-            guard let seconds = (dict["seconds"] as? NSNumber)?.int64Value,
-                  let nanoseconds = (dict["nanoseconds"] as? NSNumber)?.int32Value else { return nil }
-            return Timestamp(seconds: seconds, nanoseconds: nanoseconds)
-        case "geopoint":
-            guard let latitude = (dict["latitude"] as? NSNumber)?.doubleValue,
-                  let longitude = (dict["longitude"] as? NSNumber)?.doubleValue else { return nil }
-            return GeoPoint(latitude: latitude, longitude: longitude)
-        case "documentReference":
-            guard let path = dict["path"] as? String else { return nil }
-            return firestore.document(path)
-        case "bytes":
-            guard let base64 = dict["bytes"] as? String,
-                  let data = Data(base64Encoded: base64) else { return nil }
-            return data
-        case "number":
-            guard let value = dict["value"] as? String else { return nil }
-            return parseSpecialNumber(value)
-        case "serverTimestamp":
-            return FieldValue.serverTimestamp()
-        case "arrayUnion":
-            let elements = (dict["elements"] as? [Any] ?? []).map { createNativeValue($0, firestore: firestore) }
-            return FieldValue.arrayUnion(elements)
-        case "arrayRemove":
-            let elements = (dict["elements"] as? [Any] ?? []).map { createNativeValue($0, firestore: firestore) }
-            return FieldValue.arrayRemove(elements)
-        case "delete":
-            return FieldValue.delete()
-        case "increment":
-            guard let operand = dict["operand"] as? NSNumber else {
-                return FieldValue.increment(Int64(0))
-            }
-            if floor(operand.doubleValue) == operand.doubleValue {
-                return FieldValue.increment(operand.int64Value)
-            }
-            return FieldValue.increment(operand.doubleValue)
-        default:
-            return nil
+    /// Mirrors the checks of `Firestore.collectionGroup(_:)`, which ends the app for any other id.
+    public static func isValidCollectionId(_ collectionId: String) -> Bool {
+        return !collectionId.isEmpty && !collectionId.contains("/")
+    }
+
+    /// Mirrors the checks of `Firestore.collection(_:)`, which ends the app for any other path.
+    public static func isValidCollectionPath(_ path: String) -> Bool {
+        return path.range(of: "//", options: .literal) == nil && !countPathSegments(path).isMultiple(of: 2)
+    }
+
+    /// Mirrors the checks of `Firestore.document(_:)`, which ends the app for any other path.
+    public static func isValidDocumentPath(_ path: String) -> Bool {
+        let segmentCount = countPathSegments(path)
+        // The SDK takes a path without segments such as "/", but a write to it ends the app.
+        return path.range(of: "//", options: .literal) == nil && segmentCount > 0 && segmentCount.isMultiple(of: 2)
+    }
+
+    /// Mirrors the checks of `Filter.whereField(_:isEqualTo:)`, `Query.order(by:)` and the keys of `updateData(_:)`.
+    /// They end the app for any other field path.
+    public static func isValidFieldPath(_ fieldPath: String) -> Bool {
+        let hasReservedCharacter = fieldPath.rangeOfCharacter(from: CharacterSet(charactersIn: "~*/[]")) != nil
+        let hasEmptySegment = fieldPath.unicodeScalars.split(separator: ".", omittingEmptySubsequences: false).contains { $0.isEmpty }
+        return !hasReservedCharacter && !hasEmptySegment
+    }
+
+    private static func convertErrorCodeToString(errorCode: Int) -> String? {
+        let errorCodes: [Int: String] = [
+            FirestoreErrorCode.aborted.rawValue: "aborted",
+            FirestoreErrorCode.alreadyExists.rawValue: "already-exists",
+            FirestoreErrorCode.cancelled.rawValue: "cancelled",
+            FirestoreErrorCode.dataLoss.rawValue: "data-loss",
+            FirestoreErrorCode.deadlineExceeded.rawValue: "deadline-exceeded",
+            FirestoreErrorCode.failedPrecondition.rawValue: "failed-precondition",
+            FirestoreErrorCode.internal.rawValue: "internal",
+            FirestoreErrorCode.invalidArgument.rawValue: "invalid-argument",
+            FirestoreErrorCode.notFound.rawValue: "not-found",
+            FirestoreErrorCode.outOfRange.rawValue: "out-of-range",
+            FirestoreErrorCode.permissionDenied.rawValue: "permission-denied",
+            FirestoreErrorCode.resourceExhausted.rawValue: "resource-exhausted",
+            FirestoreErrorCode.unauthenticated.rawValue: "unauthenticated",
+            FirestoreErrorCode.unavailable.rawValue: "unavailable",
+            FirestoreErrorCode.unimplemented.rawValue: "unimplemented",
+            FirestoreErrorCode.unknown.rawValue: "unknown"
+        ]
+
+        return errorCodes[errorCode]
+    }
+
+    private static func countPathSegments(_ path: String) -> Int {
+        // Like the SDK, split by scalar and skip the empty segments of a leading or trailing slash.
+        return path.unicodeScalars.split(separator: "/").count
+    }
+
+    private static func createJSArrayFromArray(_ array: [Any]) -> [Any] {
+        return array.map { item -> Any in
+            return createJSValue(value: item) ?? NSNull()
         }
+    }
+
+    private static func createJSObjectFromData(_ data: Data) -> JSObject {
+        var object: JSObject = [:]
+        object["__type__"] = "bytes"
+        object["bytes"] = data.base64EncodedString()
+        return object
+    }
+
+    private static func createJSObjectFromDocumentReference(_ reference: DocumentReference) -> JSObject {
+        var object: JSObject = [:]
+        object["__type__"] = "documentReference"
+        object["id"] = reference.documentID
+        object["path"] = reference.path
+        return object
+    }
+
+    private static func createJSObjectFromGeoPoint(_ geoPoint: GeoPoint) -> JSObject {
+        var object: JSObject = [:]
+        object["__type__"] = "geopoint"
+        object["latitude"] = geoPoint.latitude
+        object["longitude"] = geoPoint.longitude
+        return object
+    }
+
+    private static func createJSObjectFromSpecialNumber(_ value: Double) -> JSObject {
+        var object: JSObject = [:]
+        object["__type__"] = "number"
+        if value.isNaN {
+            object["value"] = "NaN"
+        } else if value > 0 {
+            object["value"] = "Infinity"
+        } else {
+            object["value"] = "-Infinity"
+        }
+        return object
+    }
+
+    private static func createJSObjectFromTimestamp(_ timestamp: Timestamp) -> JSObject {
+        var object: JSObject = [:]
+        object["__type__"] = "timestamp"
+        object["seconds"] = Int(timestamp.seconds)
+        object["nanoseconds"] = Int(timestamp.nanoseconds)
+        return object
     }
 
     private static func createJSValue(value: Any?) -> JSValue? {
@@ -170,48 +252,50 @@ public class FirebaseFirestoreHelper {
         return jsValue["key"]
     }
 
-    private static func createJSObjectFromTimestamp(_ timestamp: Timestamp) -> JSObject {
-        var object: JSObject = [:]
-        object["__type__"] = "timestamp"
-        object["seconds"] = Int(timestamp.seconds)
-        object["nanoseconds"] = Int(timestamp.nanoseconds)
-        return object
-    }
-
-    private static func createJSObjectFromGeoPoint(_ geoPoint: GeoPoint) -> JSObject {
-        var object: JSObject = [:]
-        object["__type__"] = "geopoint"
-        object["latitude"] = geoPoint.latitude
-        object["longitude"] = geoPoint.longitude
-        return object
-    }
-
-    private static func createJSObjectFromDocumentReference(_ reference: DocumentReference) -> JSObject {
-        var object: JSObject = [:]
-        object["__type__"] = "documentReference"
-        object["id"] = reference.documentID
-        object["path"] = reference.path
-        return object
-    }
-
-    private static func createJSObjectFromData(_ data: Data) -> JSObject {
-        var object: JSObject = [:]
-        object["__type__"] = "bytes"
-        object["bytes"] = data.base64EncodedString()
-        return object
-    }
-
-    private static func createJSObjectFromSpecialNumber(_ value: Double) -> JSObject {
-        var object: JSObject = [:]
-        object["__type__"] = "number"
-        if value.isNaN {
-            object["value"] = "NaN"
-        } else if value > 0 {
-            object["value"] = "Infinity"
-        } else {
-            object["value"] = "-Infinity"
+    private static func createNativeValueFromMarker(type: String, dict: [String: Any], firestore: Firestore) throws -> Any? {
+        switch type {
+        case "timestamp":
+            guard let seconds = (dict["seconds"] as? NSNumber)?.int64Value,
+                  let nanoseconds = (dict["nanoseconds"] as? NSNumber)?.int32Value else { return nil }
+            return Timestamp(seconds: seconds, nanoseconds: nanoseconds)
+        case "geopoint":
+            guard let latitude = (dict["latitude"] as? NSNumber)?.doubleValue,
+                  let longitude = (dict["longitude"] as? NSNumber)?.doubleValue else { return nil }
+            return GeoPoint(latitude: latitude, longitude: longitude)
+        case "documentReference":
+            guard let path = dict["path"] as? String else { return nil }
+            guard isValidDocumentPath(path) else {
+                throw CustomError.documentReferencePathInvalid
+            }
+            return firestore.document(path)
+        case "bytes":
+            guard let base64 = dict["bytes"] as? String,
+                  let data = Data(base64Encoded: base64) else { return nil }
+            return data
+        case "number":
+            guard let value = dict["value"] as? String else { return nil }
+            return parseSpecialNumber(value)
+        case "serverTimestamp":
+            return FieldValue.serverTimestamp()
+        case "arrayUnion":
+            let elements = try (dict["elements"] as? [Any] ?? []).map { try createNativeValue($0, firestore: firestore) }
+            return FieldValue.arrayUnion(elements)
+        case "arrayRemove":
+            let elements = try (dict["elements"] as? [Any] ?? []).map { try createNativeValue($0, firestore: firestore) }
+            return FieldValue.arrayRemove(elements)
+        case "delete":
+            return FieldValue.delete()
+        case "increment":
+            guard let operand = dict["operand"] as? NSNumber else {
+                return FieldValue.increment(Int64(0))
+            }
+            if floor(operand.doubleValue) == operand.doubleValue {
+                return FieldValue.increment(operand.int64Value)
+            }
+            return FieldValue.increment(operand.doubleValue)
+        default:
+            return nil
         }
-        return object
     }
 
     private static func isSpecialNumber(_ number: NSNumber) -> Bool {
@@ -234,46 +318,5 @@ public class FirebaseFirestoreHelper {
         default:
             return Double(value) ?? Double.nan
         }
-    }
-
-    private static func createJSArrayFromArray(_ array: [Any]) -> [Any] {
-        return array.map { item -> Any in
-            return createJSValue(value: item) ?? NSNull()
-        }
-    }
-
-    public static func createErrorCode(error: Error?) -> String? {
-        if let error = error as NSError? {
-            if let errorCode = convertErrorCodeToString(errorCode: error.code) {
-                let prefixedErrorCode = "firestore/" + errorCode
-                return prefixedErrorCode
-            } else {
-                return nil
-            }
-        }
-        return nil
-    }
-
-    private static func convertErrorCodeToString(errorCode: Int) -> String? {
-        let errorCodes: [Int: String] = [
-            FirestoreErrorCode.aborted.rawValue: "aborted",
-            FirestoreErrorCode.alreadyExists.rawValue: "already-exists",
-            FirestoreErrorCode.cancelled.rawValue: "cancelled",
-            FirestoreErrorCode.dataLoss.rawValue: "data-loss",
-            FirestoreErrorCode.deadlineExceeded.rawValue: "deadline-exceeded",
-            FirestoreErrorCode.failedPrecondition.rawValue: "failed-precondition",
-            FirestoreErrorCode.internal.rawValue: "internal",
-            FirestoreErrorCode.invalidArgument.rawValue: "invalid-argument",
-            FirestoreErrorCode.notFound.rawValue: "not-found",
-            FirestoreErrorCode.outOfRange.rawValue: "out-of-range",
-            FirestoreErrorCode.permissionDenied.rawValue: "permission-denied",
-            FirestoreErrorCode.resourceExhausted.rawValue: "resource-exhausted",
-            FirestoreErrorCode.unauthenticated.rawValue: "unauthenticated",
-            FirestoreErrorCode.unavailable.rawValue: "unavailable",
-            FirestoreErrorCode.unimplemented.rawValue: "unimplemented",
-            FirestoreErrorCode.unknown.rawValue: "unknown"
-        ]
-
-        return errorCodes[errorCode]
     }
 }

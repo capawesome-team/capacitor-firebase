@@ -21,9 +21,10 @@ declare module '@capacitor/cli' {
       /**
        * Configure whether the plugin should skip the native authentication.
        * Only needed if you want to use the Firebase JavaScript SDK.
-       * This configuration option has no effect on Firebase account linking.
        *
        * **Note that the plugin may behave differently across the platforms.**
+       *
+       * This option only works with `signInWithApple` (iOS only), `signInWithFacebook`, `signInWithGoogle` and `signInWithPhoneNumber`.
        *
        * Only available for Android and iOS.
        *
@@ -44,6 +45,21 @@ declare module '@capacitor/cli' {
        * @since 0.1.0
        */
       providers?: string[];
+      /**
+       * Configure whether the plugin should use App Check for Google Sign-In.
+       *
+       * If `true`, the plugin configures the Google Sign-In SDK on startup to send an App Check token with sign-in requests.
+       * This is required if App Check enforcement is enabled for **Google Identity for iOS** in the Firebase console.
+       * Only has an effect if `google.com` is part of the `providers` configuration option.
+       * See [Set up authentication using Google Sign-In](https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/authentication/docs/setup-google.md) for the required setup.
+       *
+       * Only available for iOS.
+       *
+       * @default false
+       * @example true
+       * @since 8.7.0
+       */
+      useAppCheckForGoogleSignIn?: boolean;
     };
   }
 }
@@ -83,7 +99,7 @@ export interface FirebaseAuthenticationPlugin {
    *
    * @since 1.3.0
    */
-  deleteUser(): Promise<void>;
+  deleteUser(options?: DeleteUserOptions): Promise<void>;
   /**
    * Fetches the sign-in methods for an email address.
    *
@@ -99,7 +115,9 @@ export interface FirebaseAuthenticationPlugin {
    *
    * @since 0.1.0
    */
-  getCurrentUser(): Promise<GetCurrentUserResult>;
+  getCurrentUser(
+    options?: GetCurrentUserOptions,
+  ): Promise<GetCurrentUserResult>;
   /**
    * Returns the `SignInResult` if your app launched a web sign-in flow and the OS cleans up the app while in the background.
    *
@@ -138,7 +156,7 @@ export interface FirebaseAuthenticationPlugin {
    *
    * @since 1.1.0
    */
-  getTenantId(): Promise<GetTenantIdResult>;
+  getTenantId(options?: GetTenantIdOptions): Promise<GetTenantIdResult>;
   /**
    * Checks if an incoming link is a sign-in with email link suitable for `signInWithEmailLink`.
    *
@@ -151,7 +169,6 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with Apple authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * @since 1.1.0
    */
@@ -160,7 +177,6 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with Email authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * @since 1.1.0
    */
@@ -171,7 +187,6 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with Email authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * @since 1.1.0
    */
@@ -180,7 +195,6 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with Facebook authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * @since 1.1.0
    */
@@ -189,7 +203,6 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with Game Center authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * Only available for iOS.
    *
@@ -200,7 +213,6 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with GitHub authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * @since 1.1.0
    */
@@ -209,7 +221,6 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with Google authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * @since 1.1.0
    */
@@ -218,7 +229,6 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with Microsoft authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * @since 1.1.0
    */
@@ -235,7 +245,6 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with Phone Number authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * Use the `phoneVerificationCompleted` listener to be notified when the verification is completed.
    * Use the `phoneVerificationFailed` listener to be notified when the verification is failed.
@@ -248,7 +257,6 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with Play Games authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * Only available for Android.
    *
@@ -259,7 +267,6 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with Twitter authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * @since 1.1.0
    */
@@ -268,7 +275,6 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with Yahoo authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * @since 1.1.0
    */
@@ -278,7 +284,7 @@ export interface FirebaseAuthenticationPlugin {
    *
    * @since 1.3.0
    */
-  reload(): Promise<void>;
+  reload(options?: ReloadOptions): Promise<void>;
   /**
    * Revokes the given access token. Currently only supports Apple OAuth access tokens.
    *
@@ -330,7 +336,7 @@ export interface FirebaseAuthenticationPlugin {
    *
    * @since 1.1.0
    */
-  signInAnonymously(): Promise<SignInResult>;
+  signInAnonymously(options?: SignInAnonymouslyOptions): Promise<SignInResult>;
   /**
    * Starts the Apple sign-in flow.
    *
@@ -339,9 +345,6 @@ export interface FirebaseAuthenticationPlugin {
   signInWithApple(options?: SignInWithOAuthOptions): Promise<SignInResult>;
   /**
    * Starts the Custom Token sign-in flow.
-   *
-   * This method cannot be used in combination with `skipNativeAuth` on Android and iOS.
-   * In this case you have to use the `signInWithCustomToken` interface of the Firebase JS SDK directly.
    *
    * @since 0.1.0
    */
@@ -415,8 +418,6 @@ export interface FirebaseAuthenticationPlugin {
    * Use the `phoneVerificationFailed` listener to be notified when the verification is failed.
    * Use the `phoneCodeSent` listener to get the verification id.
    *
-   * Only available for Android and iOS.
-   *
    * @since 0.1.0
    */
   signInWithPhoneNumber(options: SignInWithPhoneNumberOptions): Promise<void>;
@@ -445,7 +446,7 @@ export interface FirebaseAuthenticationPlugin {
    *
    * @since 0.1.0
    */
-  signOut(): Promise<void>;
+  signOut(options?: SignOutOptions): Promise<void>;
   /**
    * Unlinks a provider from a user account.
    *
@@ -475,7 +476,7 @@ export interface FirebaseAuthenticationPlugin {
    *
    * @since 0.1.0
    */
-  useAppLanguage(): Promise<void>;
+  useAppLanguage(options?: UseAppLanguageOptions): Promise<void>;
   /**
    * Instrument your app to talk to the Authentication emulator.
    *
@@ -510,6 +511,7 @@ export interface FirebaseAuthenticationPlugin {
   requestAppTrackingTransparencyPermission(): Promise<RequestAppTrackingTransparencyPermissionResult>;
   /**
    * Listen for the user's sign-in state changes.
+   * This listener is only triggered for the default app.
    *
    * **Attention:** This listener is not triggered when the `skipNativeAuth` is used. Use the Firebase JavaScript SDK instead.
    *
@@ -521,6 +523,7 @@ export interface FirebaseAuthenticationPlugin {
   ): Promise<PluginListenerHandle>;
   /**
    * Listen to ID token changes for the currently signed-in user.
+   * This listener is only triggered for the default app.
    *
    * **Attention:** This listener is not triggered when the `skipNativeAuth` is used. Use the Firebase JavaScript SDK instead.
    *
@@ -584,6 +587,16 @@ export interface ApplyActionCodeOptions {
    * @since 0.2.2
    */
   oobCode: string;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -602,6 +615,16 @@ export interface ConfirmPasswordResetOptions {
    * @since 0.2.2
    */
   newPassword: string;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -638,6 +661,32 @@ export interface CreateUserWithEmailAndPasswordOptions {
    * @since 0.2.2
    */
   password: string;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
+}
+
+/**
+ * @since 8.7.0
+ */
+export interface DeleteUserOptions {
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -650,6 +699,16 @@ export interface FetchSignInMethodsForEmailOptions {
    * @since 6.0.0
    */
   email: string;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -665,6 +724,22 @@ export interface FetchSignInMethodsForEmailResult {
    * @since 6.0.0
    */
   signInMethods: string[];
+}
+
+/**
+ * @since 8.7.0
+ */
+export interface GetCurrentUserOptions {
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -687,8 +762,19 @@ export interface GetIdTokenOptions {
    * Force refresh regardless of token expiration.
    *
    * @since 0.1.0
+   * @default false
    */
-  forceRefresh: boolean;
+  forceRefresh?: boolean;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -699,8 +785,19 @@ export interface GetIdTokenResultOptions {
    * Force refresh regardless of token expiration.
    *
    * @since 7.4.0
+   * @default false
    */
-  forceRefresh: boolean;
+  forceRefresh?: boolean;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -759,6 +856,22 @@ export interface GetIdTokenResultResult {
 }
 
 /**
+ * @since 8.7.0
+ */
+export interface GetTenantIdOptions {
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
+}
+
+/**
  * @since 1.1.0
  */
 export interface GetTenantIdResult {
@@ -772,6 +885,22 @@ export interface GetTenantIdResult {
 }
 
 /**
+ * @since 8.7.0
+ */
+export interface ReloadOptions {
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
+}
+
+/**
  * @since 6.1.0
  */
 export interface RevokeAccessTokenOptions {
@@ -781,6 +910,16 @@ export interface RevokeAccessTokenOptions {
    * @since 6.1.0
    */
   token: string;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -793,6 +932,16 @@ export interface SendEmailVerificationOptions {
    * @since 6.1.0
    */
   actionCodeSettings?: ActionCodeSettings;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -809,6 +958,16 @@ export interface SendPasswordResetEmailOptions {
    * @since 6.1.0
    */
   actionCodeSettings?: ActionCodeSettings;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -822,6 +981,16 @@ export interface SetLanguageCodeOptions {
    * @since 0.1.0
    */
   languageCode: string;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -834,6 +1003,16 @@ export interface SetPersistenceOptions {
    * @since 5.2.0
    */
   persistence: Persistence;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -876,6 +1055,48 @@ export interface SetTenantIdOptions {
    * @since 1.1.0
    */
   tenantId: string;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
+}
+
+/**
+ * @since 8.7.0
+ */
+export interface SignInAnonymouslyOptions {
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
+}
+
+/**
+ * @since 8.7.0
+ */
+export interface SignOutOptions {
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -888,6 +1109,16 @@ export interface UpdateEmailOptions {
    * @since 0.2.2
    */
   newEmail: string;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -906,6 +1137,16 @@ export interface VerifyBeforeUpdateEmailOptions {
    * @since 6.3.0
    */
   actionCodeSettings?: ActionCodeSettings;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -918,6 +1159,16 @@ export interface UpdatePasswordOptions {
    * @since 0.2.2
    */
   newPassword: string;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -936,6 +1187,16 @@ export interface UpdateProfileOptions {
    * @since 1.3.0
    */
   photoUrl?: string | null;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -964,6 +1225,16 @@ export interface LinkWithEmailAndPasswordOptions {
    * @since 1.1.0
    */
   password: string;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -982,6 +1253,16 @@ export interface LinkWithEmailLinkOptions {
    * @since 1.1.0
    */
   emailLink: string;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -1016,7 +1297,7 @@ export interface SignInOptions {
    *
    * **Note that the plugin may behave differently across the platforms.**
    *
-   * `skipNativeAuth` cannot be used in combination with `signInWithCustomToken`, `createUserWithEmailAndPassword` or `signInWithEmailAndPassword`.
+   * This option only works with `signInWithApple` (iOS only), `signInWithFacebook`, `signInWithGoogle` and `signInWithPhoneNumber`.
    *
    * Only available for Android and iOS.
    *
@@ -1209,6 +1490,16 @@ export interface SignInWithEmailAndPasswordOptions extends SignInOptions {
    * @since 0.2.2
    */
   password: string;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -1227,6 +1518,16 @@ export interface SendSignInLinkToEmailOptions {
    * @since 1.1.0
    */
   actionCodeSettings: ActionCodeSettings;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -1266,6 +1567,16 @@ export interface SignInWithEmailLinkOptions extends SignInOptions {
    * @since 1.1.0
    */
   emailLink: string;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -1278,6 +1589,16 @@ export interface SignInWithCustomTokenOptions extends SignInOptions {
    * @since 0.1.0
    */
   token: string;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -1314,6 +1635,16 @@ export interface UnlinkOptions {
    * @since 1.1.0
    */
   providerId: ProviderId;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -1326,6 +1657,22 @@ export interface UnlinkResult {
    * @since 1.1.0
    */
   user: User | null;
+}
+
+/**
+ * @since 8.7.0
+ */
+export interface UseAppLanguageOptions {
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
@@ -1366,6 +1713,16 @@ export interface UseEmulatorOptions {
    * @see https://firebase.google.com/docs/reference/js/auth.md#connectauthemulator
    */
   disableWarnings?: boolean;
+  /**
+   * The name of the Firebase app to use.
+   * Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first.
+   *
+   * If not set, the default app is used.
+   *
+   * @since 8.7.0
+   * @example 'secondary'
+   */
+  appName?: string;
 }
 
 /**
