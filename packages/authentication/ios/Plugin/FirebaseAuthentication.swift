@@ -153,11 +153,6 @@ import AppTrackingTransparency
     }
 
     @objc public func linkWithEmailAndPassword(_ options: LinkWithEmailAndPasswordOptions, completion: @escaping (Result?, Error?) -> Void) throws {
-        let skipNativeAuth = options.getSkipNativeAuth()
-        if skipNativeAuth == true {
-            completion(nil, CustomError.emailSignInSkipNativeAuth)
-            return
-        }
         let auth = try getAuthInstance(appName: options.appName)
         guard let user = auth.currentUser else {
             completion(nil, CustomError.noUserSignedIn)

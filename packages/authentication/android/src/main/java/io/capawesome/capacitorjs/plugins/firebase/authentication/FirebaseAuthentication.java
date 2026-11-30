@@ -507,11 +507,6 @@ public class FirebaseAuthentication {
         @NonNull LinkWithEmailAndPasswordOptions options,
         @NonNull NonEmptyResultCallback<SignInResult> callback
     ) {
-        boolean skipNativeAuth = this.config.getSkipNativeAuth();
-        if (skipNativeAuth) {
-            callback.error(CustomExceptions.EMAIL_LINK_SKIP_NATIVE_AUTH);
-            return;
-        }
         FirebaseUser user = getFirebaseAuthInstance(options.getAppName()).getCurrentUser();
         if (user == null) {
             callback.error(CustomExceptions.NO_USER_SIGNED_IN);
@@ -535,11 +530,6 @@ public class FirebaseAuthentication {
     }
 
     public void linkWithEmailLink(@NonNull LinkWithEmailLinkOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
-        boolean skipNativeAuth = this.config.getSkipNativeAuth();
-        if (skipNativeAuth) {
-            callback.error(CustomExceptions.EMAIL_LINK_SKIP_NATIVE_AUTH);
-            return;
-        }
         FirebaseUser user = getFirebaseAuthInstance(options.getAppName()).getCurrentUser();
         if (user == null) {
             callback.error(CustomExceptions.NO_USER_SIGNED_IN);
