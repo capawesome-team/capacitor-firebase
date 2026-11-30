@@ -175,7 +175,7 @@ These configuration values are available:
 | Prop                             | Type                  | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Default            | Since |
 | -------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----- |
 | **`authDomain`**                 | <code>string</code>   | Configure the custom auth domain you want to use. Only available for Android and iOS.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |                    | 7.3.0 |
-| **`skipNativeAuth`**             | <code>boolean</code>  | Configure whether the plugin should skip the native authentication. Only needed if you want to use the Firebase JavaScript SDK. This configuration option has no effect on Firebase account linking. **Note that the plugin may behave differently across the platforms.** Only available for Android and iOS.                                                                                                                                                                                                                                                                                              | <code>false</code> | 0.1.0 |
+| **`skipNativeAuth`**             | <code>boolean</code>  | Configure whether the plugin should skip the native authentication. Only needed if you want to use the Firebase JavaScript SDK. **Note that the plugin may behave differently across the platforms.** This option only works with `signInWithApple` (iOS only), `signInWithFacebook`, `signInWithGoogle` and `signInWithPhoneNumber`. Only available for Android and iOS.                                                                                                                                                                                                                                   | <code>false</code> | 0.1.0 |
 | **`providers`**                  | <code>string[]</code> | Configure the providers that should be loaded by the plugin. Possible values: `["apple.com", "facebook.com", "gc.apple.com", "github.com", "google.com", "microsoft.com", "playgames.google.com", "twitter.com", "yahoo.com", "phone"]` Only available for Android and iOS.                                                                                                                                                                                                                                                                                                                                 | <code>[]</code>    | 0.1.0 |
 | **`useAppCheckForGoogleSignIn`** | <code>boolean</code>  | Configure whether the plugin should use App Check for Google Sign-In. If `true`, the plugin configures the Google Sign-In SDK on startup to send an App Check token with sign-in requests. This is required if App Check enforcement is enabled for **Google Identity for iOS** in the Firebase console. Only has an effect if `google.com` is part of the `providers` configuration option. See [Set up authentication using Google Sign-In](https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/authentication/docs/setup-google.md) for the required setup. Only available for iOS. | <code>false</code> | 8.7.0 |
 
@@ -988,7 +988,6 @@ linkWithApple(options?: SignInWithOAuthOptions | undefined) => Promise<LinkResul
 Links the user account with Apple authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 | Param         | Type                                                                      |
 | ------------- | ------------------------------------------------------------------------- |
@@ -1010,7 +1009,6 @@ linkWithEmailAndPassword(options: LinkWithEmailAndPasswordOptions) => Promise<Li
 Links the user account with Email authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 | Param         | Type                                                                                        |
 | ------------- | ------------------------------------------------------------------------------------------- |
@@ -1032,7 +1030,6 @@ linkWithEmailLink(options: LinkWithEmailLinkOptions) => Promise<LinkResult>
 Links the user account with Email authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 | Param         | Type                                                                          |
 | ------------- | ----------------------------------------------------------------------------- |
@@ -1054,7 +1051,6 @@ linkWithFacebook(options?: SignInWithOAuthOptions | undefined) => Promise<LinkRe
 Links the user account with Facebook authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 | Param         | Type                                                                      |
 | ------------- | ------------------------------------------------------------------------- |
@@ -1076,7 +1072,6 @@ linkWithGameCenter(options?: SignInWithOAuthOptions | undefined) => Promise<Link
 Links the user account with Game Center authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 Only available for iOS.
 
@@ -1100,7 +1095,6 @@ linkWithGithub(options?: SignInWithOAuthOptions | undefined) => Promise<LinkResu
 Links the user account with GitHub authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 | Param         | Type                                                                      |
 | ------------- | ------------------------------------------------------------------------- |
@@ -1122,7 +1116,6 @@ linkWithGoogle(options?: SignInWithOAuthOptions | undefined) => Promise<LinkResu
 Links the user account with Google authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 | Param         | Type                                                                      |
 | ------------- | ------------------------------------------------------------------------- |
@@ -1144,7 +1137,6 @@ linkWithMicrosoft(options?: SignInWithOAuthOptions | undefined) => Promise<LinkR
 Links the user account with Microsoft authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 | Param         | Type                                                                      |
 | ------------- | ------------------------------------------------------------------------- |
@@ -1185,7 +1177,6 @@ linkWithPhoneNumber(options: LinkWithPhoneNumberOptions) => Promise<void>
 Links the user account with Phone Number authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 Use the `phoneVerificationCompleted` listener to be notified when the verification is completed.
 Use the `phoneVerificationFailed` listener to be notified when the verification is failed.
@@ -1209,7 +1200,6 @@ linkWithPlayGames(options?: SignInWithOAuthOptions | undefined) => Promise<LinkR
 Links the user account with Play Games authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 Only available for Android.
 
@@ -1233,7 +1223,6 @@ linkWithTwitter(options?: SignInWithOAuthOptions | undefined) => Promise<LinkRes
 Links the user account with Twitter authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 | Param         | Type                                                                      |
 | ------------- | ------------------------------------------------------------------------- |
@@ -1255,7 +1244,6 @@ linkWithYahoo(options?: SignInWithOAuthOptions | undefined) => Promise<LinkResul
 Links the user account with Yahoo authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 | Param         | Type                                                                      |
 | ------------- | ------------------------------------------------------------------------- |
@@ -1453,9 +1441,6 @@ signInWithCustomToken(options: SignInWithCustomTokenOptions) => Promise<SignInRe
 ```
 
 Starts the Custom Token sign-in flow.
-
-This method cannot be used in combination with `skipNativeAuth` on Android and iOS.
-In this case you have to use the `signInWithCustomToken` interface of the Firebase JS SDK directly.
 
 | Param         | Type                                                                                  |
 | ------------- | ------------------------------------------------------------------------------------- |
@@ -2382,9 +2367,9 @@ bundle identifiers.
 
 #### SignInOptions
 
-| Prop                 | Type                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Since |
-| -------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
-| **`skipNativeAuth`** | <code>boolean</code> | Whether the plugin should skip the native authentication or not. Only needed if you want to use the Firebase JavaScript SDK. This value overwrites the configrations value of the `skipNativeAuth` option. If no value is set, the configuration value is used. **Note that the plugin may behave differently across the platforms.** `skipNativeAuth` cannot be used in combination with `signInWithCustomToken`, `createUserWithEmailAndPassword` or `signInWithEmailAndPassword`. Only available for Android and iOS. | 1.1.0 |
+| Prop                 | Type                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Since |
+| -------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`skipNativeAuth`** | <code>boolean</code> | Whether the plugin should skip the native authentication or not. Only needed if you want to use the Firebase JavaScript SDK. This value overwrites the configrations value of the `skipNativeAuth` option. If no value is set, the configuration value is used. **Note that the plugin may behave differently across the platforms.** This option only works with `signInWithApple` (iOS only), `signInWithFacebook`, `signInWithGoogle` and `signInWithPhoneNumber`. Only available for Android and iOS. | 1.1.0 |
 
 
 #### SignInWithGoogleOptions
