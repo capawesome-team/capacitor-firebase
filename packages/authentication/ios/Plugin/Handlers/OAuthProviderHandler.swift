@@ -5,25 +5,24 @@ import FirebaseAuth
 
 class OAuthProviderHandler: NSObject {
     var pluginImplementation: FirebaseAuthentication
-    var provider: OAuthProvider?
 
     init(_ pluginImplementation: FirebaseAuthentication) {
         self.pluginImplementation = pluginImplementation
     }
 
     func signIn(call: CAPPluginCall, providerId: String) {
-        self.provider = OAuthProvider(providerID: providerId)
-        self.applySignInOptions(call: call, provider: provider!)
+        let provider = OAuthProvider(providerID: providerId)
+        self.applySignInOptions(call: call, provider: provider)
         DispatchQueue.main.async {
-            self.startSignInFlow()
+            self.startSignInFlow(call, provider: provider)
         }
     }
 
     func link(call: CAPPluginCall, providerId: String) {
-        self.provider = OAuthProvider(providerID: providerId)
-        self.applySignInOptions(call: call, provider: provider!)
+        let provider = OAuthProvider(providerID: providerId)
+        self.applySignInOptions(call: call, provider: provider)
         DispatchQueue.main.async {
-            self.startLinkFlow()
+            self.startLinkFlow(call, provider: provider)
         }
     }
 
@@ -46,27 +45,31 @@ class OAuthProviderHandler: NSObject {
         provider.scopes = scopes
     }
 
-    private func startSignInFlow() {
-        self.provider?.getCredentialWith(nil) { credential, error in
+    private func startSignInFlow(_ call: CAPPluginCall, provider: OAuthProvider) {
+        provider.getCredentialWith(nil) { credential, error in
+            // ALWAYS keep the provider alive until this completion runs, because the SDK holds it only weakly.
+            withExtendedLifetime(provider) {}
             if let error = error {
-                self.pluginImplementation.handleFailedSignIn(message: nil, error: error)
+                self.pluginImplementation.handleFailedSignIn(call, message: nil, error: error)
                 return
             }
             if let credential = credential {
-                self.pluginImplementation.handleSuccessfulSignIn(credential: credential, idToken: nil, nonce: nil,
+                self.pluginImplementation.handleSuccessfulSignIn(call, credential: credential, idToken: nil, nonce: nil,
                                                                  accessToken: nil, displayName: nil, authorizationCode: nil, serverAuthCode: nil)
             }
         }
     }
 
-    private func startLinkFlow() {
-        self.provider?.getCredentialWith(nil) { credential, error in
+    private func startLinkFlow(_ call: CAPPluginCall, provider: OAuthProvider) {
+        provider.getCredentialWith(nil) { credential, error in
+            // ALWAYS keep the provider alive until this completion runs, because the SDK holds it only weakly.
+            withExtendedLifetime(provider) {}
             if let error = error {
-                self.pluginImplementation.handleFailedLink(message: nil, error: error)
+                self.pluginImplementation.handleFailedLink(call, message: nil, error: error)
                 return
             }
             if let credential = credential {
-                self.pluginImplementation.handleSuccessfulLink(credential: credential, idToken: nil, nonce: nil,
+                self.pluginImplementation.handleSuccessfulLink(call, credential: credential, idToken: nil, nonce: nil,
                                                                accessToken: nil, serverAuthCode: nil, displayName: nil, authorizationCode: nil)
             }
         }

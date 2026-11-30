@@ -10,6 +10,7 @@ class AppleAuthProviderHandler: NSObject {
     let errorIdentityTokenInvalid = "Unable to serialize the identity token."
     let errorIdentityTokenMissing = "Unable to fetch the identity token."
     var pluginImplementation: FirebaseAuthentication
+    fileprivate var currentCall: CAPPluginCall?
     fileprivate var currentNonce: String?
     fileprivate var isLink = false
 
@@ -19,6 +20,7 @@ class AppleAuthProviderHandler: NSObject {
 
     func signIn(call: CAPPluginCall) {
         if #available(iOS 13, *) {
+            self.currentCall = call
             self.isLink = false
             self.startSignInWithAppleFlow()
         } else {
@@ -28,6 +30,7 @@ class AppleAuthProviderHandler: NSObject {
 
     func link(call: CAPPluginCall) {
         if #available(iOS 13, *) {
+            self.currentCall = call
             self.isLink = true
             self.startSignInWithAppleFlow()
         } else {
@@ -131,11 +134,14 @@ extension AppleAuthProviderHandler: ASAuthorizationControllerDelegate, ASAuthori
         let credential = OAuthProvider.appleCredential(withIDToken: idTokenString,
                                                        rawNonce: nonce,
                                                        fullName: appleIDCredential.fullName)
+        guard let call = currentCall else {
+            return
+        }
         if isLink {
-            self.pluginImplementation.handleSuccessfulLink(credential: credential, idToken: idTokenString, nonce: nonce,
+            self.pluginImplementation.handleSuccessfulLink(call, credential: credential, idToken: idTokenString, nonce: nonce,
                                                            accessToken: nil, serverAuthCode: nil, displayName: displayName, authorizationCode: authorizationCode)
         } else {
-            self.pluginImplementation.handleSuccessfulSignIn(credential: credential, idToken: idTokenString, nonce: nonce,
+            self.pluginImplementation.handleSuccessfulSignIn(call, credential: credential, idToken: idTokenString, nonce: nonce,
                                                              accessToken: nil, displayName: displayName, authorizationCode: authorizationCode, serverAuthCode: nil)
         }
     }
@@ -145,10 +151,13 @@ extension AppleAuthProviderHandler: ASAuthorizationControllerDelegate, ASAuthori
     }
 
     private func handleFailed(message: String?, error: Error?) {
+        guard let call = currentCall else {
+            return
+        }
         if isLink {
-            pluginImplementation.handleFailedLink(message: message, error: error)
+            pluginImplementation.handleFailedLink(call, message: message, error: error)
         } else {
-            pluginImplementation.handleFailedSignIn(message: message, error: error)
+            pluginImplementation.handleFailedSignIn(call, message: message, error: error)
         }
     }
 }
