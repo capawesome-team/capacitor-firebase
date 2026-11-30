@@ -305,7 +305,7 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func linkWithEmailAndPassword(_ call: CAPPluginCall) {
         do {
-            let options = try LinkWithEmailAndPasswordOptions(call, config: config)
+            let options = LinkWithEmailAndPasswordOptions(call)
 
             try implementation?.linkWithEmailAndPassword(options, completion: { result, error in
                 if let error = error {

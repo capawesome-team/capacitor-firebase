@@ -12,10 +12,6 @@ public class CustomExceptions {
         null,
         "signInWithEmailLink cannot be used in combination with skipNativeAuth."
     );
-    public static final CustomException EMAIL_LINK_SKIP_NATIVE_AUTH = new CustomException(
-        null,
-        "linkWithEmailAndPassword and linkWithEmailLink cannot be used in combination with skipNativeAuth."
-    );
     public static final CustomException EMAIL_MISSING = new CustomException(null, "email must be provided.");
     public static final CustomException EMAIL_SIGN_IN_SKIP_NATIVE_AUTH = new CustomException(
         null,
