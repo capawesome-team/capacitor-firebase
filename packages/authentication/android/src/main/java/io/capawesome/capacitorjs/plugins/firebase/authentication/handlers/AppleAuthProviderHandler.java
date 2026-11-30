@@ -29,7 +29,6 @@ import org.json.JSONObject;
 public class AppleAuthProviderHandler {
 
     private final FirebaseAuthentication pluginImplementation;
-    private String currentNonce;
 
     public AppleAuthProviderHandler(FirebaseAuthentication pluginImplementation) {
         this.pluginImplementation = pluginImplementation;
@@ -40,12 +39,6 @@ public class AppleAuthProviderHandler {
         applySignInOptions(call, provider);
         Task<AuthResult> pendingResultTask = pluginImplementation.getFirebaseAuthInstance().getPendingAuthResult();
         if (pendingResultTask == null) {
-            currentNonce = generateNonce(32);
-            try {
-                provider.addCustomParameter("nonce", sha256(currentNonce));
-            } catch (NoSuchAlgorithmException e) {
-                e.printStackTrace();
-            }
             startActivityForSignIn(call, provider);
         } else {
             finishActivityForSignIn(call, pendingResultTask);
@@ -57,12 +50,6 @@ public class AppleAuthProviderHandler {
         applySignInOptions(call, provider);
         Task<AuthResult> pendingResultTask = pluginImplementation.getFirebaseAuthInstance().getPendingAuthResult();
         if (pendingResultTask == null) {
-            currentNonce = generateNonce(32);
-            try {
-                provider.addCustomParameter("nonce", sha256(currentNonce));
-            } catch (NoSuchAlgorithmException e) {
-                e.printStackTrace();
-            }
             startActivityForLink(call, provider);
         } else {
             finishActivityForLink(call, pendingResultTask);
@@ -74,16 +61,22 @@ public class AppleAuthProviderHandler {
             call.reject(FirebaseAuthenticationPlugin.ERROR_NO_BROWSER_AVAILABLE);
             return;
         }
+        String nonce = generateNonce(32);
+        try {
+            provider.addCustomParameter("nonce", sha256(nonce));
+        } catch (NoSuchAlgorithmException e) {
+            e.printStackTrace();
+        }
         pluginImplementation
             .getFirebaseAuthInstance()
             .startActivityForSignInWithProvider(pluginImplementation.getPlugin().getActivity(), provider.build())
-            .addOnSuccessListener(authResult -> pluginImplementation.handleSuccessfulSignIn(call, authResult, null, currentNonce, null))
+            .addOnSuccessListener(authResult -> pluginImplementation.handleSuccessfulSignIn(call, authResult, null, nonce, null))
             .addOnFailureListener(exception -> pluginImplementation.handleFailedSignIn(call, null, exception));
     }
 
     private void finishActivityForSignIn(final PluginCall call, Task<AuthResult> pendingResultTask) {
         pendingResultTask
-            .addOnSuccessListener(authResult -> pluginImplementation.handleSuccessfulSignIn(call, authResult, null, currentNonce, null))
+            .addOnSuccessListener(authResult -> pluginImplementation.handleSuccessfulSignIn(call, authResult, null, null, null))
             .addOnFailureListener(exception -> pluginImplementation.handleFailedSignIn(call, null, exception));
     }
 
@@ -97,14 +90,20 @@ public class AppleAuthProviderHandler {
             call.reject(FirebaseAuthenticationPlugin.ERROR_NO_USER_SIGNED_IN);
             return;
         }
+        String nonce = generateNonce(32);
+        try {
+            provider.addCustomParameter("nonce", sha256(nonce));
+        } catch (NoSuchAlgorithmException e) {
+            e.printStackTrace();
+        }
         user.startActivityForLinkWithProvider(pluginImplementation.getPlugin().getActivity(), provider.build())
-            .addOnSuccessListener(authResult -> pluginImplementation.handleSuccessfulLink(call, authResult, null, currentNonce, null, null))
+            .addOnSuccessListener(authResult -> pluginImplementation.handleSuccessfulLink(call, authResult, null, nonce, null, null))
             .addOnFailureListener(exception -> pluginImplementation.handleFailedLink(call, null, exception));
     }
 
     private void finishActivityForLink(final PluginCall call, Task<AuthResult> pendingResultTask) {
         pendingResultTask
-            .addOnSuccessListener(authResult -> pluginImplementation.handleSuccessfulLink(call, authResult, null, currentNonce, null, null))
+            .addOnSuccessListener(authResult -> pluginImplementation.handleSuccessfulLink(call, authResult, null, null, null, null))
             .addOnFailureListener(exception -> pluginImplementation.handleFailedLink(call, null, exception));
     }
 
