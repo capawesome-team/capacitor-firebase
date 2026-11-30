@@ -47,7 +47,7 @@ class OAuthProviderHandler: NSObject {
 
     private func startSignInFlow(_ call: CAPPluginCall, provider: OAuthProvider) {
         provider.getCredentialWith(nil) { credential, error in
-            // ALWAYS keep the provider alive until this completion runs, because the SDK holds it only weakly.
+            // ALWAYS keep the provider alive until this completion runs. The SDK holds it only weakly at first and never calls back when it is gone.
             withExtendedLifetime(provider) {}
             if let error = error {
                 self.pluginImplementation.handleFailedSignIn(call, message: nil, error: error)
@@ -62,7 +62,7 @@ class OAuthProviderHandler: NSObject {
 
     private func startLinkFlow(_ call: CAPPluginCall, provider: OAuthProvider) {
         provider.getCredentialWith(nil) { credential, error in
-            // ALWAYS keep the provider alive until this completion runs, because the SDK holds it only weakly.
+            // ALWAYS keep the provider alive until this completion runs. The SDK holds it only weakly at first and never calls back when it is gone.
             withExtendedLifetime(provider) {}
             if let error = error {
                 self.pluginImplementation.handleFailedLink(call, message: nil, error: error)
