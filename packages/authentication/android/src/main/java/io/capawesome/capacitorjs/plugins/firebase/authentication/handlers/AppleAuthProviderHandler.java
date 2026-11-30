@@ -1,19 +1,16 @@
 package io.capawesome.capacitorjs.plugins.firebase.authentication.handlers;
 
-import android.util.Log;
-import com.getcapacitor.JSArray;
-import com.getcapacitor.JSObject;
-import com.getcapacitor.PluginCall;
+import androidx.annotation.NonNull;
 import com.google.android.gms.tasks.Task;
-import com.google.firebase.auth.AdditionalUserInfo;
-import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.OAuthProvider;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthentication;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthenticationHelper;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthenticationHelper.ProviderId;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthenticationPlugin;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.CustomExceptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithOAuthOptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results.SignInResult;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.interfaces.NonEmptyResultCallback;
 import java.nio.ByteBuffer;
 import java.nio.CharBuffer;
 import java.nio.charset.CharsetDecoder;
@@ -23,118 +20,51 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.List;
-import org.json.JSONException;
-import org.json.JSONObject;
 
 public class AppleAuthProviderHandler {
 
+    @NonNull
     private final FirebaseAuthentication pluginImplementation;
 
-    public AppleAuthProviderHandler(FirebaseAuthentication pluginImplementation) {
+    public AppleAuthProviderHandler(@NonNull FirebaseAuthentication pluginImplementation) {
         this.pluginImplementation = pluginImplementation;
     }
 
-    public void signIn(PluginCall call) {
+    public void link(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
         OAuthProvider.Builder provider = OAuthProvider.newBuilder(ProviderId.APPLE);
-        applySignInOptions(call, provider);
+        applySignInOptions(provider, options);
         Task<AuthResult> pendingResultTask = pluginImplementation.getFirebaseAuthInstance().getPendingAuthResult();
         if (pendingResultTask == null) {
-            startActivityForSignIn(call, provider);
+            startActivityForLink(provider, callback);
         } else {
-            finishActivityForSignIn(call, pendingResultTask);
+            finishActivity(pendingResultTask, callback);
         }
     }
 
-    public void link(PluginCall call) {
+    public void signIn(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
         OAuthProvider.Builder provider = OAuthProvider.newBuilder(ProviderId.APPLE);
-        applySignInOptions(call, provider);
+        applySignInOptions(provider, options);
         Task<AuthResult> pendingResultTask = pluginImplementation.getFirebaseAuthInstance().getPendingAuthResult();
         if (pendingResultTask == null) {
-            startActivityForLink(call, provider);
+            startActivityForSignIn(provider, callback);
         } else {
-            finishActivityForLink(call, pendingResultTask);
+            finishActivity(pendingResultTask, callback);
         }
     }
 
-    private void startActivityForSignIn(final PluginCall call, OAuthProvider.Builder provider) {
-        if (!pluginImplementation.isBrowserAvailable()) {
-            call.reject(FirebaseAuthenticationPlugin.ERROR_NO_BROWSER_AVAILABLE);
-            return;
-        }
-        String nonce = generateNonce(32);
-        try {
-            provider.addCustomParameter("nonce", sha256(nonce));
-        } catch (NoSuchAlgorithmException e) {
-            e.printStackTrace();
-        }
-        pluginImplementation
-            .getFirebaseAuthInstance()
-            .startActivityForSignInWithProvider(pluginImplementation.getPlugin().getActivity(), provider.build())
-            .addOnSuccessListener(authResult -> pluginImplementation.handleSuccessfulSignIn(call, authResult, null, nonce, null))
-            .addOnFailureListener(exception -> pluginImplementation.handleFailedSignIn(call, null, exception));
-    }
-
-    private void finishActivityForSignIn(final PluginCall call, Task<AuthResult> pendingResultTask) {
-        pendingResultTask
-            .addOnSuccessListener(authResult -> pluginImplementation.handleSuccessfulSignIn(call, authResult, null, null, null))
-            .addOnFailureListener(exception -> pluginImplementation.handleFailedSignIn(call, null, exception));
-    }
-
-    private void startActivityForLink(final PluginCall call, OAuthProvider.Builder provider) {
-        if (!pluginImplementation.isBrowserAvailable()) {
-            call.reject(FirebaseAuthenticationPlugin.ERROR_NO_BROWSER_AVAILABLE);
-            return;
-        }
-        FirebaseUser user = pluginImplementation.getFirebaseAuthInstance().getCurrentUser();
-        if (user == null) {
-            call.reject(FirebaseAuthenticationPlugin.ERROR_NO_USER_SIGNED_IN);
-            return;
-        }
-        String nonce = generateNonce(32);
-        try {
-            provider.addCustomParameter("nonce", sha256(nonce));
-        } catch (NoSuchAlgorithmException e) {
-            e.printStackTrace();
-        }
-        user.startActivityForLinkWithProvider(pluginImplementation.getPlugin().getActivity(), provider.build())
-            .addOnSuccessListener(authResult -> pluginImplementation.handleSuccessfulLink(call, authResult, null, nonce, null, null))
-            .addOnFailureListener(exception -> pluginImplementation.handleFailedLink(call, null, exception));
-    }
-
-    private void finishActivityForLink(final PluginCall call, Task<AuthResult> pendingResultTask) {
-        pendingResultTask
-            .addOnSuccessListener(authResult -> pluginImplementation.handleSuccessfulLink(call, authResult, null, null, null, null))
-            .addOnFailureListener(exception -> pluginImplementation.handleFailedLink(call, null, exception));
-    }
-
-    private void applySignInOptions(PluginCall call, OAuthProvider.Builder provider) {
-        JSArray customParameters = call.getArray("customParameters");
-        if (customParameters != null) {
-            try {
-                List<Object> customParametersList = customParameters.toList();
-                for (int i = 0; i < customParametersList.size(); i++) {
-                    JSObject customParameter = JSObject.fromJSONObject((JSONObject) customParametersList.get(i));
-                    String key = customParameter.getString("key");
-                    String value = customParameter.getString("value");
-                    if (key == null || value == null) {
-                        continue;
-                    }
-                    provider.addCustomParameter(key, value);
-                }
-            } catch (JSONException exception) {
-                Log.e(FirebaseAuthenticationPlugin.TAG, "applySignInOptions failed.", exception);
-            }
-        }
-
-        JSArray scopes = call.getArray("scopes");
+    private void applySignInOptions(@NonNull OAuthProvider.Builder provider, @NonNull SignInWithOAuthOptions options) {
+        provider.addCustomParameters(options.getCustomParameters());
+        List<String> scopes = options.getScopes();
         if (scopes != null) {
-            try {
-                List<String> scopeList = scopes.toList();
-                provider.setScopes(scopeList);
-            } catch (JSONException exception) {
-                Log.e(FirebaseAuthenticationPlugin.TAG, "applySignInOptions failed.", exception);
-            }
+            provider.setScopes(scopes);
         }
+    }
+
+    private void finishActivity(@NonNull Task<AuthResult> pendingResultTask, @NonNull NonEmptyResultCallback<SignInResult> callback) {
+        pendingResultTask
+            // NEVER bind these listeners to the activity. The Custom Tab stops it, and an activity scoped listener is then removed.
+            .addOnSuccessListener(authResult -> callback.success(new SignInResult(authResult)))
+            .addOnFailureListener(exception -> callback.error(exception));
     }
 
     // From https://firebase.google.com/docs/auth/android/apple#advanced_handle_the_sign-in_flow_manually
@@ -166,5 +96,46 @@ public class AppleAuthProviderHandler {
             hash.append(String.format("%02x", c));
         }
         return hash.toString();
+    }
+
+    private void startActivityForLink(@NonNull OAuthProvider.Builder provider, @NonNull NonEmptyResultCallback<SignInResult> callback) {
+        if (!pluginImplementation.isBrowserAvailable()) {
+            callback.error(CustomExceptions.NO_BROWSER_AVAILABLE);
+            return;
+        }
+        FirebaseUser user = pluginImplementation.getFirebaseAuthInstance().getCurrentUser();
+        if (user == null) {
+            callback.error(CustomExceptions.NO_USER_SIGNED_IN);
+            return;
+        }
+        String nonce = generateNonce(32);
+        try {
+            provider.addCustomParameter("nonce", sha256(nonce));
+        } catch (NoSuchAlgorithmException e) {
+            e.printStackTrace();
+        }
+        user.startActivityForLinkWithProvider(pluginImplementation.getPlugin().getActivity(), provider.build())
+            // NEVER bind these listeners to the activity. The Custom Tab stops it, and an activity scoped listener is then removed.
+            .addOnSuccessListener(authResult -> callback.success(new SignInResult(authResult, nonce)))
+            .addOnFailureListener(exception -> callback.error(exception));
+    }
+
+    private void startActivityForSignIn(@NonNull OAuthProvider.Builder provider, @NonNull NonEmptyResultCallback<SignInResult> callback) {
+        if (!pluginImplementation.isBrowserAvailable()) {
+            callback.error(CustomExceptions.NO_BROWSER_AVAILABLE);
+            return;
+        }
+        String nonce = generateNonce(32);
+        try {
+            provider.addCustomParameter("nonce", sha256(nonce));
+        } catch (NoSuchAlgorithmException e) {
+            e.printStackTrace();
+        }
+        pluginImplementation
+            .getFirebaseAuthInstance()
+            .startActivityForSignInWithProvider(pluginImplementation.getPlugin().getActivity(), provider.build())
+            // NEVER bind these listeners to the activity. The Custom Tab stops it, and an activity scoped listener is then removed.
+            .addOnSuccessListener(authResult -> callback.success(new SignInResult(authResult, nonce)))
+            .addOnFailureListener(exception -> callback.error(exception));
     }
 }
