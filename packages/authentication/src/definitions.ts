@@ -25,8 +25,7 @@ declare module '@capacitor/cli' {
        *
        * **Note that the plugin may behave differently across the platforms.**
        *
-       * On Android, this option has no effect on `signInWithApple`, `signInWithGithub`, `signInWithMicrosoft`, `signInWithOpenIdConnect`, `signInWithTwitter` and `signInWithYahoo`.
-       * These methods always sign the user in on the native layer.
+       * This option only works with `signInWithApple` (iOS only), `signInWithFacebook`, `signInWithGoogle` and `signInWithPhoneNumber`.
        *
        * Only available for Android and iOS.
        *
@@ -1314,10 +1313,7 @@ export interface SignInOptions {
    *
    * **Note that the plugin may behave differently across the platforms.**
    *
-   * On Android, this option has no effect on `signInWithApple`, `signInWithGithub`, `signInWithMicrosoft`, `signInWithOpenIdConnect`, `signInWithTwitter` and `signInWithYahoo`.
-   * These methods always sign the user in on the native layer.
-   *
-   * `skipNativeAuth` cannot be used in combination with `signInWithCustomToken`, `createUserWithEmailAndPassword` or `signInWithEmailAndPassword`.
+   * This option only works with `signInWithApple` (iOS only), `signInWithFacebook`, `signInWithGoogle` and `signInWithPhoneNumber`.
    *
    * Only available for Android and iOS.
    *
