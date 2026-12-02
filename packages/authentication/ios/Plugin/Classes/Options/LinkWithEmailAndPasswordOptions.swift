@@ -1,16 +1,15 @@
 import Foundation
 import Capacitor
 
-@objc public class LinkWithEmailAndPasswordOptions: SignInOptions {
+@objc public class LinkWithEmailAndPasswordOptions: NSObject {
     let appName: String?
     let email: String
     let password: String
 
-    override init(_ call: CAPPluginCall, config: FirebaseAuthenticationConfig) {
+    init(_ call: CAPPluginCall) {
         self.email = LinkWithEmailAndPasswordOptions.getEmailFromCall(call)
         self.password = LinkWithEmailAndPasswordOptions.getPasswordFromCall(call)
         self.appName = LinkWithEmailAndPasswordOptions.getAppNameFromCall(call)
-        super.init(call, config: config)
     }
 
     private static func getAppNameFromCall(_ call: CAPPluginCall) -> String? {

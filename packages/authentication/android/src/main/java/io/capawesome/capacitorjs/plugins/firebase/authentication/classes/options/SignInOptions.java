@@ -1,4 +1,4 @@
-package io.capawesome.capacitorjs.plugins.firebase.authentication.classes;
+package io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options;
 
 import androidx.annotation.NonNull;
 import com.getcapacitor.PluginCall;
