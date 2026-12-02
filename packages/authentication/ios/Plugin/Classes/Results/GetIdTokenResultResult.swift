@@ -20,13 +20,7 @@ import Capacitor
             result["signInProvider"] = tokenResult.signInProvider
             result["signInSecondFactor"] = tokenResult.signInSecondFactor
 
-            var claims = JSObject()
-            for (key, value) in tokenResult.claims {
-                if let jsonValue = value as? JSValue {
-                    claims[key] = jsonValue
-                }
-            }
-            result["claims"] = claims
+            result["claims"] = JSTypes.coerceDictionaryToJSObject(tokenResult.claims) ?? [:]
         }
 
         return result as AnyObject
