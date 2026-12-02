@@ -1,5 +1,6 @@
 import Foundation
 import Capacitor
+import FirebaseAppCheck
 
 /**
  * Please read the Capacitor iOS Plugin Development Guide
@@ -17,6 +18,12 @@ public class FirebaseAppCheckPlugin: CAPPlugin, CAPBridgedPlugin {
     public let tag = "FirebaseAppCheck"
     static let eventTokenChanged = "tokenChanged"
     private var implementation: FirebaseAppCheck?
+
+    // NEVER rename. The other packages call this method by its Objective-C name.
+    /// Call before `FirebaseApp.configure()` if the app configures Firebase in its own native code.
+    @objc public static func installProviderFactory() {
+        AppCheck.setAppCheckProviderFactory(CustomAppCheckProviderFactory.shared)
+    }
 
     override public func load() {
         implementation = FirebaseAppCheck(plugin: self)

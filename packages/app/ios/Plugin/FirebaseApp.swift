@@ -5,6 +5,11 @@ import FirebaseCore
 @objc public class FirebaseApp: NSObject {
     override public init() {
         super.init()
+        // The App Check plugin must set its provider factory before Firebase is configured.
+        let installProviderFactory = NSSelectorFromString("installProviderFactory")
+        if let appCheckPlugin = NSClassFromString("FirebaseAppCheckPlugin") as? NSObject.Type, appCheckPlugin.responds(to: installProviderFactory) {
+            appCheckPlugin.perform(installProviderFactory)
+        }
         if FirebaseCore.FirebaseApp.app() == nil {
             guard FirebaseOptions.defaultOptions() != nil else {
                 CAPLog.print("[FirebaseApp] Firebase was not configured: GoogleService-Info.plist is missing from the app bundle.")
