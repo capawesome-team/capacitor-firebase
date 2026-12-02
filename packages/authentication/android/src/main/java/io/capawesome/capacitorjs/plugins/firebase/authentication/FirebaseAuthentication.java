@@ -30,17 +30,12 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.GetTokenResult;
 import com.google.firebase.auth.UserProfileChangeRequest;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthenticationHelper.ProviderId;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.ConfirmVerificationCodeOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.CustomExceptions;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.LinkWithPhoneNumberOptions;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.PhoneVerificationCompletedEvent;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.SignInOptions;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.SignInResult;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.SignInWithPhoneNumberOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.events.AuthStateChangeEvent;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.events.IdTokenChangeEvent;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.ApplyActionCodeOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.ConfirmPasswordResetOptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.ConfirmVerificationCodeOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.CreateUserWithEmailAndPasswordOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.DeleteUserOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.FetchSignInMethodsForEmailOptions;
@@ -51,6 +46,7 @@ import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.IsSignInWithEmailLinkOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.LinkWithEmailAndPasswordOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.LinkWithEmailLinkOptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.LinkWithPhoneNumberOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.ReloadOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.RevokeAccessTokenOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SendEmailVerificationOptions;
@@ -59,9 +55,13 @@ import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SetLanguageCodeOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SetTenantIdOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInAnonymouslyOptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithCustomTokenOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithEmailAndPasswordOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithEmailLinkOptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithOAuthOptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithOpenIdConnectOptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithPhoneNumberOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignOutOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.UnlinkOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.UpdateEmailOptions;
@@ -76,6 +76,7 @@ import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results.GetIdTokenResultResult;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results.GetTenantIdResult;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results.IsSignInWithEmailLinkResult;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results.SignInResult;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results.UnlinkResult;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.handlers.AppleAuthProviderHandler;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.handlers.FacebookAuthProviderHandler;
@@ -152,9 +153,12 @@ public class FirebaseAuthentication {
             .addOnFailureListener(exception -> callback.error(exception));
     }
 
-    public void confirmVerificationCode(@NonNull ConfirmVerificationCodeOptions options, @NonNull NonEmptyResultCallback callback) {
+    public void confirmVerificationCode(
+        @NonNull ConfirmVerificationCodeOptions options,
+        @NonNull NonEmptyResultCallback<SignInResult> callback
+    ) {
         if (phoneAuthProviderHandler == null) {
-            callback.error(new Exception(createProviderNotEnabledErrorMessage("Phone")));
+            callback.error(CustomExceptions.PHONE_PROVIDER_NOT_ENABLED);
             return;
         }
         phoneAuthProviderHandler.confirmVerificationCode(options, callback);
@@ -222,10 +226,6 @@ public class FirebaseAuthentication {
             });
     }
 
-    public FirebaseAuthenticationConfig getConfig() {
-        return config;
-    }
-
     public void getCurrentUser(@NonNull GetCurrentUserOptions options, @NonNull NonEmptyResultCallback<GetCurrentUserResult> callback) {
         FirebaseUser user = getFirebaseAuthInstance(options.getAppName()).getCurrentUser();
         GetCurrentUserResult result = new GetCurrentUserResult(user);
@@ -264,8 +264,8 @@ public class FirebaseAuthentication {
         });
     }
 
-    public void getPendingAuthResult(PluginCall call) {
-        oAuthProviderHandler.getPendingAuthResult(call);
+    public void getPendingAuthResult(@NonNull NonEmptyResultCallback<SignInResult> callback) {
+        oAuthProviderHandler.getPendingAuthResult(callback);
     }
 
     public FirebaseAuthenticationPlugin getPlugin() {
@@ -310,18 +310,6 @@ public class FirebaseAuthentication {
             return;
         }
         googleAuthProviderHandler.handleOnActivityResult(call, result, false);
-    }
-
-    public void handlePhoneCodeSent(String verificationId) {
-        plugin.handlePhoneCodeSent(verificationId);
-    }
-
-    public void handlePhoneVerificationCompleted(@NonNull final PhoneVerificationCompletedEvent event) {
-        plugin.handlePhoneVerificationCompleted(event);
-    }
-
-    public void handlePhoneVerificationFailed(Exception exception) {
-        plugin.handlePhoneVerificationFailed(exception);
     }
 
     public void handlePlayGamesAuthProviderLinkActivityResult(@NonNull final PluginCall call, @NonNull ActivityResult result) {
@@ -446,28 +434,6 @@ public class FirebaseAuthentication {
         @Nullable AuthResult authResult,
         @Nullable String idToken,
         @Nullable String nonce,
-        @Nullable String accessToken
-    ) {
-        if (authResult == null) {
-            handleSuccessfulSignIn(call);
-        } else {
-            JSObject signInResult = FirebaseAuthenticationHelper.createSignInResult(
-                authResult.getUser(),
-                authResult.getCredential(),
-                idToken,
-                nonce,
-                accessToken,
-                authResult.getAdditionalUserInfo()
-            );
-            call.resolve(signInResult);
-        }
-    }
-
-    public void handleSuccessfulSignIn(
-        final PluginCall call,
-        @Nullable AuthResult authResult,
-        @Nullable String idToken,
-        @Nullable String nonce,
         @Nullable String accessToken,
         @Nullable String serverAuthCode
     ) {
@@ -511,18 +477,18 @@ public class FirebaseAuthentication {
         callback.success(result);
     }
 
-    public void linkWithApple(final PluginCall call) {
+    public void linkWithApple(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
         if (appleAuthProviderHandler == null) {
-            call.reject(createProviderNotEnabledErrorMessage("Apple"));
+            callback.error(CustomExceptions.APPLE_PROVIDER_NOT_ENABLED);
             return;
         }
-        appleAuthProviderHandler.link(call);
+        appleAuthProviderHandler.link(options, callback);
     }
 
-    public void linkWithCredential(@NonNull AuthCredential credential, @NonNull NonEmptyResultCallback callback) {
+    public void linkWithCredential(@NonNull AuthCredential credential, @NonNull NonEmptyResultCallback<SignInResult> callback) {
         FirebaseUser user = getFirebaseAuthInstance().getCurrentUser();
         if (user == null) {
-            callback.error(new Exception(ERROR_NO_USER_SIGNED_IN));
+            callback.error(CustomExceptions.NO_USER_SIGNED_IN);
             return;
         }
         user.linkWithCredential(credential).addOnCompleteListener(plugin.getActivity(), task -> {
@@ -532,7 +498,6 @@ public class FirebaseAuthentication {
                 SignInResult result = new SignInResult(authResult);
                 callback.success(result);
             } else {
-                Logger.error(TAG, "linkWithCredential failed.", task.getException());
                 callback.error(task.getException());
             }
         });
@@ -542,11 +507,6 @@ public class FirebaseAuthentication {
         @NonNull LinkWithEmailAndPasswordOptions options,
         @NonNull NonEmptyResultCallback<SignInResult> callback
     ) {
-        boolean skipNativeAuth = this.config.getSkipNativeAuth();
-        if (skipNativeAuth) {
-            callback.error(CustomExceptions.EMAIL_LINK_SKIP_NATIVE_AUTH);
-            return;
-        }
         FirebaseUser user = getFirebaseAuthInstance(options.getAppName()).getCurrentUser();
         if (user == null) {
             callback.error(CustomExceptions.NO_USER_SIGNED_IN);
@@ -570,11 +530,6 @@ public class FirebaseAuthentication {
     }
 
     public void linkWithEmailLink(@NonNull LinkWithEmailLinkOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
-        boolean skipNativeAuth = this.config.getSkipNativeAuth();
-        if (skipNativeAuth) {
-            callback.error(CustomExceptions.EMAIL_LINK_SKIP_NATIVE_AUTH);
-            return;
-        }
         FirebaseUser user = getFirebaseAuthInstance(options.getAppName()).getCurrentUser();
         if (user == null) {
             callback.error(CustomExceptions.NO_USER_SIGNED_IN);
@@ -605,8 +560,8 @@ public class FirebaseAuthentication {
         facebookAuthProviderHandler.link(call);
     }
 
-    public void linkWithGithub(final PluginCall call) {
-        oAuthProviderHandler.link(call, ProviderId.GITHUB);
+    public void linkWithGithub(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
+        oAuthProviderHandler.link(ProviderId.GITHUB, options, callback);
     }
 
     public void linkWithGoogle(final PluginCall call) {
@@ -617,19 +572,24 @@ public class FirebaseAuthentication {
         googleAuthProviderHandler.link(call);
     }
 
-    public void linkWithMicrosoft(final PluginCall call) {
-        oAuthProviderHandler.link(call, ProviderId.MICROSOFT);
+    public void linkWithMicrosoft(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
+        oAuthProviderHandler.link(ProviderId.MICROSOFT, options, callback);
     }
 
-    public void linkWithOpenIdConnect(final PluginCall call, final String providerId) {
-        oAuthProviderHandler.link(call, providerId);
+    public void linkWithOpenIdConnect(
+        @NonNull SignInWithOpenIdConnectOptions options,
+        @NonNull NonEmptyResultCallback<SignInResult> callback
+    ) {
+        oAuthProviderHandler.link(options.getProviderId(), options, callback);
     }
 
-    public void linkWithPhoneNumber(@NonNull final LinkWithPhoneNumberOptions options) throws Exception {
+    public void linkWithPhoneNumber(@NonNull LinkWithPhoneNumberOptions options, @NonNull EmptyResultCallback callback) throws Exception {
         if (phoneAuthProviderHandler == null) {
-            throw new Exception(createProviderNotEnabledErrorMessage("Phone"));
+            callback.error(CustomExceptions.PHONE_PROVIDER_NOT_ENABLED);
+            return;
         }
         phoneAuthProviderHandler.link(options);
+        callback.success();
     }
 
     public void linkWithPlayGames(final PluginCall call) {
@@ -640,12 +600,12 @@ public class FirebaseAuthentication {
         playGamesAuthProviderHandler.link(call);
     }
 
-    public void linkWithTwitter(final PluginCall call) {
-        oAuthProviderHandler.link(call, ProviderId.TWITTER);
+    public void linkWithTwitter(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
+        oAuthProviderHandler.link(ProviderId.TWITTER, options, callback);
     }
 
-    public void linkWithYahoo(final PluginCall call) {
-        oAuthProviderHandler.link(call, ProviderId.YAHOO);
+    public void linkWithYahoo(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
+        oAuthProviderHandler.link(ProviderId.YAHOO, options, callback);
     }
 
     public void reload(@NonNull ReloadOptions options, @NonNull EmptyResultCallback callback) {
@@ -743,18 +703,18 @@ public class FirebaseAuthentication {
             });
     }
 
-    public void signInWithApple(final PluginCall call) {
+    public void signInWithApple(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
         if (appleAuthProviderHandler == null) {
-            call.reject(createProviderNotEnabledErrorMessage("Apple"));
+            callback.error(CustomExceptions.APPLE_PROVIDER_NOT_ENABLED);
             return;
         }
-        appleAuthProviderHandler.signIn(call);
+        appleAuthProviderHandler.signIn(options, callback);
     }
 
     public void signInWithCredential(
         @NonNull SignInOptions options,
         @NonNull AuthCredential credential,
-        @NonNull NonEmptyResultCallback callback
+        @NonNull NonEmptyResultCallback<SignInResult> callback
     ) {
         boolean skipNativeAuth = options.getSkipNativeAuth();
         if (skipNativeAuth) {
@@ -771,7 +731,6 @@ public class FirebaseAuthentication {
                     SignInResult result = new SignInResult(authResult);
                     callback.success(result);
                 } else {
-                    Logger.error(TAG, "signInWithCredential failed.", task.getException());
                     callback.error(task.getException());
                 }
             });
@@ -860,8 +819,8 @@ public class FirebaseAuthentication {
         facebookAuthProviderHandler.signIn(call);
     }
 
-    public void signInWithGithub(final PluginCall call) {
-        oAuthProviderHandler.signIn(call, ProviderId.GITHUB);
+    public void signInWithGithub(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
+        oAuthProviderHandler.signIn(ProviderId.GITHUB, options, callback);
     }
 
     public void signInWithGoogle(final PluginCall call) {
@@ -872,19 +831,25 @@ public class FirebaseAuthentication {
         googleAuthProviderHandler.signIn(call);
     }
 
-    public void signInWithMicrosoft(final PluginCall call) {
-        oAuthProviderHandler.signIn(call, ProviderId.MICROSOFT);
+    public void signInWithMicrosoft(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
+        oAuthProviderHandler.signIn(ProviderId.MICROSOFT, options, callback);
     }
 
-    public void signInWithOpenIdConnect(final PluginCall call, final String providerId) {
-        oAuthProviderHandler.signIn(call, providerId);
+    public void signInWithOpenIdConnect(
+        @NonNull SignInWithOpenIdConnectOptions options,
+        @NonNull NonEmptyResultCallback<SignInResult> callback
+    ) {
+        oAuthProviderHandler.signIn(options.getProviderId(), options, callback);
     }
 
-    public void signInWithPhoneNumber(final SignInWithPhoneNumberOptions options) throws Exception {
+    public void signInWithPhoneNumber(@NonNull SignInWithPhoneNumberOptions options, @NonNull EmptyResultCallback callback)
+        throws Exception {
         if (phoneAuthProviderHandler == null) {
-            throw new Exception(createProviderNotEnabledErrorMessage("Phone"));
+            callback.error(CustomExceptions.PHONE_PROVIDER_NOT_ENABLED);
+            return;
         }
         phoneAuthProviderHandler.signIn(options);
+        callback.success();
     }
 
     public void signInWithPlayGames(final PluginCall call) {
@@ -895,12 +860,12 @@ public class FirebaseAuthentication {
         playGamesAuthProviderHandler.signIn(call);
     }
 
-    public void signInWithTwitter(final PluginCall call) {
-        oAuthProviderHandler.signIn(call, ProviderId.TWITTER);
+    public void signInWithTwitter(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
+        oAuthProviderHandler.signIn(ProviderId.TWITTER, options, callback);
     }
 
-    public void signInWithYahoo(final PluginCall call) {
-        oAuthProviderHandler.signIn(call, ProviderId.YAHOO);
+    public void signInWithYahoo(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
+        oAuthProviderHandler.signIn(ProviderId.YAHOO, options, callback);
     }
 
     public void signOut(@NonNull SignOutOptions options, @NonNull EmptyResultCallback callback) {
