@@ -4,7 +4,7 @@ import FirebaseCore
 import FirebaseAuth
 
 class PhoneAuthProviderHandler: NSObject {
-    private var pluginImplementation: FirebaseAuthentication
+    private let pluginImplementation: FirebaseAuthentication
     private var signInOnConfirm = true
     private var skipNativeAuthOnConfirm = false
 
@@ -13,22 +13,13 @@ class PhoneAuthProviderHandler: NSObject {
         super.init()
     }
 
-    func signIn(_ options: SignInWithPhoneNumberOptions) {
-        signInOnConfirm = true
-        skipNativeAuthOnConfirm = options.getSkipNativeAuth()
-        verifyPhoneNumber(options)
-    }
-
-    func link(_ options: LinkWithPhoneNumberOptions) {
-        signInOnConfirm = false
-        skipNativeAuthOnConfirm = options.getSkipNativeAuth()
-        verifyPhoneNumber(options)
-    }
-
-    func confirmVerificationCode(_ options: ConfirmVerificationCodeOptions, completion: @escaping (Result?, Error?) -> Void) {
+    func confirmVerificationCode(
+        _ options: ConfirmVerificationCodeOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
         let credential = PhoneAuthProvider.provider().credential(
-            withVerificationID: options.getVerificationId(),
-            verificationCode: options.getVerificationCode()
+            withVerificationID: options.verificationId,
+            verificationCode: options.verificationCode
         )
         if self.signInOnConfirm {
             pluginImplementation.signInWithCredential(SignInOptions(skipNativeAuth: skipNativeAuthOnConfirm), credential: credential, completion: completion)
@@ -37,13 +28,29 @@ class PhoneAuthProviderHandler: NSObject {
         }
     }
 
+    func link(_ options: LinkWithPhoneNumberOptions) {
+        signInOnConfirm = false
+        verifyPhoneNumber(options)
+    }
+
+    func signIn(_ options: SignInWithPhoneNumberOptions) {
+        signInOnConfirm = true
+        skipNativeAuthOnConfirm = options.getSkipNativeAuth()
+        verifyPhoneNumber(options)
+    }
+
+    private func notifyPhoneVerificationFailedListeners(_ error: Error) {
+        CAPLog.print("[", pluginImplementation.getPlugin().tag, "] ", error)
+        pluginImplementation.getPlugin().notifyPhoneVerificationFailedListeners(PhoneVerificationFailedEvent(error: error))
+    }
+
     private func verifyPhoneNumber(_ options: SignInWithPhoneNumberOptions) {
         PhoneAuthProvider.provider()
-            .verifyPhoneNumber(options.getPhoneNumber(), uiDelegate: nil) { verificationID, error in
+            .verifyPhoneNumber(options.phoneNumber, uiDelegate: nil) { verificationID, error in
                 if let error = error {
-                    self.pluginImplementation.handlePhoneVerificationFailed(error)
+                    self.notifyPhoneVerificationFailedListeners(error)
                 } else {
-                    self.pluginImplementation.handlePhoneCodeSent(verificationID ?? "")
+                    self.pluginImplementation.getPlugin().notifyPhoneCodeSentListeners(PhoneCodeSentEvent(verificationId: verificationID ?? ""))
                 }
             }
     }
