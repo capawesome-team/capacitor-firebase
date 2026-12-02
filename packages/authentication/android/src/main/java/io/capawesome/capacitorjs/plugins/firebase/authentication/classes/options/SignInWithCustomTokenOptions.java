@@ -4,7 +4,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import com.getcapacitor.PluginCall;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthenticationConfig;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.SignInOptions;
 
 public class SignInWithCustomTokenOptions extends SignInOptions {
 
