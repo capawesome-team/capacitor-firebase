@@ -57,33 +57,33 @@ class FacebookAuthProviderHandler: NSObject {
                     switch result {
                     case .cancelled:
                         if isLink == true {
-                            self.pluginImplementation.handleFailedLink(message: self.errorLinkCanceled, error: nil)
+                            self.pluginImplementation.handleFailedLink(call, message: self.errorLinkCanceled, error: nil)
                         } else {
-                            self.pluginImplementation.handleFailedSignIn(message: self.errorSignInCanceled, error: nil)
+                            self.pluginImplementation.handleFailedSignIn(call, message: self.errorSignInCanceled, error: nil)
                         }
                         return
                     case .failed(let error):
                         if isLink == true {
-                            self.pluginImplementation.handleFailedLink(message: nil, error: error)
+                            self.pluginImplementation.handleFailedLink(call, message: nil, error: error)
                         } else {
-                            self.pluginImplementation.handleFailedSignIn(message: nil, error: error)
+                            self.pluginImplementation.handleFailedSignIn(call, message: nil, error: error)
                         }
                         return
                     case .success:
                         guard let idTokenString = AuthenticationToken.current?.tokenString else {
                             if isLink == true {
-                                self.pluginImplementation.handleFailedLink(message: self.errorLinkCanceled, error: nil)
+                                self.pluginImplementation.handleFailedLink(call, message: self.errorLinkCanceled, error: nil)
                             } else {
-                                self.pluginImplementation.handleFailedSignIn(message: self.errorSignInCanceled, error: nil)
+                                self.pluginImplementation.handleFailedSignIn(call, message: self.errorSignInCanceled, error: nil)
                             }
                             return
                         }
 
                         let credential = OAuthProvider.credential(providerID: .facebook, idToken: idTokenString, rawNonce: nonce)
                         if isLink == true {
-                            self.pluginImplementation.handleSuccessfulLink(credential: credential, idToken: idTokenString, nonce: nonce, accessToken: nil, serverAuthCode: nil, displayName: nil, authorizationCode: nil)
+                            self.pluginImplementation.handleSuccessfulLink(call, credential: credential, idToken: idTokenString, nonce: nonce, accessToken: nil, serverAuthCode: nil, displayName: nil, authorizationCode: nil)
                         } else {
-                            self.pluginImplementation.handleSuccessfulSignIn(credential: credential, idToken: idTokenString, nonce: nonce, accessToken: nil, displayName: nil, authorizationCode: nil, serverAuthCode: nil)
+                            self.pluginImplementation.handleSuccessfulSignIn(call, credential: credential, idToken: idTokenString, nonce: nonce, accessToken: nil, displayName: nil, authorizationCode: nil, serverAuthCode: nil)
                         }
                     }
                 }
@@ -91,18 +91,18 @@ class FacebookAuthProviderHandler: NSObject {
                 self.loginManager.logIn(permissions: permissions, from: viewController) { result, error in
                     if let error = error {
                         if isLink == true {
-                            self.pluginImplementation.handleFailedLink(message: nil, error: error)
+                            self.pluginImplementation.handleFailedLink(call, message: nil, error: error)
                         } else {
-                            self.pluginImplementation.handleFailedSignIn(message: nil, error: error)
+                            self.pluginImplementation.handleFailedSignIn(call, message: nil, error: error)
                         }
                         return
                     }
 
                     guard let accessToken = result?.token else {
                         if isLink == true {
-                            self.pluginImplementation.handleFailedLink(message: self.errorLinkCanceled, error: nil)
+                            self.pluginImplementation.handleFailedLink(call, message: self.errorLinkCanceled, error: nil)
                         } else {
-                            self.pluginImplementation.handleFailedSignIn(message: self.errorSignInCanceled, error: nil)
+                            self.pluginImplementation.handleFailedSignIn(call, message: self.errorSignInCanceled, error: nil)
                         }
                         return
                     }
@@ -110,10 +110,10 @@ class FacebookAuthProviderHandler: NSObject {
                     let accessTokenString = accessToken.tokenString
                     let credential = FacebookAuthProvider.credential(withAccessToken: accessTokenString)
                     if isLink == true {
-                        self.pluginImplementation.handleSuccessfulLink(credential: credential, idToken: nil, nonce: nil,
+                        self.pluginImplementation.handleSuccessfulLink(call, credential: credential, idToken: nil, nonce: nil,
                                                                        accessToken: accessTokenString, serverAuthCode: nil, displayName: nil, authorizationCode: nil)
                     } else {
-                        self.pluginImplementation.handleSuccessfulSignIn(credential: credential, idToken: nil, nonce: nil,
+                        self.pluginImplementation.handleSuccessfulSignIn(call, credential: credential, idToken: nil, nonce: nil,
                                                                          accessToken: accessTokenString, displayName: nil, authorizationCode: nil, serverAuthCode: nil)
                     }
                 }
@@ -121,9 +121,9 @@ class FacebookAuthProviderHandler: NSObject {
         }
         #else
         if isLink == true {
-            pluginImplementation.handleFailedLink(message: errorSdkNotIncluded, error: nil)
+            pluginImplementation.handleFailedLink(call, message: errorSdkNotIncluded, error: nil)
         } else {
-            pluginImplementation.handleFailedSignIn(message: errorSdkNotIncluded, error: nil)
+            pluginImplementation.handleFailedSignIn(call, message: errorSdkNotIncluded, error: nil)
         }
         #endif
     }

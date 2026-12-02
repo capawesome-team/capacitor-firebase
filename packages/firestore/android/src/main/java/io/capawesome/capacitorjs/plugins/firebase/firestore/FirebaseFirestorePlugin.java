@@ -12,7 +12,11 @@ import io.capawesome.capacitorjs.plugins.firebase.firestore.classes.options.AddC
 import io.capawesome.capacitorjs.plugins.firebase.firestore.classes.options.AddCollectionSnapshotListenerOptions;
 import io.capawesome.capacitorjs.plugins.firebase.firestore.classes.options.AddDocumentOptions;
 import io.capawesome.capacitorjs.plugins.firebase.firestore.classes.options.AddDocumentSnapshotListenerOptions;
+import io.capawesome.capacitorjs.plugins.firebase.firestore.classes.options.ClearPersistenceOptions;
 import io.capawesome.capacitorjs.plugins.firebase.firestore.classes.options.DeleteDocumentOptions;
+import io.capawesome.capacitorjs.plugins.firebase.firestore.classes.options.DisableNetworkOptions;
+import io.capawesome.capacitorjs.plugins.firebase.firestore.classes.options.DisablePersistenceOptions;
+import io.capawesome.capacitorjs.plugins.firebase.firestore.classes.options.EnableNetworkOptions;
 import io.capawesome.capacitorjs.plugins.firebase.firestore.classes.options.EnablePersistenceOptions;
 import io.capawesome.capacitorjs.plugins.firebase.firestore.classes.options.GetCollectionGroupOptions;
 import io.capawesome.capacitorjs.plugins.firebase.firestore.classes.options.GetCollectionOptions;
@@ -20,6 +24,7 @@ import io.capawesome.capacitorjs.plugins.firebase.firestore.classes.options.GetC
 import io.capawesome.capacitorjs.plugins.firebase.firestore.classes.options.GetDocumentOptions;
 import io.capawesome.capacitorjs.plugins.firebase.firestore.classes.options.RemoveSnapshotListenerOptions;
 import io.capawesome.capacitorjs.plugins.firebase.firestore.classes.options.SetDocumentOptions;
+import io.capawesome.capacitorjs.plugins.firebase.firestore.classes.options.TerminateOptions;
 import io.capawesome.capacitorjs.plugins.firebase.firestore.classes.options.UpdateDocumentOptions;
 import io.capawesome.capacitorjs.plugins.firebase.firestore.classes.options.UseEmulatorOptions;
 import io.capawesome.capacitorjs.plugins.firebase.firestore.classes.options.WriteBatchOptions;
@@ -152,6 +157,7 @@ public class FirebaseFirestorePlugin extends Plugin {
     @PluginMethod
     public void clearPersistence(PluginCall call) {
         try {
+            ClearPersistenceOptions options = new ClearPersistenceOptions(call);
             EmptyResultCallback callback = new EmptyResultCallback() {
                 @Override
                 public void success() {
@@ -163,7 +169,7 @@ public class FirebaseFirestorePlugin extends Plugin {
                     rejectCall(call, exception);
                 }
             };
-            implementation.clearPersistence(callback);
+            implementation.clearPersistence(options, callback);
         } catch (Exception exception) {
             rejectCall(call, exception);
         }
@@ -194,6 +200,7 @@ public class FirebaseFirestorePlugin extends Plugin {
     @PluginMethod
     public void disableNetwork(PluginCall call) {
         try {
+            DisableNetworkOptions options = new DisableNetworkOptions(call);
             EmptyResultCallback callback = new EmptyResultCallback() {
                 @Override
                 public void success() {
@@ -206,7 +213,7 @@ public class FirebaseFirestorePlugin extends Plugin {
                 }
             };
 
-            implementation.disableNetwork(callback);
+            implementation.disableNetwork(options, callback);
         } catch (Exception exception) {
             rejectCall(call, exception);
         }
@@ -215,16 +222,7 @@ public class FirebaseFirestorePlugin extends Plugin {
     @PluginMethod
     public void disablePersistence(PluginCall call) {
         try {
-            implementation.disablePersistence();
-            resolveCall(call);
-        } catch (Exception exception) {
-            rejectCall(call, exception);
-        }
-    }
-
-    @PluginMethod
-    public void enableNetwork(PluginCall call) {
-        try {
+            DisablePersistenceOptions options = new DisablePersistenceOptions(call);
             EmptyResultCallback callback = new EmptyResultCallback() {
                 @Override
                 public void success() {
@@ -237,7 +235,29 @@ public class FirebaseFirestorePlugin extends Plugin {
                 }
             };
 
-            implementation.enableNetwork(callback);
+            implementation.disablePersistence(options, callback);
+        } catch (Exception exception) {
+            rejectCall(call, exception);
+        }
+    }
+
+    @PluginMethod
+    public void enableNetwork(PluginCall call) {
+        try {
+            EnableNetworkOptions options = new EnableNetworkOptions(call);
+            EmptyResultCallback callback = new EmptyResultCallback() {
+                @Override
+                public void success() {
+                    resolveCall(call);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.enableNetwork(options, callback);
         } catch (Exception exception) {
             rejectCall(call, exception);
         }
@@ -247,9 +267,19 @@ public class FirebaseFirestorePlugin extends Plugin {
     public void enablePersistence(PluginCall call) {
         try {
             EnablePersistenceOptions options = new EnablePersistenceOptions(call);
+            EmptyResultCallback callback = new EmptyResultCallback() {
+                @Override
+                public void success() {
+                    resolveCall(call);
+                }
 
-            implementation.enablePersistence(options);
-            resolveCall(call);
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.enablePersistence(options, callback);
         } catch (Exception exception) {
             rejectCall(call, exception);
         }
@@ -359,8 +389,19 @@ public class FirebaseFirestorePlugin extends Plugin {
                 iterator.remove();
             }
 
-            implementation.removeAllListeners();
-            super.removeAllListeners(call);
+            EmptyResultCallback callback = new EmptyResultCallback() {
+                @Override
+                public void success() {
+                    FirebaseFirestorePlugin.super.removeAllListeners(call);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.removeAllListeners(callback);
         } catch (Exception exception) {
             rejectCall(call, exception);
         }
@@ -376,8 +417,19 @@ public class FirebaseFirestorePlugin extends Plugin {
                 savedCall.release(this.bridge);
             }
 
-            implementation.removeSnapshotListener(options);
-            resolveCall(call);
+            EmptyResultCallback callback = new EmptyResultCallback() {
+                @Override
+                public void success() {
+                    resolveCall(call);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.removeSnapshotListener(options, callback);
         } catch (Exception exception) {
             rejectCall(call, exception);
         }
@@ -408,6 +460,7 @@ public class FirebaseFirestorePlugin extends Plugin {
     @PluginMethod
     public void terminate(PluginCall call) {
         try {
+            TerminateOptions options = new TerminateOptions(call);
             EmptyResultCallback callback = new EmptyResultCallback() {
                 @Override
                 public void success() {
@@ -420,7 +473,7 @@ public class FirebaseFirestorePlugin extends Plugin {
                 }
             };
 
-            implementation.terminate(callback);
+            implementation.terminate(options, callback);
         } catch (Exception exception) {
             rejectCall(call, exception);
         }
@@ -452,9 +505,19 @@ public class FirebaseFirestorePlugin extends Plugin {
     public void useEmulator(PluginCall call) {
         try {
             UseEmulatorOptions options = new UseEmulatorOptions(call);
+            EmptyResultCallback callback = new EmptyResultCallback() {
+                @Override
+                public void success() {
+                    resolveCall(call);
+                }
 
-            implementation.useEmulator(options);
-            resolveCall(call);
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.useEmulator(options, callback);
         } catch (Exception exception) {
             rejectCall(call, exception);
         }
