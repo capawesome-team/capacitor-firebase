@@ -5,10 +5,10 @@ import Capacitor
     let appName: String?
     let token: String
 
-    override init(_ call: CAPPluginCall, config: FirebaseAuthenticationConfig) {
+    override init(_ call: CAPPluginCall, config: FirebaseAuthenticationConfig) throws {
         self.token = SignInWithCustomTokenOptions.getTokenFromCall(call)
         self.appName = SignInWithCustomTokenOptions.getAppNameFromCall(call)
-        super.init(call, config: config)
+        try super.init(call, config: config)
     }
 
     private static func getAppNameFromCall(_ call: CAPPluginCall) -> String? {

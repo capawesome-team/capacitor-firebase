@@ -4,23 +4,21 @@ import android.content.Intent;
 import androidx.activity.result.ActivityResult;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import com.getcapacitor.JSObject;
 import com.getcapacitor.Logger;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.ConfirmVerificationCodeOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.CustomException;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.LinkWithPhoneNumberOptions;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.PhoneVerificationCompletedEvent;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.SignInResult;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.SignInWithPhoneNumberOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.events.AuthStateChangeEvent;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.events.IdTokenChangeEvent;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.events.PhoneCodeSentEvent;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.events.PhoneVerificationCompletedEvent;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.events.PhoneVerificationFailedEvent;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.ApplyActionCodeOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.ConfirmPasswordResetOptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.ConfirmVerificationCodeOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.CreateUserWithEmailAndPasswordOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.DeleteUserOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.FetchSignInMethodsForEmailOptions;
@@ -31,6 +29,7 @@ import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.IsSignInWithEmailLinkOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.LinkWithEmailAndPasswordOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.LinkWithEmailLinkOptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.LinkWithPhoneNumberOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.ReloadOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.RevokeAccessTokenOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SendEmailVerificationOptions;
@@ -42,6 +41,9 @@ import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithCustomTokenOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithEmailAndPasswordOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithEmailLinkOptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithOAuthOptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithOpenIdConnectOptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithPhoneNumberOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignOutOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.UnlinkOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.UpdateEmailOptions;
@@ -56,6 +58,7 @@ import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results.GetIdTokenResultResult;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results.GetTenantIdResult;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results.IsSignInWithEmailLinkResult;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results.SignInResult;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results.UnlinkResult;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.interfaces.EmptyResultCallback;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.interfaces.NonEmptyResultCallback;
@@ -65,19 +68,12 @@ import io.capawesome.capacitorjs.plugins.firebase.authentication.interfaces.Resu
 public class FirebaseAuthenticationPlugin extends Plugin {
 
     public static final String ERROR_CODE_PREFIX = "auth";
-    public static final String ERROR_NO_BROWSER_AVAILABLE = "No browser is available to complete the sign-in flow.";
     public static final String ERROR_NO_USER_SIGNED_IN = "No user is signed in.";
-    public static final String ERROR_PHONE_NUMBER_MISSING = "phoneNumber must be provided.";
-    public static final String ERROR_PHONE_RESEND_TOKEN_MISSING =
-        "signInWithPhoneNumber must be called once before using the resendCode option.";
-    public static final String ERROR_PROVIDER_ID_MISSING = "providerId must be provided.";
-    public static final String ERROR_VERIFICATION_CODE_MISSING = "verificationCode must be provided.";
-    public static final String ERROR_VERIFICATION_ID_MISSING = "verificationId must be provided.";
     public static final String EVENT_AUTH_STATE_CHANGE = "authStateChange";
     public static final String EVENT_ID_TOKEN_CHANGE = "idTokenChange";
-    public static final String PHONE_CODE_SENT_EVENT = "phoneCodeSent";
-    public static final String PHONE_VERIFICATION_COMPLETED_EVENT = "phoneVerificationCompleted";
-    public static final String PHONE_VERIFICATION_FAILED_EVENT = "phoneVerificationFailed";
+    public static final String EVENT_PHONE_CODE_SENT = "phoneCodeSent";
+    public static final String EVENT_PHONE_VERIFICATION_COMPLETED = "phoneVerificationCompleted";
+    public static final String EVENT_PHONE_VERIFICATION_FAILED = "phoneVerificationFailed";
     public static final String TAG = "FirebaseAuthentication";
 
     private FirebaseAuthenticationConfig config;
@@ -135,36 +131,22 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void confirmVerificationCode(PluginCall call) {
         try {
-            String verificationId = call.getString("verificationId");
-            if (verificationId == null) {
-                call.reject(ERROR_VERIFICATION_ID_MISSING);
-                return;
-            }
-            String verificationCode = call.getString("verificationCode");
-            if (verificationCode == null) {
-                call.reject(ERROR_VERIFICATION_CODE_MISSING);
-                return;
-            }
-            ConfirmVerificationCodeOptions options = new ConfirmVerificationCodeOptions(verificationId, verificationCode);
-            NonEmptyResultCallback callback = new NonEmptyResultCallback() {
+            ConfirmVerificationCodeOptions options = new ConfirmVerificationCodeOptions(call);
+            NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
                 @Override
-                public void success(Result result) {
-                    call.resolve(result.toJSObject());
+                public void success(@NonNull SignInResult result) {
+                    resolveCall(call, result);
                 }
 
                 @Override
-                public void error(Exception exception) {
-                    Logger.error(TAG, exception.getMessage(), exception);
-                    String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-                    call.reject(exception.getMessage(), code);
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
                 }
             };
 
             implementation.confirmVerificationCode(options, callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
@@ -303,11 +285,21 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void getPendingAuthResult(PluginCall call) {
         try {
-            implementation.getPendingAuthResult(call);
+            NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
+                @Override
+                public void success(@NonNull SignInResult result) {
+                    resolveCall(call, result);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.getPendingAuthResult(callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
@@ -338,24 +330,6 @@ public class FirebaseAuthenticationPlugin extends Plugin {
         }
     }
 
-    public void handlePhoneCodeSent(String verificationId) {
-        JSObject result = new JSObject();
-        result.put("verificationId", verificationId);
-        notifyListeners(PHONE_CODE_SENT_EVENT, result, true);
-    }
-
-    public void handlePhoneVerificationCompleted(@NonNull final PhoneVerificationCompletedEvent event) {
-        notifyListeners(PHONE_VERIFICATION_COMPLETED_EVENT, event.toJSObject(), true);
-    }
-
-    public void handlePhoneVerificationFailed(Exception exception) {
-        Logger.error(TAG, exception.getMessage(), exception);
-        JSObject result = new JSObject();
-        result.put("message", exception.getMessage());
-        result.put("code", FirebaseAuthenticationHelper.createErrorCode(exception));
-        notifyListeners(PHONE_VERIFICATION_FAILED_EVENT, result, true);
-    }
-
     @PluginMethod
     public void isSignInWithEmailLink(PluginCall call) {
         try {
@@ -381,11 +355,22 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void linkWithApple(PluginCall call) {
         try {
-            implementation.linkWithApple(call);
+            SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
+            NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
+                @Override
+                public void success(@NonNull SignInResult result) {
+                    resolveCall(call, result);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.linkWithApple(options, callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
@@ -447,11 +432,22 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void linkWithGithub(PluginCall call) {
         try {
-            implementation.linkWithGithub(call);
+            SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
+            NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
+                @Override
+                public void success(@NonNull SignInResult result) {
+                    resolveCall(call, result);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.linkWithGithub(options, callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
@@ -469,49 +465,66 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void linkWithMicrosoft(PluginCall call) {
         try {
-            implementation.linkWithMicrosoft(call);
+            SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
+            NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
+                @Override
+                public void success(@NonNull SignInResult result) {
+                    resolveCall(call, result);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.linkWithMicrosoft(options, callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
     @PluginMethod
     public void linkWithOpenIdConnect(PluginCall call) {
         try {
-            String providerId = call.getString("providerId");
-            if (providerId == null) {
-                call.reject(ERROR_PROVIDER_ID_MISSING);
-                return;
-            }
+            SignInWithOpenIdConnectOptions options = new SignInWithOpenIdConnectOptions(call, config);
+            NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
+                @Override
+                public void success(@NonNull SignInResult result) {
+                    resolveCall(call, result);
+                }
 
-            implementation.linkWithOpenIdConnect(call, providerId);
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.linkWithOpenIdConnect(options, callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
     @PluginMethod
     public void linkWithPhoneNumber(PluginCall call) {
         try {
-            String phoneNumber = call.getString("phoneNumber");
-            if (phoneNumber == null) {
-                call.reject(ERROR_PHONE_NUMBER_MISSING);
-                return;
-            }
-            boolean resendCode = call.getBoolean("resendCode", false);
-            Long timeout = call.getInt("timeout", 60).longValue();
-            LinkWithPhoneNumberOptions options = new LinkWithPhoneNumberOptions(phoneNumber, resendCode, timeout);
+            LinkWithPhoneNumberOptions options = new LinkWithPhoneNumberOptions(call, config);
+            EmptyResultCallback callback = new EmptyResultCallback() {
+                @Override
+                public void success() {
+                    resolveCall(call);
+                }
 
-            implementation.linkWithPhoneNumber(options);
-            call.resolve();
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.linkWithPhoneNumber(options, callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
@@ -529,22 +542,44 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void linkWithTwitter(PluginCall call) {
         try {
-            implementation.linkWithTwitter(call);
+            SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
+            NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
+                @Override
+                public void success(@NonNull SignInResult result) {
+                    resolveCall(call, result);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.linkWithTwitter(options, callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
     @PluginMethod
     public void linkWithYahoo(PluginCall call) {
         try {
-            implementation.linkWithYahoo(call);
+            SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
+            NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
+                @Override
+                public void success(@NonNull SignInResult result) {
+                    resolveCall(call, result);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.linkWithYahoo(options, callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
@@ -559,6 +594,18 @@ public class FirebaseAuthenticationPlugin extends Plugin {
 
     public void notifyIdTokenChangeListeners(@NonNull IdTokenChangeEvent event) {
         notifyListeners(EVENT_ID_TOKEN_CHANGE, event.toJSObject(), true);
+    }
+
+    public void notifyPhoneCodeSentListeners(@NonNull PhoneCodeSentEvent event) {
+        notifyListeners(EVENT_PHONE_CODE_SENT, event.toJSObject(), true);
+    }
+
+    public void notifyPhoneVerificationCompletedListeners(@NonNull PhoneVerificationCompletedEvent event) {
+        notifyListeners(EVENT_PHONE_VERIFICATION_COMPLETED, event.toJSObject(), true);
+    }
+
+    public void notifyPhoneVerificationFailedListeners(@NonNull PhoneVerificationFailedEvent event) {
+        notifyListeners(EVENT_PHONE_VERIFICATION_FAILED, event.toJSObject(), true);
     }
 
     @PluginMethod
@@ -750,11 +797,22 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void signInWithApple(PluginCall call) {
         try {
-            implementation.signInWithApple(call);
+            SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
+            NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
+                @Override
+                public void success(@NonNull SignInResult result) {
+                    resolveCall(call, result);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.signInWithApple(options, callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
@@ -843,11 +901,22 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void signInWithGithub(PluginCall call) {
         try {
-            implementation.signInWithGithub(call);
+            SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
+            NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
+                @Override
+                public void success(@NonNull SignInResult result) {
+                    resolveCall(call, result);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.signInWithGithub(options, callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
@@ -865,50 +934,66 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void signInWithMicrosoft(PluginCall call) {
         try {
-            implementation.signInWithMicrosoft(call);
+            SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
+            NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
+                @Override
+                public void success(@NonNull SignInResult result) {
+                    resolveCall(call, result);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.signInWithMicrosoft(options, callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
     @PluginMethod
     public void signInWithOpenIdConnect(PluginCall call) {
         try {
-            String providerId = call.getString("providerId");
-            if (providerId == null) {
-                call.reject(ERROR_PROVIDER_ID_MISSING);
-                return;
-            }
+            SignInWithOpenIdConnectOptions options = new SignInWithOpenIdConnectOptions(call, config);
+            NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
+                @Override
+                public void success(@NonNull SignInResult result) {
+                    resolveCall(call, result);
+                }
 
-            implementation.signInWithOpenIdConnect(call, providerId);
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.signInWithOpenIdConnect(options, callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
     @PluginMethod
     public void signInWithPhoneNumber(PluginCall call) {
         try {
-            boolean skipNativeAuth = call.getBoolean("skipNativeAuth", this.config.getSkipNativeAuth());
-            String phoneNumber = call.getString("phoneNumber");
-            if (phoneNumber == null) {
-                call.reject(ERROR_PHONE_NUMBER_MISSING);
-                return;
-            }
-            boolean resendCode = call.getBoolean("resendCode", false);
-            Long timeout = call.getInt("timeout", 60).longValue();
-            SignInWithPhoneNumberOptions options = new SignInWithPhoneNumberOptions(skipNativeAuth, phoneNumber, resendCode, timeout);
+            SignInWithPhoneNumberOptions options = new SignInWithPhoneNumberOptions(call, config);
+            EmptyResultCallback callback = new EmptyResultCallback() {
+                @Override
+                public void success() {
+                    resolveCall(call);
+                }
 
-            implementation.signInWithPhoneNumber(options);
-            call.resolve();
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.signInWithPhoneNumber(options, callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
@@ -926,22 +1011,44 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void signInWithTwitter(PluginCall call) {
         try {
-            implementation.signInWithTwitter(call);
+            SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
+            NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
+                @Override
+                public void success(@NonNull SignInResult result) {
+                    resolveCall(call, result);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.signInWithTwitter(options, callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
     @PluginMethod
     public void signInWithYahoo(PluginCall call) {
         try {
-            implementation.signInWithYahoo(call);
+            SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
+            NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
+                @Override
+                public void success(@NonNull SignInResult result) {
+                    resolveCall(call, result);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.signInWithYahoo(options, callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
