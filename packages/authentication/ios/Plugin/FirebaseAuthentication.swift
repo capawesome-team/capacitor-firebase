@@ -616,6 +616,10 @@ import AppTrackingTransparency
             completion(CustomError.phoneProviderNotEnabled)
             return
         }
+        guard Auth.auth().currentUser != nil else {
+            completion(CustomError.noUserSignedIn)
+            return
+        }
         phoneAuthProviderHandler.link(options)
         completion(nil)
     }
@@ -777,7 +781,7 @@ import AppTrackingTransparency
             }
         }
         if config.providers.contains(ProviderId.phone) {
-            self.phoneAuthProviderHandler = PhoneAuthProviderHandler(self)
+            self.phoneAuthProviderHandler = PhoneAuthProviderHandler(self, config: config)
         }
         self.oAuthProviderHandler = OAuthProviderHandler(self)
     }

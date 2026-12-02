@@ -4,12 +4,14 @@ import FirebaseCore
 import FirebaseAuth
 
 class PhoneAuthProviderHandler: NSObject {
+    private let config: FirebaseAuthenticationConfig
+    /// The options of the call that started each verification. Only read and written on the main queue.
+    private var phoneNumberOptionsByVerificationId: [String: SignInWithPhoneNumberOptions] = [:]
     private let pluginImplementation: FirebaseAuthentication
-    private var signInOnConfirm = true
-    private var skipNativeAuthOnConfirm = false
 
-    init(_ pluginImplementation: FirebaseAuthentication) {
+    init(_ pluginImplementation: FirebaseAuthentication, config: FirebaseAuthenticationConfig) {
         self.pluginImplementation = pluginImplementation
+        self.config = config
         super.init()
     }
 
@@ -21,21 +23,24 @@ class PhoneAuthProviderHandler: NSObject {
             withVerificationID: options.verificationId,
             verificationCode: options.verificationCode
         )
-        if self.signInOnConfirm {
-            pluginImplementation.signInWithCredential(SignInOptions(skipNativeAuth: skipNativeAuthOnConfirm), credential: credential, completion: completion)
-        } else {
-            pluginImplementation.linkWithCredential(credential: credential, completion: completion)
+        // ALWAYS on the main queue, where the SDK callback writes `phoneNumberOptionsByVerificationId`.
+        DispatchQueue.main.async {
+            let phoneNumberOptions = self.phoneNumberOptionsByVerificationId[options.verificationId]
+            if phoneNumberOptions is LinkWithPhoneNumberOptions {
+                self.pluginImplementation.linkWithCredential(credential: credential, completion: completion)
+            } else {
+                // An unknown verification, for example after an app restart, signs in with the `skipNativeAuth` configuration option.
+                let signInOptions = phoneNumberOptions ?? SignInOptions(skipNativeAuth: self.config.skipNativeAuth)
+                self.pluginImplementation.signInWithCredential(signInOptions, credential: credential, completion: completion)
+            }
         }
     }
 
     func link(_ options: LinkWithPhoneNumberOptions) {
-        signInOnConfirm = false
         verifyPhoneNumber(options)
     }
 
     func signIn(_ options: SignInWithPhoneNumberOptions) {
-        signInOnConfirm = true
-        skipNativeAuthOnConfirm = options.getSkipNativeAuth()
         verifyPhoneNumber(options)
     }
 
@@ -46,11 +51,13 @@ class PhoneAuthProviderHandler: NSObject {
 
     private func verifyPhoneNumber(_ options: SignInWithPhoneNumberOptions) {
         PhoneAuthProvider.provider()
-            .verifyPhoneNumber(options.phoneNumber, uiDelegate: nil) { verificationID, error in
+            .verifyPhoneNumber(options.phoneNumber, uiDelegate: nil) { verificationId, error in
                 if let error = error {
                     self.notifyPhoneVerificationFailedListeners(error)
                 } else {
-                    self.pluginImplementation.getPlugin().notifyPhoneCodeSentListeners(PhoneCodeSentEvent(verificationId: verificationID ?? ""))
+                    let verificationId = verificationId ?? ""
+                    self.phoneNumberOptionsByVerificationId[verificationId] = options
+                    self.pluginImplementation.getPlugin().notifyPhoneCodeSentListeners(PhoneCodeSentEvent(verificationId: verificationId))
                 }
             }
     }
