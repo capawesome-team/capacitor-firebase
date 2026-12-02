@@ -780,6 +780,8 @@ confirmVerificationCode(options: ConfirmVerificationCodeOptions) => Promise<Sign
 
 Finishes the phone number verification process.
 
+The code signs in or links, as the call that started the verification asked for.
+
 | Param         | Type                                                                                      |
 | ------------- | ----------------------------------------------------------------------------------------- |
 | **`options`** | <code><a href="#confirmverificationcodeoptions">ConfirmVerificationCodeOptions</a></code> |
