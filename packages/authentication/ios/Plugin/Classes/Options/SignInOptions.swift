@@ -8,7 +8,7 @@ import Capacitor
         self.skipNativeAuth = skipNativeAuth
     }
 
-    init(_ call: CAPPluginCall, config: FirebaseAuthenticationConfig) {
+    init(_ call: CAPPluginCall, config: FirebaseAuthenticationConfig) throws {
         self.skipNativeAuth = SignInOptions.getSkipNativeAuthFromCall(call, config: config)
     }
 
