@@ -42,6 +42,18 @@ const result = await FirebasePerformance.getAttributes({ traceName: 'my_trace' }
 
 Replace `result.result` with `result.attributes`.
 
+### Null values on Android
+
+On Android, `getAttribute` now returns `value: null` for an attribute that is not set. Before, `value` was missing in the result. iOS and Web have always returned `null`.
+
+```typescript
+const result = await FirebasePerformance.getAttribute({ traceName: 'my_trace', attribute: 'never_set' });
+// Before on Android: {}
+// Now on all platforms: { value: null }
+```
+
+Check code that treats a missing value and a `null` value differently, for example `result.value === undefined`, `'value' in result` or a default value such as `const { value = 'none' } = result`.
+
 ## Version 8.x.x
 
 ### Capacitor 8
