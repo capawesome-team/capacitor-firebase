@@ -72,6 +72,8 @@ This can be useful if you encounter dependency conflicts with other plugins in y
 
 ### iOS
 
+This plugin supports [Swift Package Manager](https://capacitorjs.com/docs/ios/spm) only. CocoaPods is not supported.
+
 See [Set up your Firebase project](https://firebase.google.com/docs/app-check/ios/app-attest-provider#project-setup) and follow the instructions to register your app with the App Attest provider.
 
 #### Swift Package Manager
@@ -106,11 +108,7 @@ The plugins of this project configure Firebase for you. If your app calls `Fireb
 
 ```diff
 import FirebaseCore
-+ #if canImport(FirebaseAppCheckPlugin)
 + import FirebaseAppCheckPlugin
-+ #else
-+ import CapacitorFirebaseAppCheck
-+ #endif
 
 func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
 +    FirebaseAppCheckPlugin.installProviderFactory()

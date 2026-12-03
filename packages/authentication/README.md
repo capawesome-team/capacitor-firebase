@@ -105,6 +105,8 @@ For more information, see [Third-Party SDKs](https://github.com/capawesome-team/
 
 ### iOS
 
+This plugin supports [Swift Package Manager](https://capacitorjs.com/docs/ios/spm) only. CocoaPods is not supported.
+
 #### Swift Package Manager
 
 Add the following to your `capacitor.config.json` (or `capacitor.config.ts`) to avoid a [SwiftPM package identity collision](https://github.com/capawesome-team/capacitor-firebase/issues/959):
@@ -146,7 +148,7 @@ The GoogleSignIn and Facebook SDKs are optional and are not included by default.
 }
 ```
 
-The example above includes both SDKs. List only the traits that you need.
+The example above includes both SDKs. List only the traits that you need. Run `npx cap sync` after the change.
 
 Calling a sign-in method of a provider whose SDK is not included rejects with an error.
 

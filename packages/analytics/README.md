@@ -79,6 +79,8 @@ This can be useful if you encounter dependency conflicts with other plugins in y
 
 ### iOS
 
+This plugin supports [Swift Package Manager](https://capacitorjs.com/docs/ios/spm) only. CocoaPods is not supported.
+
 #### Swift Package Manager
 
 Add the following to your `capacitor.config.json` (or `capacitor.config.ts`) to avoid a [SwiftPM package identity collision](https://github.com/capawesome-team/capacitor-firebase/issues/959):
@@ -107,7 +109,7 @@ See [Disable Analytics data collection](https://firebase.google.com/docs/analyti
 
 #### Disable IDFA collection
 
-If you want to disable IDFA collection, enable the `AnalyticsWithoutAdIdSupport` package trait in your `capacitor.config.json` (or `capacitor.config.ts`):
+If you want to disable IDFA collection, enable the `AnalyticsWithoutAdIdSupport` package trait in your `capacitor.config.json` (or `capacitor.config.ts`) and run `npx cap sync`:
 
 ```json
 {

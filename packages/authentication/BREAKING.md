@@ -18,7 +18,7 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 This plugin no longer supports CocoaPods, because Firebase no longer publishes its Apple SDKs to CocoaPods as of version 13. If your app uses CocoaPods, [move it to Swift Package Manager](https://capacitorjs.com/docs/ios/spm) before you update. Then follow the [Swift Package Manager](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/authentication#swift-package-manager) section of the installation.
 
-If your `Podfile` has the `CapacitorFirebaseAuthentication/Google` or the `CapacitorFirebaseAuthentication/Facebook` pod, enable the `Google` or the `Facebook` package trait instead, see [Google and Facebook SDK with Swift Package Manager](#google-and-facebook-sdk-with-swift-package-manager).
+For each of the pods `CapacitorFirebaseAuthentication/Google` and `CapacitorFirebaseAuthentication/Facebook` in your `Podfile`, enable the package trait with the same name (`Google`, `Facebook`), see [Google and Facebook SDK with Swift Package Manager](#google-and-facebook-sdk-with-swift-package-manager).
 
 ### `linkWithPhoneNumber` without a signed in user
 
