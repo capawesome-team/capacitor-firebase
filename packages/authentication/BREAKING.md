@@ -36,6 +36,12 @@ On Android and iOS, `confirmVerificationCode` now follows the `skipNativeAuth` c
 
 Before, the confirm followed the last `signInWithPhoneNumber` or `linkWithPhoneNumber` call since the restart. Without such a call, the user was signed in on the native layer, also with `skipNativeAuth` set to `true`.
 
+### Error code for the password reset limit on iOS
+
+On iOS, `sendPasswordResetEmail` now rejects with the error code `auth/too-many-requests` when the limit for password reset emails is reached, as on Android and Web.
+
+Before, the error code was `auth/internal-error`.
+
 ## Version 8.x.x
 
 ### Capacitor 8
