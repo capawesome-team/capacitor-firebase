@@ -14,6 +14,10 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 ## Version 9.x.x
 
+### Capacitor 9
+
+This plugin now requires **Capacitor 9**. The minimum Android SDK version is **26** and the iOS deployment target is **16.0**. See the [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) to update your app.
+
 ### `linkWithPhoneNumber` without a signed in user
 
 On Android and iOS, `linkWithPhoneNumber` now rejects with `No user is signed in.` if no user is signed in on the native layer. No verification code is sent in this case.

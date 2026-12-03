@@ -11,6 +11,10 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 ## Version 9.x.x
 
+### Capacitor 9
+
+This plugin now requires **Capacitor 9**. The minimum Android SDK version is **26** and the iOS deployment target is **16.0**. See the [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) to update your app.
+
 ### Null values on Android
 
 On Android, a field with the value `null` is now part of the data when a document is read. Before, such a field was missing. iOS and Web have always returned it. This applies to `getDocument`, `getCollection`, `getCollectionGroup` and the snapshot listeners, and also to fields in nested maps.

@@ -10,6 +10,10 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 ## Version 9.x.x
 
+### Capacitor 9
+
+This plugin now requires **Capacitor 9**. The minimum Android SDK version is **26** and the iOS deployment target is **16.0**. See the [Capacitor 9 update guide](https://capacitorjs.com/docs/updating/9-0) to update your app.
+
 ### Null values on Android
 
 On Android, a `null` in the result of a function is now returned. Before, it was missing: a function that returns `null` gave a result without `data`, and a key with the value `null` was missing in an object. iOS and Web have always returned it. This applies to `callByName` and `callByUrl`, and also to objects nested in objects or arrays. A `null` item in an array was already returned.
