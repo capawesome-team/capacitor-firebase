@@ -584,7 +584,7 @@ If you get obfuscated crash reports for iOS, make sure you have [initialized Cra
 
 ### Does this plugin work on the Web?
 
-No, the plugin methods are only available on Android and iOS. Firebase Crashlytics itself does not provide a Web SDK, so crash reporting is limited to the native platforms.
+No, the plugin methods are only available on Android and iOS.
 
 ### How can I test my Crashlytics implementation?
 

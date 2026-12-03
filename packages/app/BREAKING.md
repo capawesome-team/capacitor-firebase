@@ -25,13 +25,15 @@ This plugin no longer supports CocoaPods, because Firebase no longer publishes i
 
 - On Android, the `firebaseCommonVersion` variable has been updated to `23.0.0`.
 
+See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
+
 ### Peer Dependencies
 
-The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure your project uses a compatible version of `firebase` before upgrading.
+The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure your project uses a compatible version of `firebase` before upgrading. This version of `firebase` needs Node.js 24.12 or later. See the [release notes](https://firebase.google.com/support/release-notes/js) for the changes of the SDK.
 
 ### iOS Dependencies
 
-The Firebase iOS SDK has been updated to version `13.2.0`.
+The Firebase iOS SDK has been updated to version `13.2.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
 
 ### No default app on iOS
 

@@ -23,13 +23,15 @@ This plugin no longer supports CocoaPods, because Firebase no longer publishes i
 
 - On Android, the `firebaseStorageVersion` variable has been updated to `23.0.0`.
 
+See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
+
 ### Peer Dependencies
 
-The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure your project uses a compatible version of `firebase` before upgrading.
+The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure your project uses a compatible version of `firebase` before upgrading. This version of `firebase` needs Node.js 24.12 or later. See the [release notes](https://firebase.google.com/support/release-notes/js) for the changes of the SDK.
 
 ### iOS Dependencies
 
-The Firebase iOS SDK has been updated to version `13.2.0`.
+The Firebase iOS SDK has been updated to version `13.2.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
 
 ### Paths of listed files on Android
 
@@ -42,6 +44,10 @@ const result = await FirebaseStorage.listFiles({ path: 'images' });
 ```
 
 Check code that removes the leading slash itself or compares the `path` with a text that starts with a slash.
+
+### Emulator over HTTP on iOS
+
+On iOS, the Firebase SDK no longer sends Auth and App Check tokens over HTTP to an emulator host other than `localhost`. If such a token exists, for example because a user is signed in, the call now rejects with an `unauthenticated` error. This affects a real device that connects to the emulator on your computer. The simulator is not affected. Use the simulator or connect to the emulator over HTTPS.
 
 ### Generation numbers on iOS
 

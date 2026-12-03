@@ -389,11 +389,10 @@ Follow these steps to test your implementation on a real device:
 adb logcat | grep DebugAppCheckProvider
 ```
 
-The output should look like this:
+The output should start like this:
 
 ```
-D DebugAppCheckProvider: Enter this debug secret into the allow list in
-the Firebase Console for your project: XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX
+D DebugAppCheckProvider: Firebase App Check debug token: XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX
 ```
 
 1. Next, open the [App Check project](https://console.firebase.google.com/u/0/project/_/appcheck/apps) in the Firebase Console and select Manage debug tokens from the overflow menu of your app. Then, register the debug secret from the output.

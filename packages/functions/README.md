@@ -307,7 +307,7 @@ You can pass strings, numbers, booleans, arrays, and nested objects as data to a
 
 ### How do I test my functions locally?
 
-Use the `useEmulator(...)` method to instrument your app to talk to the local Cloud Functions emulator, as shown in the [usage example](#use-the-cloud-functions-emulator) above. When testing on an Android emulator device, use `10.0.2.2` as the host to reach the `localhost` of the host computer. Keep in mind that on Android, the cleartext traffic must be allowed for this, which is not intended for use in production.
+Use the `useEmulator(...)` method to instrument your app to talk to the local Cloud Functions emulator, as shown in the [usage example](#use-the-cloud-functions-emulator) above. When testing on an Android emulator device, use `10.0.2.2` as the host to reach the `localhost` of the host computer. Keep in mind that on Android, the cleartext traffic must be allowed for this, which is not intended for use in production. On a real iOS device, calls reject with an `unauthenticated` error if a user is signed in and the emulator is reached over HTTP at a host other than `localhost`. Use the simulator or HTTPS in this case.
 
 ### Why do I get a SwiftPM package identity collision on iOS?
 

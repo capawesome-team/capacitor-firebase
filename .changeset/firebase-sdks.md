@@ -12,4 +12,4 @@
 '@capacitor-firebase/storage': major
 ---
 
-feat!: update the Firebase SDKs to the latest versions (see `BREAKING.md`)
+feat!: update the Firebase SDKs to `firebase` 13.4.0, Firebase iOS SDK 13.2.0 and the versions of the Firebase Android BoM 35.2.0 (see `BREAKING.md`)

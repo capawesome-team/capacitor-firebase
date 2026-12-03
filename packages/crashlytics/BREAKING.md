@@ -27,9 +27,11 @@ The run script for the dSYM upload is different with Swift Package Manager. Repl
 
 - On Android, the `firebaseCrashlyticsVersion` variable has been updated to `21.0.1`.
 
+See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
+
 ### iOS Dependencies
 
-The Firebase iOS SDK has been updated to version `13.2.0`.
+The Firebase iOS SDK has been updated to version `13.2.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
 
 ### Values of custom keys
 

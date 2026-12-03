@@ -28,13 +28,15 @@ For each of the pods `CapacitorFirebaseAuthentication/Google` and `CapacitorFire
 
 - On Android, the `firebaseAuthVersion` variable has been updated to `25.0.0`.
 
+See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
+
 ### Peer Dependencies
 
-The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure your project uses a compatible version of `firebase` before upgrading.
+The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure your project uses a compatible version of `firebase` before upgrading. This version of `firebase` needs Node.js 24.12 or later. See the [release notes](https://firebase.google.com/support/release-notes/js) for the changes of the SDK.
 
 ### iOS Dependencies
 
-The Firebase iOS SDK has been updated to version `13.2.0`. The Google Sign-In SDK has been updated to version `10.1.0`.
+The Firebase iOS SDK has been updated to version `13.2.0`. The Google Sign-In SDK has been updated to version `10.1.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
 
 ### `linkWithPhoneNumber` without a signed in user
 
@@ -66,7 +68,7 @@ Before, the error code was `auth/internal-error`.
 
 ### Error code for the password policy
 
-On Android and iOS, a password that does not meet the password policy of your Firebase project now rejects with the error code `auth/password-does-not-meet-requirements`, as on the Web. Before, neither platform returned this code.
+On Android and iOS, a call that sets a password, for example `createUserWithEmailAndPassword` or `updatePassword`, now rejects with the error code `auth/password-does-not-meet-requirements` if the password does not meet the password policy of your Firebase project. The Web has always returned this code. Before, neither Android nor iOS returned it. On Android, the error message changed as well.
 
 ### `authDomain` configuration option
 
