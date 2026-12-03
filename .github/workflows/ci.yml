@@ -62,18 +62,6 @@ jobs:
           xcode-version: '26.6'
       - name: Install Node.js dependencies
         run: npm ci
-      - name: Install CocoaPods dependencies of packages affected by changes
-        if: github.ref != 'refs/heads/main'
-        run: npm run affected:ios:pod:install
-      - name: Install all CocoaPods dependencies
-        if: github.ref == 'refs/heads/main'
-        run: npm run ios:pod:install
-      - name: Install SPM dependencies of packages affected by changes
-        if: github.ref != 'refs/heads/main'
-        run: npm run affected:ios:spm:install
-      - name: Install all SPM dependencies
-        if: github.ref == 'refs/heads/main'
-        run: npm run ios:spm:install
       - name: Build packages affected by changes
         if: github.ref != 'refs/heads/main'
         run: npm run affected:verify:ios

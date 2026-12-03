@@ -147,7 +147,8 @@ extension AppleAuthProviderHandler: ASAuthorizationControllerDelegate, ASAuthori
     }
 
     func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
-        handleFailed(message: nil, error: error)
+        let convertedError = (error as? ASAuthorizationError)?.code == .canceled ? CustomError.signInCanceled : error
+        handleFailed(message: nil, error: convertedError)
     }
 
     private func handleFailed(message: String?, error: Error?) {

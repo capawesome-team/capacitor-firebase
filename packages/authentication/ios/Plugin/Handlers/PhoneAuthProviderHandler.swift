@@ -45,8 +45,9 @@ class PhoneAuthProviderHandler: NSObject {
     }
 
     private func notifyPhoneVerificationFailedListeners(_ error: Error) {
-        CAPLog.print("[", pluginImplementation.getPlugin().tag, "] ", error)
-        pluginImplementation.getPlugin().notifyPhoneVerificationFailedListeners(PhoneVerificationFailedEvent(error: error))
+        let convertedError = FirebaseAuthenticationHelper.convertCanceledError(error)
+        CAPLog.print("[", pluginImplementation.getPlugin().tag, "] ", convertedError)
+        pluginImplementation.getPlugin().notifyPhoneVerificationFailedListeners(PhoneVerificationFailedEvent(error: convertedError))
     }
 
     private func verifyPhoneNumber(_ options: SignInWithPhoneNumberOptions) {

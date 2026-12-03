@@ -10,7 +10,6 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.CustomException;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.events.AuthStateChangeEvent;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.events.IdTokenChangeEvent;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.events.PhoneCodeSentEvent;
@@ -1287,11 +1286,10 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     }
 
     private void rejectCall(@NonNull PluginCall call, @NonNull Exception exception) {
-        String message = exception.getMessage();
-        Logger.error(TAG, message, exception);
-        String code = exception instanceof CustomException
-            ? ((CustomException) exception).getCode()
-            : FirebaseAuthenticationHelper.createErrorCode(exception);
+        Exception convertedException = FirebaseAuthenticationHelper.convertCanceledException(exception);
+        String message = convertedException.getMessage();
+        Logger.error(TAG, message, convertedException);
+        String code = FirebaseAuthenticationHelper.createErrorCode(convertedException);
         if (code == null) {
             call.reject(message);
         } else {

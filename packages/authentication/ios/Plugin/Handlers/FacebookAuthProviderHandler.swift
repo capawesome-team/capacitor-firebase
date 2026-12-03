@@ -7,8 +7,7 @@ import FBSDKLoginKit
 #endif
 
 class FacebookAuthProviderHandler: NSObject {
-    let errorSignInCanceled = "Sign in canceled."
-    let errorLinkCanceled = "Link canceled."
+    let errorTokenMissing = "Facebook did not return a token."
     let errorSdkNotIncluded = "The Facebook SDK is not included in this build. Add the required CocoaPods subspec or Swift package trait."
     private var pluginImplementation: FirebaseAuthentication
     #if RGCFA_INCLUDE_FACEBOOK
@@ -57,9 +56,9 @@ class FacebookAuthProviderHandler: NSObject {
                     switch result {
                     case .cancelled:
                         if isLink == true {
-                            self.pluginImplementation.handleFailedLink(call, message: self.errorLinkCanceled, error: nil)
+                            self.pluginImplementation.handleFailedLink(call, message: nil, error: CustomError.signInCanceled)
                         } else {
-                            self.pluginImplementation.handleFailedSignIn(call, message: self.errorSignInCanceled, error: nil)
+                            self.pluginImplementation.handleFailedSignIn(call, message: nil, error: CustomError.signInCanceled)
                         }
                         return
                     case .failed(let error):
@@ -72,9 +71,9 @@ class FacebookAuthProviderHandler: NSObject {
                     case .success:
                         guard let idTokenString = AuthenticationToken.current?.tokenString else {
                             if isLink == true {
-                                self.pluginImplementation.handleFailedLink(call, message: self.errorLinkCanceled, error: nil)
+                                self.pluginImplementation.handleFailedLink(call, message: self.errorTokenMissing, error: nil)
                             } else {
-                                self.pluginImplementation.handleFailedSignIn(call, message: self.errorSignInCanceled, error: nil)
+                                self.pluginImplementation.handleFailedSignIn(call, message: self.errorTokenMissing, error: nil)
                             }
                             return
                         }
@@ -98,11 +97,19 @@ class FacebookAuthProviderHandler: NSObject {
                         return
                     }
 
+                    if result?.isCancelled == true {
+                        if isLink == true {
+                            self.pluginImplementation.handleFailedLink(call, message: nil, error: CustomError.signInCanceled)
+                        } else {
+                            self.pluginImplementation.handleFailedSignIn(call, message: nil, error: CustomError.signInCanceled)
+                        }
+                        return
+                    }
                     guard let accessToken = result?.token else {
                         if isLink == true {
-                            self.pluginImplementation.handleFailedLink(call, message: self.errorLinkCanceled, error: nil)
+                            self.pluginImplementation.handleFailedLink(call, message: self.errorTokenMissing, error: nil)
                         } else {
-                            self.pluginImplementation.handleFailedSignIn(call, message: self.errorSignInCanceled, error: nil)
+                            self.pluginImplementation.handleFailedSignIn(call, message: self.errorTokenMissing, error: nil)
                         }
                         return
                     }

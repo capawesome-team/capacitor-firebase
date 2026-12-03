@@ -17,6 +17,8 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.FirebaseUserMetadata;
 import com.google.firebase.auth.OAuthCredential;
 import com.google.firebase.auth.UserInfo;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.CustomException;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.CustomExceptions;
 import java.util.List;
 import java.util.Map;
 import org.json.JSONException;
@@ -36,6 +38,18 @@ public class FirebaseAuthenticationHelper {
         public static final String YAHOO = "yahoo.com";
         public static final String PASSWORD = "password";
         public static final String PHONE = "phone";
+    }
+
+    @NonNull
+    public static Exception convertCanceledException(@NonNull Exception exception) {
+        if (!(exception instanceof FirebaseAuthException)) {
+            return exception;
+        }
+        String errorCode = ((FirebaseAuthException) exception).getErrorCode();
+        if (errorCode.equals("ERROR_WEB_CONTEXT_CANCELED") || errorCode.equals("ERROR_USER_CANCELLED")) {
+            return CustomExceptions.SIGN_IN_CANCELED;
+        }
+        return exception;
     }
 
     @Nullable
@@ -71,6 +85,8 @@ public class FirebaseAuthenticationHelper {
     public static String createErrorCode(@Nullable Exception exception) {
         if (exception == null) {
             return null;
+        } else if (exception instanceof CustomException) {
+            return ((CustomException) exception).getCode();
         } else if (exception instanceof FirebaseAuthException) {
             String errorCode = ((FirebaseAuthException) exception).getErrorCode();
             errorCode = errorCode.replaceFirst("ERROR_", "");

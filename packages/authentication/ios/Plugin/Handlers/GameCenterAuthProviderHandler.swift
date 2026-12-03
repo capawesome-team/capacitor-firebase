@@ -30,11 +30,12 @@ class GameCenterAuthProviderHandler: NSObject {
                 }
                 return
             }
-            if error != nil {
+            if let error = error {
+                let convertedError = (error as? GKError)?.code == .cancelled ? CustomError.signInCanceled : error
                 if isLink {
-                    self.pluginImplementation.handleFailedLink(call, message: nil, error: error)
+                    self.pluginImplementation.handleFailedLink(call, message: nil, error: convertedError)
                 } else {
-                    self.pluginImplementation.handleFailedSignIn(call, message: nil, error: error)
+                    self.pluginImplementation.handleFailedSignIn(call, message: nil, error: convertedError)
                 }
                 return
             }
