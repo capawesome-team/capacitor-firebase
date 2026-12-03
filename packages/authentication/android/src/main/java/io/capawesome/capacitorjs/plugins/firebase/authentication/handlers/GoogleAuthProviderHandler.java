@@ -315,7 +315,7 @@ public class GoogleAuthProviderHandler {
                 IntentSender.SendIntentException.class
             );
             if (sendIntentException != null) {
-                return sendIntentException;
+                return CustomExceptions.CONSENT_SCREEN_LAUNCH_FAILED;
             }
         }
         return CustomExceptions.SIGN_IN_CANCELED;

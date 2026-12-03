@@ -84,7 +84,8 @@ The following changes belong to it:
 - On Android, `getPendingAuthResult` rejects with the new code and message if the pending flow was canceled.
 - On Web, the error of a canceled flow is no longer a `FirebaseError`.
 - On iOS, a Facebook sign-in that returns no token is no longer reported as canceled. It rejects with the message `Facebook did not return a token.`
-- On Android, a Google consent screen that could not be opened is no longer reported as canceled. It rejects with the error of the system.
+- On Android, a Google consent screen that could not be opened is no longer reported as canceled. It rejects with the message `The consent screen could not be opened.`
+- On Android and Web, a flow that the user cancels on the page of the provider rejects with the new code and message as well. Before, the code was `auth/user-cancelled`.
 
 ## Version 8.x.x
 

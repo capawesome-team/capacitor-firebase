@@ -18,7 +18,7 @@ public struct ProviderId {
 }
 
 public class FirebaseAuthenticationHelper {
-    public static func convertWebContextCanceledError(_ error: Error) -> Error {
+    public static func convertCanceledError(_ error: Error) -> Error {
         let nsError = error as NSError
         if nsError.domain == AuthErrors.domain && nsError.code == AuthErrorCode.webContextCancelled.rawValue {
             return CustomError.signInCanceled

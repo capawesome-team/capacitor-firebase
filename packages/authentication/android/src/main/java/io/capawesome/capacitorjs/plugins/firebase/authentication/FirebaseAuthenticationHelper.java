@@ -41,11 +41,12 @@ public class FirebaseAuthenticationHelper {
     }
 
     @NonNull
-    public static Exception convertWebContextCanceledException(@NonNull Exception exception) {
-        if (
-            exception instanceof FirebaseAuthException &&
-            ((FirebaseAuthException) exception).getErrorCode().equals("ERROR_WEB_CONTEXT_CANCELED")
-        ) {
+    public static Exception convertCanceledException(@NonNull Exception exception) {
+        if (!(exception instanceof FirebaseAuthException)) {
+            return exception;
+        }
+        String errorCode = ((FirebaseAuthException) exception).getErrorCode();
+        if (errorCode.equals("ERROR_WEB_CONTEXT_CANCELED") || errorCode.equals("ERROR_USER_CANCELLED")) {
             return CustomExceptions.SIGN_IN_CANCELED;
         }
         return exception;

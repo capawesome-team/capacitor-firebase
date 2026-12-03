@@ -7,6 +7,7 @@ public class CustomExceptions {
         null,
         "Apple sign-in provider is not enabled. Make sure to add the provider to the 'providers' list in the Capacitor configuration."
     );
+    public static final CustomException CONSENT_SCREEN_LAUNCH_FAILED = new CustomException(null, "The consent screen could not be opened.");
     public static final CustomException CUSTOM_TOKEN_SKIP_NATIVE_AUTH = new CustomException(
         null,
         "signInWithCustomToken cannot be used in combination with skipNativeAuth."

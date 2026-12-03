@@ -909,7 +909,7 @@ export class FirebaseAuthenticationWeb
       return signInWithRedirect(auth, provider);
     } else {
       return signInWithPopup(auth, provider).catch(error => {
-        throw this.convertPopupClosedError(error);
+        throw this.convertCanceledError(error);
       });
     }
   }
@@ -926,7 +926,7 @@ export class FirebaseAuthenticationWeb
       return linkWithRedirect(auth.currentUser, provider);
     } else {
       return linkWithPopup(auth.currentUser, provider).catch(error => {
-        throw this.convertPopupClosedError(error);
+        throw this.convertCanceledError(error);
       });
     }
   }
@@ -949,8 +949,12 @@ export class FirebaseAuthenticationWeb
     throw this.unimplemented('Not implemented on web.');
   }
 
-  private convertPopupClosedError(error: unknown): unknown {
-    if (this.getErrorCode(error) !== 'auth/popup-closed-by-user') {
+  private convertCanceledError(error: unknown): unknown {
+    const code = this.getErrorCode(error);
+    if (
+      code !== 'auth/popup-closed-by-user' &&
+      code !== 'auth/user-cancelled'
+    ) {
       return error;
     }
     return new CapacitorException(

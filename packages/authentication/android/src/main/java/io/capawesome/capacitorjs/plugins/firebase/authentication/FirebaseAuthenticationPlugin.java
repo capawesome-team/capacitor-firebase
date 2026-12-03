@@ -1286,7 +1286,7 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     }
 
     private void rejectCall(@NonNull PluginCall call, @NonNull Exception exception) {
-        Exception convertedException = FirebaseAuthenticationHelper.convertWebContextCanceledException(exception);
+        Exception convertedException = FirebaseAuthenticationHelper.convertCanceledException(exception);
         String message = convertedException.getMessage();
         Logger.error(TAG, message, convertedException);
         String code = FirebaseAuthenticationHelper.createErrorCode(convertedException);

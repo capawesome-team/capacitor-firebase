@@ -110,7 +110,7 @@ public class PhoneAuthProviderHandler {
     }
 
     private void notifyPhoneVerificationFailedListeners(@NonNull Exception exception) {
-        Exception convertedException = FirebaseAuthenticationHelper.convertWebContextCanceledException(exception);
+        Exception convertedException = FirebaseAuthenticationHelper.convertCanceledException(exception);
         Logger.error(FirebaseAuthenticationPlugin.TAG, convertedException.getMessage(), convertedException);
         PhoneVerificationFailedEvent event = new PhoneVerificationFailedEvent(convertedException);
         pluginImplementation.getPlugin().notifyPhoneVerificationFailedListeners(event);

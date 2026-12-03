@@ -45,7 +45,7 @@ class PhoneAuthProviderHandler: NSObject {
     }
 
     private func notifyPhoneVerificationFailedListeners(_ error: Error) {
-        let convertedError = FirebaseAuthenticationHelper.convertWebContextCanceledError(error)
+        let convertedError = FirebaseAuthenticationHelper.convertCanceledError(error)
         CAPLog.print("[", pluginImplementation.getPlugin().tag, "] ", convertedError)
         pluginImplementation.getPlugin().notifyPhoneVerificationFailedListeners(PhoneVerificationFailedEvent(error: convertedError))
     }
