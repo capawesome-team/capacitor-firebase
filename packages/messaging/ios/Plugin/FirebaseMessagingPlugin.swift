@@ -2,7 +2,6 @@ import Foundation
 import Capacitor
 
 import FirebaseMessaging
-import FirebaseInstallations
 import FirebaseCore
 
 /**

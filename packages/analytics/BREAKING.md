@@ -23,6 +23,18 @@ This plugin no longer supports CocoaPods, because Firebase no longer publishes i
 
 If your `Podfile` has the `CapacitorFirebaseAnalytics/AnalyticsWithoutAdIdSupport` pod, enable the `AnalyticsWithoutAdIdSupport` package trait instead, see [Disable IDFA collection](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/analytics#disable-idfa-collection). The `CapacitorFirebaseAnalytics/Analytics` pod needs no replacement.
 
+### Variables
+
+- On Android, the `firebaseAnalyticsVersion` variable has been updated to `24.0.0`.
+
+### Peer Dependencies
+
+The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure your project uses a compatible version of `firebase` before upgrading.
+
+### iOS Dependencies
+
+The Firebase iOS SDK has been updated to version `13.2.0`.
+
 ## Version 8.x.x
 
 ### Capacitor 8

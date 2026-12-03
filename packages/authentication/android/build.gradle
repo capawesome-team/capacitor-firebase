@@ -5,7 +5,7 @@ ext {
     androidxEspressoCoreVersion = rootProject.hasProperty('androidxEspressoCoreVersion') ? rootProject.ext.androidxEspressoCoreVersion : '3.7.0'
     rgcfaIncludeGoogle = rootProject.hasProperty('rgcfaIncludeGoogle') ? rootProject.ext.rgcfaIncludeGoogle : false
     rgcfaIncludeFacebook = rootProject.hasProperty('rgcfaIncludeFacebook') ? rootProject.ext.rgcfaIncludeFacebook : false
-    firebaseAuthVersion = rootProject.hasProperty('firebaseAuthVersion') ? rootProject.ext.firebaseAuthVersion : '24.0.1'
+    firebaseAuthVersion = rootProject.hasProperty('firebaseAuthVersion') ? rootProject.ext.firebaseAuthVersion : '25.0.0'
     playServicesAuthVersion = rootProject.hasProperty('playServicesAuthVersion') ? rootProject.ext.playServicesAuthVersion : '20.7.0'
     facebookLoginVersion = rootProject.hasProperty('facebookLoginVersion') ? rootProject.ext.facebookLoginVersion : '18.1.3'
     androidxCredentialsVersion = rootProject.hasProperty('androidxCredentialsVersion') ? rootProject.ext.androidxCredentialsVersion : '1.2.0-rc01'

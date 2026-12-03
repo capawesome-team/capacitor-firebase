@@ -3,7 +3,7 @@ ext {
     androidxAppCompatVersion = rootProject.hasProperty('androidxAppCompatVersion') ? rootProject.ext.androidxAppCompatVersion : '1.8.0'
     androidxJunitVersion = rootProject.hasProperty('androidxJunitVersion') ? rootProject.ext.androidxJunitVersion : '1.3.0'
     androidxEspressoCoreVersion = rootProject.hasProperty('androidxEspressoCoreVersion') ? rootProject.ext.androidxEspressoCoreVersion : '3.7.0'
-    firebaseConfigVersion = rootProject.hasProperty('firebaseConfigVersion') ? rootProject.ext.firebaseConfigVersion : '23.0.1'
+    firebaseConfigVersion = rootProject.hasProperty('firebaseConfigVersion') ? rootProject.ext.firebaseConfigVersion : '24.0.1'
 }
 
 buildscript {

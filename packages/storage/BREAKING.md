@@ -19,6 +19,18 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 This plugin no longer supports CocoaPods, because Firebase no longer publishes its Apple SDKs to CocoaPods as of version 13. If your app uses CocoaPods, [move it to Swift Package Manager](https://capacitorjs.com/docs/ios/spm) before you update. Then follow the [Swift Package Manager](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/storage#swift-package-manager) section of the installation.
 
+### Variables
+
+- On Android, the `firebaseStorageVersion` variable has been updated to `23.0.0`.
+
+### Peer Dependencies
+
+The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure your project uses a compatible version of `firebase` before upgrading.
+
+### iOS Dependencies
+
+The Firebase iOS SDK has been updated to version `13.2.0`.
+
 ### Paths of listed files on Android
 
 On Android, `listFiles` now returns the `path` of each file without a leading slash. iOS and Web have always returned it without one.

@@ -19,6 +19,18 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 This plugin no longer supports CocoaPods, because Firebase no longer publishes its Apple SDKs to CocoaPods as of version 13. If your app uses CocoaPods, [move it to Swift Package Manager](https://capacitorjs.com/docs/ios/spm) before you update. Then follow the [Swift Package Manager](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/firestore#swift-package-manager) section of the installation.
 
+### Variables
+
+- On Android, the `firebaseFirestoreVersion` variable has been updated to `27.2.0`.
+
+### Peer Dependencies
+
+The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure your project uses a compatible version of `firebase` before upgrading.
+
+### iOS Dependencies
+
+The Firebase iOS SDK has been updated to version `13.2.0`.
+
 ### Null values on Android
 
 On Android, a field with the value `null` is now part of the data when a document is read. Before, such a field was missing. iOS and Web have always returned it. This applies to `getDocument`, `getCollection`, `getCollectionGroup` and the snapshot listeners, and also to fields in nested maps.

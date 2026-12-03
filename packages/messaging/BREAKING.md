@@ -29,6 +29,14 @@ This plugin no longer supports CocoaPods, because Firebase no longer publishes i
 
 With this version, the Firebase SDK sends topic requests directly to the FCM Registration API. If the API key of your Android app has API restrictions, make sure that the FCM Registration API and the Firebase Installations API are on its allowlist.
 
+### Peer Dependencies
+
+The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure your project uses a compatible version of `firebase` before upgrading.
+
+### iOS Dependencies
+
+The Firebase iOS SDK has been updated to version `13.2.0`.
+
 ### Token and topic calls on Android
 
 On Android, `deleteToken`, `subscribeToTopic` and `unsubscribeFromTopic` now wait for the Firebase SDK, as on iOS. They resolve when the operation is done and reject when it fails.
