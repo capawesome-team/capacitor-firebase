@@ -53,6 +53,8 @@ npm install @capacitor-firebase/app-check firebase
 npx cap sync
 ```
 
+The plugin only needs the `firebase` package on the Web. If your app only runs on Android and iOS, you can [install the plugin without it](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-js-sdk.md#apps-that-only-run-on-android-and-ios).
+
 Add Firebase to your project if you haven't already ([Android](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-setup.md#android) / [iOS](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-setup.md#ios) / [Web](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-setup.md#web)).
 
 ### Android
@@ -70,11 +72,7 @@ This can be useful if you encounter dependency conflicts with other plugins in y
 
 ### iOS
 
-On **iOS 14 and later**, see [Set up your Firebase project](https://firebase.google.com/docs/app-check/ios/app-attest-provider#project-setup) and follow the instructions to set up your app correctly.
-
-On **iOS 13**, see [Set up your Firebase project](https://firebase.google.com/docs/app-check/ios/devicecheck-provider#project-setup) and follow the instructions to set up your app correctly.
-
-Make sure that the private key (\*.p8) you upload to Firebase has `DeviceCheck` selected as a service.
+See [Set up your Firebase project](https://firebase.google.com/docs/app-check/ios/app-attest-provider#project-setup) and follow the instructions to register your app with the App Attest provider.
 
 #### Swift Package Manager
 
@@ -98,6 +96,31 @@ Add the following to your `capacitor.config.json` (or `capacitor.config.ts`) to 
 
 **Attention**: SPM `packageOptions` support requires Capacitor CLI **8.4.0+**.
 
+#### Capabilities
+
+In Xcode, add the **App Attest** capability to your app. Then set the App Attest environment in your `.entitlements` file to `production`.
+
+#### Configure Firebase in native code
+
+The plugins of this project configure Firebase for you. If your app calls `FirebaseApp.configure()` in its own native code, the App Check provider factory of the plugin must be installed right before it. Otherwise, the `initialize(...)` method rejects. Add the following to your app's `AppDelegate.swift`:
+
+```diff
+import FirebaseCore
++ #if canImport(FirebaseAppCheckPlugin)
++ import FirebaseAppCheckPlugin
++ #else
++ import CapacitorFirebaseAppCheck
++ #endif
+
+func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
++    FirebaseAppCheckPlugin.installProviderFactory()
+    FirebaseApp.configure()
+    return true
+}
+```
+
+Do not set your own App Check provider factory. The plugin sets its own.
+
 ### Web
 
 See [Set up your Firebase project](https://firebase.google.com/docs/app-check/web/recaptcha-provider#project-setup) and follow the instructions to set up your app correctly.
@@ -120,7 +143,7 @@ The following examples show how to initialize App Check, get the current token, 
 
 ### Initialize App Check
 
-Activate App Check for your app. This can be called only once per app. On the Web, pass a provider such as `ReCaptchaV3Provider`; on Android and iOS, the native attestation providers are used:
+Activate App Check for your app. This can be called only once per app. On the Web, pass a provider such as `ReCaptchaV3Provider`; on Android and iOS, the native attestation providers are used. Call this method at app start, before any other Firebase call. Until then, no App Check token is available on Android and iOS:
 
 ```typescript
 import { FirebaseAppCheck } from '@capacitor-firebase/app-check';
@@ -376,15 +399,24 @@ the Firebase Console for your project: XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX
 
 1. Next, open the [App Check project](https://console.firebase.google.com/u/0/project/_/appcheck/apps) in the Firebase Console and select Manage debug tokens from the overflow menu of your app. Then, register the debug secret from the output.
 
+### iOS
+
+Follow these steps to test your implementation on a simulator or a real device:
+
+1. Set the `debugToken` option of the `initialize(...)` method to `true`.
+1. Start your app from Xcode and let it request an App Check token, for example with the `getToken(...)` method.
+1. Search the Xcode console for `App Check debug token` to grab your debug token.
+1. Next, open the [App Check project](https://console.firebase.google.com/u/0/project/_/appcheck/apps) in the Firebase Console and select Manage debug tokens from the overflow menu of your app. Then, register the debug token from the output.
+
 ## FAQ
 
 ### Which attestation providers does this plugin use?
 
-On Android, the plugin uses the [Play Integrity](https://firebase.google.com/docs/app-check/android/play-integrity-provider#project-setup) provider. On iOS, it uses [App Attest](https://firebase.google.com/docs/app-check/ios/app-attest-provider#project-setup) on iOS 14 and later and [DeviceCheck](https://firebase.google.com/docs/app-check/ios/devicecheck-provider#project-setup) on iOS 13. On the Web, it uses [reCAPTCHA v3](https://firebase.google.com/docs/app-check/web/recaptcha-provider#project-setup) by default, but you can also pass a `ReCaptchaEnterpriseProvider` or `CustomProvider` instance via the `provider` option.
+On Android, the plugin uses the [Play Integrity](https://firebase.google.com/docs/app-check/android/play-integrity-provider#project-setup) provider. On iOS, it uses [App Attest](https://firebase.google.com/docs/app-check/ios/app-attest-provider#project-setup). On the Web, it uses [reCAPTCHA v3](https://firebase.google.com/docs/app-check/web/recaptcha-provider#project-setup) by default, but you can also pass a `ReCaptchaEnterpriseProvider` or `CustomProvider` instance via the `provider` option.
 
 ### How can I test App Check on emulators and other unverified devices?
 
-Use the debug provider by setting the `debugToken` option of the `initialize(...)` method. On Android, you can grab the temporary debug secret from the device logs and register it in the Firebase Console (see [Testing](#testing)). Never use the debug provider in production builds of your app and never share your debug builds with untrusted parties, as it allows access to your Firebase resources from unverified devices.
+Use the debug provider by setting the `debugToken` option of the `initialize(...)` method. On Android and iOS, you can grab the debug token from the logs and register it in the Firebase Console (see [Testing](#testing)). Never use the debug provider in production builds of your app and never share your debug builds with untrusted parties, as it allows access to your Firebase resources from unverified devices.
 
 ### How do I protect my own backend with App Check?
 

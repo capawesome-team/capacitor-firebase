@@ -4,46 +4,60 @@ import FirebaseCore
 import FirebaseAuth
 
 class PhoneAuthProviderHandler: NSObject {
-    private var pluginImplementation: FirebaseAuthentication
-    private var signInOnConfirm = true
-    private var skipNativeAuthOnConfirm = false
+    private let config: FirebaseAuthenticationConfig
+    /// The options of the call that started each verification. Only read and written on the main queue.
+    private var phoneNumberOptionsByVerificationId: [String: SignInWithPhoneNumberOptions] = [:]
+    private let pluginImplementation: FirebaseAuthentication
 
-    init(_ pluginImplementation: FirebaseAuthentication) {
+    init(_ pluginImplementation: FirebaseAuthentication, config: FirebaseAuthenticationConfig) {
         self.pluginImplementation = pluginImplementation
+        self.config = config
         super.init()
     }
 
-    func signIn(_ options: SignInWithPhoneNumberOptions) {
-        signInOnConfirm = true
-        skipNativeAuthOnConfirm = options.getSkipNativeAuth()
-        verifyPhoneNumber(options)
+    func confirmVerificationCode(
+        _ options: ConfirmVerificationCodeOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        let credential = PhoneAuthProvider.provider().credential(
+            withVerificationID: options.verificationId,
+            verificationCode: options.verificationCode
+        )
+        // ALWAYS on the main queue, where the SDK callback writes `phoneNumberOptionsByVerificationId`.
+        DispatchQueue.main.async {
+            let phoneNumberOptions = self.phoneNumberOptionsByVerificationId[options.verificationId]
+            if phoneNumberOptions is LinkWithPhoneNumberOptions {
+                self.pluginImplementation.linkWithCredential(credential: credential, completion: completion)
+            } else {
+                // An unknown verification, for example after an app restart, signs in with the `skipNativeAuth` configuration option.
+                let signInOptions = phoneNumberOptions ?? SignInOptions(skipNativeAuth: self.config.skipNativeAuth)
+                self.pluginImplementation.signInWithCredential(signInOptions, credential: credential, completion: completion)
+            }
+        }
     }
 
     func link(_ options: LinkWithPhoneNumberOptions) {
-        signInOnConfirm = false
-        skipNativeAuthOnConfirm = options.getSkipNativeAuth()
         verifyPhoneNumber(options)
     }
 
-    func confirmVerificationCode(_ options: ConfirmVerificationCodeOptions, completion: @escaping (Result?, Error?) -> Void) {
-        let credential = PhoneAuthProvider.provider().credential(
-            withVerificationID: options.getVerificationId(),
-            verificationCode: options.getVerificationCode()
-        )
-        if self.signInOnConfirm {
-            pluginImplementation.signInWithCredential(SignInOptions(skipNativeAuth: skipNativeAuthOnConfirm), credential: credential, completion: completion)
-        } else {
-            pluginImplementation.linkWithCredential(credential: credential, completion: completion)
-        }
+    func signIn(_ options: SignInWithPhoneNumberOptions) {
+        verifyPhoneNumber(options)
+    }
+
+    private func notifyPhoneVerificationFailedListeners(_ error: Error) {
+        CAPLog.print("[", pluginImplementation.getPlugin().tag, "] ", error)
+        pluginImplementation.getPlugin().notifyPhoneVerificationFailedListeners(PhoneVerificationFailedEvent(error: error))
     }
 
     private func verifyPhoneNumber(_ options: SignInWithPhoneNumberOptions) {
         PhoneAuthProvider.provider()
-            .verifyPhoneNumber(options.getPhoneNumber(), uiDelegate: nil) { verificationID, error in
+            .verifyPhoneNumber(options.phoneNumber, uiDelegate: nil) { verificationId, error in
                 if let error = error {
-                    self.pluginImplementation.handlePhoneVerificationFailed(error)
+                    self.notifyPhoneVerificationFailedListeners(error)
                 } else {
-                    self.pluginImplementation.handlePhoneCodeSent(verificationID ?? "")
+                    let verificationId = verificationId ?? ""
+                    self.phoneNumberOptionsByVerificationId[verificationId] = options
+                    self.pluginImplementation.getPlugin().notifyPhoneCodeSentListeners(PhoneCodeSentEvent(verificationId: verificationId))
                 }
             }
     }
