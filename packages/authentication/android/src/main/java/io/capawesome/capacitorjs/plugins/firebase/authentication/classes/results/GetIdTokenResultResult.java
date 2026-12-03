@@ -7,6 +7,7 @@ import io.capawesome.capacitorjs.plugins.firebase.authentication.interfaces.Resu
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.TimeZone;
+import org.json.JSONObject;
 
 public class GetIdTokenResultResult implements Result {
 
@@ -28,11 +29,7 @@ public class GetIdTokenResultResult implements Result {
             result.put("signInProvider", tokenResult.getSignInProvider());
             result.put("signInSecondFactor", tokenResult.getSignInSecondFactor());
 
-            JSObject claims = new JSObject();
-            for (String key : tokenResult.getClaims().keySet()) {
-                claims.put(key, tokenResult.getClaims().get(key));
-            }
-            result.put("claims", claims);
+            result.put("claims", new JSONObject(tokenResult.getClaims()));
         }
         return result;
     }

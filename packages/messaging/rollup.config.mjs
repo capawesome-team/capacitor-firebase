@@ -13,10 +13,11 @@ export default {
       inlineDynamicImports: true,
     },
     {
-      file: 'dist/plugin.cjs.js',
+      dir: 'dist',
+      entryFileNames: 'plugin.cjs.js',
+      chunkFileNames: 'plugin-[name].cjs.js',
       format: 'cjs',
       sourcemap: true,
-      inlineDynamicImports: true,
     },
   ],
   external: ['@capacitor/core', 'firebase/messaging'],
