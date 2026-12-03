@@ -18,6 +18,7 @@ import {
   GoogleAuthProvider,
   OAuthCredential,
   OAuthProvider,
+  PhoneAuthProvider,
   RecaptchaVerifier,
   TwitterAuthProvider,
   applyActionCode,
@@ -45,6 +46,7 @@ import {
   sendSignInLinkToEmail,
   setPersistence,
   signInAnonymously,
+  signInWithCredential,
   signInWithCustomToken,
   signInWithEmailAndPassword,
   signInWithEmailLink,
@@ -134,8 +136,10 @@ export class FirebaseAuthenticationWeb
     'phoneNumber must be provided.';
   public static readonly ERROR_RECAPTCHA_VERIFIER_MISSING =
     'recaptchaVerifier must be provided and must be an instance of RecaptchaVerifier.';
-  public static readonly ERROR_CONFIRMATION_RESULT_MISSING =
-    'No confirmation result with this verification id was found.';
+  public static readonly ERROR_VERIFICATION_CODE_MISSING =
+    'verificationCode must be provided.';
+  public static readonly ERROR_VERIFICATION_ID_MISSING =
+    'verificationId must be provided.';
 
   private lastConfirmationResult: Map<string, ConfirmationResult> = new Map();
 
@@ -174,11 +178,23 @@ export class FirebaseAuthenticationWeb
     options: ConfirmVerificationCodeOptions,
   ): Promise<SignInResult> {
     const { verificationCode, verificationId } = options;
+    if (!verificationId) {
+      throw new Error(FirebaseAuthenticationWeb.ERROR_VERIFICATION_ID_MISSING);
+    }
+    if (!verificationCode) {
+      throw new Error(
+        FirebaseAuthenticationWeb.ERROR_VERIFICATION_CODE_MISSING,
+      );
+    }
     const confirmationResult = this.lastConfirmationResult.get(verificationId);
     if (!confirmationResult) {
-      throw new Error(
-        FirebaseAuthenticationWeb.ERROR_CONFIRMATION_RESULT_MISSING,
+      // The confirmation result is lost on a page reload. Sign in with the ID and the code, as Android and iOS do.
+      const credential = PhoneAuthProvider.credential(
+        verificationId,
+        verificationCode,
       );
+      const userCredential = await signInWithCredential(getAuth(), credential);
+      return this.createSignInResult(userCredential, null);
     }
     const userCredential = await confirmationResult.confirm(verificationCode);
     return this.createSignInResult(userCredential, null);

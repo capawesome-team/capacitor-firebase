@@ -14,12 +14,16 @@ import AppTrackingTransparency
     private var oAuthProviderHandler: OAuthProviderHandler?
     private var phoneAuthProviderHandler: PhoneAuthProviderHandler?
     private let plugin: FirebaseAuthenticationPlugin
-    private var savedCall: CAPPluginCall?
 
     init(plugin: FirebaseAuthenticationPlugin, config: FirebaseAuthenticationConfig) {
         self.plugin = plugin
         self.config = config
         super.init()
+        // The App Check plugin must set its provider factory before Firebase is configured.
+        let installProviderFactory = NSSelectorFromString("installProviderFactory")
+        if let appCheckPlugin = NSClassFromString("FirebaseAppCheckPlugin") as? NSObject.Type, appCheckPlugin.responds(to: installProviderFactory) {
+            appCheckPlugin.perform(installProviderFactory)
+        }
         if FirebaseApp.app() == nil {
             guard FirebaseOptions.defaultOptions() != nil else {
                 CAPLog.print("[FirebaseAuthentication] Firebase was not configured: GoogleService-Info.plist is missing from the app bundle.")
@@ -153,11 +157,6 @@ import AppTrackingTransparency
     }
 
     @objc public func linkWithEmailAndPassword(_ options: LinkWithEmailAndPasswordOptions, completion: @escaping (Result?, Error?) -> Void) throws {
-        let skipNativeAuth = options.getSkipNativeAuth()
-        if skipNativeAuth == true {
-            completion(nil, CustomError.emailSignInSkipNativeAuth)
-            return
-        }
         let auth = try getAuthInstance(appName: options.appName)
         guard let user = auth.currentUser else {
             completion(nil, CustomError.noUserSignedIn)
@@ -504,67 +503,52 @@ import AppTrackingTransparency
         return self.plugin
     }
 
-    func handleFailedLink(message: String?, error: Error?) {
-        guard let savedCall = self.savedCall else {
-            return
-        }
-        rejectCall(savedCall, message: message, error: error)
+    func handleFailedLink(_ call: CAPPluginCall, message: String?, error: Error?) {
+        rejectCall(call, message: message, error: error)
     }
 
-    func handleFailedSignIn(message: String?, error: Error?) {
-        guard let savedCall = self.savedCall else {
-            return
-        }
-        rejectCall(savedCall, message: message, error: error)
+    func handleFailedSignIn(_ call: CAPPluginCall, message: String?, error: Error?) {
+        rejectCall(call, message: message, error: error)
     }
 
-    func handleSuccessfulLink(credential: AuthCredential, idToken: String?, nonce: String?, accessToken: String?, serverAuthCode: String?, displayName: String?, authorizationCode: String?) {
+    func handleSuccessfulLink(_ call: CAPPluginCall, credential: AuthCredential, idToken: String?, nonce: String?, accessToken: String?, serverAuthCode: String?, displayName: String?, authorizationCode: String?) {
         guard let user = Auth.auth().currentUser else {
-            self.handleFailedLink(message: plugin.errorNoUserSignedIn, error: nil)
+            self.handleFailedLink(call, message: plugin.errorNoUserSignedIn, error: nil)
             return
         }
         user.link(with: credential) { (authResult, error) in
             if let error = error {
-                self.handleFailedLink(message: nil, error: error)
-                return
-            }
-            guard let savedCall = self.savedCall else {
+                self.handleFailedLink(call, message: nil, error: error)
                 return
             }
             let result = FirebaseAuthenticationHelper.createSignInResult(credential: authResult?.credential, user: authResult?.user, idToken: idToken,
                                                                          nonce: nonce, accessToken: accessToken,
                                                                          serverAuthCode: serverAuthCode, additionalUserInfo: authResult?.additionalUserInfo,
                                                                          displayName: displayName, authorizationCode: authorizationCode)
-            savedCall.resolve(result)
+            call.resolve(result)
         }
     }
 
-    func handleSuccessfulSignIn(credential: AuthCredential, idToken: String?, nonce: String?, accessToken: String?, displayName: String?, authorizationCode: String?, serverAuthCode: String?) {
-        guard let savedCall = self.savedCall else {
-            return
-        }
-        let skipNativeAuth = savedCall.getBool("skipNativeAuth", config.skipNativeAuth)
+    func handleSuccessfulSignIn(_ call: CAPPluginCall, credential: AuthCredential, idToken: String?, nonce: String?, accessToken: String?, displayName: String?, authorizationCode: String?, serverAuthCode: String?) {
+        let skipNativeAuth = call.getBool("skipNativeAuth", config.skipNativeAuth)
         if skipNativeAuth == true {
             let result = FirebaseAuthenticationHelper.createSignInResult(credential: credential, user: nil, idToken: idToken,
                                                                          nonce: nonce, accessToken: accessToken, serverAuthCode: serverAuthCode,
                                                                          additionalUserInfo: nil, displayName: displayName,
                                                                          authorizationCode: authorizationCode)
-            savedCall.resolve(result)
+            call.resolve(result)
             return
         }
         Auth.auth().signIn(with: credential) { (authResult, error) in
             if let error = error {
-                self.handleFailedSignIn(message: nil, error: error)
-                return
-            }
-            guard let savedCall = self.savedCall else {
+                self.handleFailedSignIn(call, message: nil, error: error)
                 return
             }
             let result = FirebaseAuthenticationHelper.createSignInResult(credential: authResult?.credential, user: authResult?.user, idToken: idToken,
                                                                          nonce: nonce, accessToken: accessToken, serverAuthCode: serverAuthCode,
                                                                          additionalUserInfo: authResult?.additionalUserInfo, displayName: displayName,
                                                                          authorizationCode: authorizationCode)
-            savedCall.resolve(result)
+            call.resolve(result)
         }
     }
 
@@ -573,7 +557,6 @@ import AppTrackingTransparency
             call.reject(createProviderNotEnabledErrorMessage("Apple"))
             return
         }
-        self.savedCall = call
         appleAuthProviderHandler.link(call: call)
     }
 
@@ -602,7 +585,6 @@ import AppTrackingTransparency
             call.reject(createProviderNotEnabledErrorMessage("Facebook"))
             return
         }
-        self.savedCall = call
         facebookAuthProviderHandler.link(call: call)
     }
 
@@ -611,12 +593,10 @@ import AppTrackingTransparency
             call.reject(createProviderNotEnabledErrorMessage("Game Center"))
             return
         }
-        self.savedCall = call
         gameCenterAuthProviderHandler.link(call: call)
     }
 
     @objc func linkWithGithub(_ call: CAPPluginCall) {
-        self.savedCall = call
         self.oAuthProviderHandler?.link(call: call, providerId: ProviderId.gitHub)
     }
 
@@ -625,17 +605,14 @@ import AppTrackingTransparency
             call.reject(createProviderNotEnabledErrorMessage("Google"))
             return
         }
-        self.savedCall = call
         googleAuthProviderHandler.link(call: call)
     }
 
     @objc func linkWithMicrosoft(_ call: CAPPluginCall) {
-        self.savedCall = call
         self.oAuthProviderHandler?.link(call: call, providerId: ProviderId.microsoft)
     }
 
     @objc func linkWithOpenIdConnect(_ call: CAPPluginCall, providerId: String) {
-        self.savedCall = call
         self.oAuthProviderHandler?.link(call: call, providerId: providerId)
     }
 
@@ -644,17 +621,19 @@ import AppTrackingTransparency
             completion(CustomError.phoneProviderNotEnabled)
             return
         }
+        guard Auth.auth().currentUser != nil else {
+            completion(CustomError.noUserSignedIn)
+            return
+        }
         phoneAuthProviderHandler.link(options)
         completion(nil)
     }
 
     @objc func linkWithTwitter(_ call: CAPPluginCall) {
-        self.savedCall = call
         self.oAuthProviderHandler?.link(call: call, providerId: ProviderId.twitter)
     }
 
     @objc func linkWithYahoo(_ call: CAPPluginCall) {
-        self.savedCall = call
         self.oAuthProviderHandler?.link(call: call, providerId: ProviderId.yahoo)
     }
 
@@ -663,7 +642,6 @@ import AppTrackingTransparency
             call.reject(createProviderNotEnabledErrorMessage("Apple"))
             return
         }
-        self.savedCall = call
         appleAuthProviderHandler.signIn(call: call)
     }
 
@@ -695,7 +673,6 @@ import AppTrackingTransparency
             call.reject(createProviderNotEnabledErrorMessage("Facebook"))
             return
         }
-        self.savedCall = call
         facebookAuthProviderHandler.signIn(call: call)
     }
 
@@ -704,12 +681,10 @@ import AppTrackingTransparency
             call.reject(createProviderNotEnabledErrorMessage("Game Center"))
             return
         }
-        self.savedCall = call
         gameCenterAuthProviderHandler.signIn(call: call)
     }
 
     @objc func signInWithGithub(_ call: CAPPluginCall) {
-        self.savedCall = call
         self.oAuthProviderHandler?.signIn(call: call, providerId: ProviderId.gitHub)
     }
 
@@ -718,17 +693,14 @@ import AppTrackingTransparency
             call.reject(createProviderNotEnabledErrorMessage("Google"))
             return
         }
-        self.savedCall = call
         googleAuthProviderHandler.signIn(call: call)
     }
 
     @objc func signInWithMicrosoft(_ call: CAPPluginCall) {
-        self.savedCall = call
         self.oAuthProviderHandler?.signIn(call: call, providerId: ProviderId.microsoft)
     }
 
     @objc func signInWithOpenIdConnect(_ call: CAPPluginCall, providerId: String) {
-        self.savedCall = call
         self.oAuthProviderHandler?.signIn(call: call, providerId: providerId)
     }
 
@@ -742,12 +714,10 @@ import AppTrackingTransparency
     }
 
     @objc func signInWithTwitter(_ call: CAPPluginCall) {
-        self.savedCall = call
         self.oAuthProviderHandler?.signIn(call: call, providerId: ProviderId.twitter)
     }
 
     @objc func signInWithYahoo(_ call: CAPPluginCall) {
-        self.savedCall = call
         self.oAuthProviderHandler?.signIn(call: call, providerId: ProviderId.yahoo)
     }
 
@@ -816,7 +786,7 @@ import AppTrackingTransparency
             }
         }
         if config.providers.contains(ProviderId.phone) {
-            self.phoneAuthProviderHandler = PhoneAuthProviderHandler(self)
+            self.phoneAuthProviderHandler = PhoneAuthProviderHandler(self, config: config)
         }
         self.oAuthProviderHandler = OAuthProviderHandler(self)
     }

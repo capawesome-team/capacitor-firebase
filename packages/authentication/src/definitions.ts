@@ -21,9 +21,10 @@ declare module '@capacitor/cli' {
       /**
        * Configure whether the plugin should skip the native authentication.
        * Only needed if you want to use the Firebase JavaScript SDK.
-       * This configuration option has no effect on Firebase account linking.
        *
        * **Note that the plugin may behave differently across the platforms.**
+       *
+       * This option only works with `signInWithApple` (iOS only), `signInWithFacebook`, `signInWithGoogle` and `signInWithPhoneNumber`.
        *
        * Only available for Android and iOS.
        *
@@ -78,6 +79,8 @@ export interface FirebaseAuthenticationPlugin {
   confirmPasswordReset(options: ConfirmPasswordResetOptions): Promise<void>;
   /**
    * Finishes the phone number verification process.
+   *
+   * The code signs in or links, as the call that started the verification asked for.
    *
    * @since 5.0.0
    */
@@ -168,7 +171,6 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with Apple authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * @since 1.1.0
    */
@@ -177,7 +179,6 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with Email authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * @since 1.1.0
    */
@@ -188,7 +189,6 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with Email authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * @since 1.1.0
    */
@@ -197,16 +197,14 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with Facebook authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * @since 1.1.0
    */
-  linkWithFacebook(options?: LinkWithOAuthOptions): Promise<LinkResult>;
+  linkWithFacebook(options?: LinkWithFacebookOptions): Promise<LinkResult>;
   /**
    * Links the user account with Game Center authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * Only available for iOS.
    *
@@ -217,7 +215,6 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with GitHub authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * @since 1.1.0
    */
@@ -226,16 +223,14 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with Google authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * @since 1.1.0
    */
-  linkWithGoogle(options?: LinkWithOAuthOptions): Promise<LinkResult>;
+  linkWithGoogle(options?: LinkWithGoogleOptions): Promise<LinkResult>;
   /**
    * Links the user account with Microsoft authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * @since 1.1.0
    */
@@ -252,7 +247,6 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with Phone Number authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * Use the `phoneVerificationCompleted` listener to be notified when the verification is completed.
    * Use the `phoneVerificationFailed` listener to be notified when the verification is failed.
@@ -265,7 +259,6 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with Play Games authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * Only available for Android.
    *
@@ -276,7 +269,6 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with Twitter authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * @since 1.1.0
    */
@@ -285,7 +277,6 @@ export interface FirebaseAuthenticationPlugin {
    * Links the user account with Yahoo authentication provider.
    *
    * The user must be logged in on the native layer.
-   * The `skipNativeAuth` configuration option has no effect here.
    *
    * @since 1.1.0
    */
@@ -356,9 +347,6 @@ export interface FirebaseAuthenticationPlugin {
   signInWithApple(options?: SignInWithOAuthOptions): Promise<SignInResult>;
   /**
    * Starts the Custom Token sign-in flow.
-   *
-   * This method cannot be used in combination with `skipNativeAuth` on Android and iOS.
-   * In this case you have to use the `signInWithCustomToken` interface of the Firebase JS SDK directly.
    *
    * @since 0.1.0
    */
@@ -431,8 +419,6 @@ export interface FirebaseAuthenticationPlugin {
    * Use the `phoneVerificationCompleted` listener to be notified when the verification is completed.
    * Use the `phoneVerificationFailed` listener to be notified when the verification is failed.
    * Use the `phoneCodeSent` listener to get the verification id.
-   *
-   * Only available for Android and iOS.
    *
    * @since 0.1.0
    */
@@ -1282,6 +1268,16 @@ export interface LinkWithEmailLinkOptions {
 }
 
 /**
+ * @since 8.7.0
+ */
+export type LinkWithFacebookOptions = SignInWithFacebookOptions;
+
+/**
+ * @since 8.7.0
+ */
+export type LinkWithGoogleOptions = SignInWithGoogleOptions;
+
+/**
  * @since 6.1.0
  */
 export type LinkWithOpenIdConnectOptions = SignInWithOpenIdConnectOptions;
@@ -1313,7 +1309,7 @@ export interface SignInOptions {
    *
    * **Note that the plugin may behave differently across the platforms.**
    *
-   * `skipNativeAuth` cannot be used in combination with `signInWithCustomToken`, `createUserWithEmailAndPassword` or `signInWithEmailAndPassword`.
+   * This option only works with `signInWithApple` (iOS only), `signInWithFacebook`, `signInWithGoogle` and `signInWithPhoneNumber`.
    *
    * Only available for Android and iOS.
    *

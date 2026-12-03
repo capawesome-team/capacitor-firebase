@@ -14,6 +14,28 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 ## Version 9.x.x
 
+### `linkWithPhoneNumber` without a signed in user
+
+On Android and iOS, `linkWithPhoneNumber` now rejects with `No user is signed in.` if no user is signed in on the native layer. No verification code is sent in this case.
+
+Before, the call resolved and the code was sent. The error only came later, from `confirmVerificationCode` or the `phoneVerificationFailed` listener.
+
+If your app uses the `skipNativeAuth` configuration option, no user is signed in on the native layer. Start the verification with `signInWithPhoneNumber` instead.
+
+### `confirmVerificationCode` with more than one verification
+
+On Android and iOS, `confirmVerificationCode` now does what the call that started the verification asked for. A code from `signInWithPhoneNumber` signs in with the `skipNativeAuth` option of that call, and a code from `linkWithPhoneNumber` links. The plugin finds the verification by its `verificationId`.
+
+Before, it followed the last `signInWithPhoneNumber` or `linkWithPhoneNumber` call, also if that call started another verification or failed.
+
+On Android, a second call for the same phone number within the `timeout` of the first call starts no new verification, unless `resendCode` is set. The code then follows the first call.
+
+### `confirmVerificationCode` and the `skipNativeAuth` configuration option
+
+On Android and iOS, `confirmVerificationCode` now follows the `skipNativeAuth` configuration option for a `verificationId` that the plugin does not know. This is the case after an app restart, because the plugin does not keep a verification across a restart. So the code signs in, also if the verification was started with `linkWithPhoneNumber`, and the `skipNativeAuth` option of the call before the restart is not kept.
+
+Before, the confirm followed the last `signInWithPhoneNumber` or `linkWithPhoneNumber` call since the restart. Without such a call, the user was signed in on the native layer, also with `skipNativeAuth` set to `true`.
+
 ### Error code for the password reset limit on iOS
 
 On iOS, `sendPasswordResetEmail` now rejects with the error code `auth/too-many-requests` when the limit for password reset emails is reached, as on Android and Web.
