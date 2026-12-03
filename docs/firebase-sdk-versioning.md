@@ -8,7 +8,7 @@ All of the following must hold:
 
 - Firebase SDK upgrade is minor or patch (same major) on Web, iOS, and Android.
 - No plugin imports a Web SDK symbol added after the current `firebase` `peerDependency` floor.
-- No change to the plugin's Android `minSdkVersion`, `compileSdkVersion`, `targetSdkVersion`, or iOS deployment target.
+- No change to the plugin's Android `minSdkVersion`, `compileSdkVersion`, or iOS deployment target.
 - No change to the plugin's TypeScript API surface or observable runtime behavior.
 
 ## Major release
