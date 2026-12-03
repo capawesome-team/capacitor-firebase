@@ -30,6 +30,18 @@ Two more things change on Android:
 - Later calls for such a trace, for example `putAttribute` or `stopTrace`, resolved as well. They now reject with `No trace was found with the provided traceName.`, as on iOS.
 - The names that the Android SDK uses for its own traces, for example names that start with `_st_`, were started and recorded before. They are now rejected like every other name with a leading underscore.
 
+### Result of `getAttributes`
+
+On Android and iOS, `getAttributes` no longer returns the attributes under the old key `result`. All platforms return them under `attributes`, as documented.
+
+```typescript
+const result = await FirebasePerformance.getAttributes({ traceName: 'my_trace' });
+// Before on Android and iOS: result.result
+// Now on all platforms: result.attributes
+```
+
+Replace `result.result` with `result.attributes`.
+
 ## Version 8.x.x
 
 ### Capacitor 8
