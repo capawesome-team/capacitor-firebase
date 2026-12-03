@@ -2,6 +2,7 @@ import Foundation
 import Capacitor
 
 @objc public class AddCollectionSnapshotListenerOptions: NSObject {
+    let appName: String?
     let callbackId: String
     let compositeFilter: JSObject?
     let includeMetadataChanges: Bool
@@ -16,6 +17,11 @@ import Capacitor
         self.includeMetadataChanges = AddCollectionSnapshotListenerOptions.getIncludeMetadataChangesFromCall(call)
         self.serverTimestampBehavior = AddCollectionSnapshotListenerOptions.getServerTimestampBehaviorFromCall(call)
         self.callbackId = try AddCollectionSnapshotListenerOptions.getCallbackIdFromCall(call)
+        self.appName = AddCollectionSnapshotListenerOptions.getAppNameFromCall(call)
+    }
+
+    private static func getAppNameFromCall(_ call: CAPPluginCall) -> String? {
+        return call.getString("appName")
     }
 
     private static func getCallbackIdFromCall(_ call: CAPPluginCall) throws -> String {
@@ -40,6 +46,9 @@ import Capacitor
     private static func getReferenceFromCall(_ call: CAPPluginCall) throws -> String {
         guard let reference = call.getString("reference") else {
             throw CustomError.referenceMissing
+        }
+        guard FirebaseFirestoreHelper.isValidCollectionPath(reference) else {
+            throw CustomError.referenceInvalid
         }
         return reference
     }
