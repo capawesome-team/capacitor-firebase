@@ -27,7 +27,6 @@
 		7C579FFB29F3FBD000B7778B /* SignInOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C579FFA29F3FBD000B7778B /* SignInOptions.swift */; };
 		7C579FFD29F3FC3F00B7778B /* SignInWithPhoneNumberOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C579FFC29F3FC3F00B7778B /* SignInWithPhoneNumberOptions.swift */; };
 		7C579FFF29F3FCF200B7778B /* LinkWithPhoneNumberOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C579FFE29F3FCF200B7778B /* LinkWithPhoneNumberOptions.swift */; };
-		7C57A00129F4023E00B7778B /* RuntimeError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C57A00029F4023E00B7778B /* RuntimeError.swift */; };
 		7C8E530826656FD100FF4B87 /* GoogleAuthProviderHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C8E530726656FD100FF4B87 /* GoogleAuthProviderHandler.swift */; };
 		7C939DAD2C208CD30059B145 /* RevokeAccessTokenOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C939DAC2C208CD30059B145 /* RevokeAccessTokenOptions.swift */; };
 		7CC1EA4F26B41A370022F1B9 /* FirebaseAuthenticationConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CC1EA4E26B41A370022F1B9 /* FirebaseAuthenticationConfig.swift */; };
@@ -71,6 +70,8 @@
 		7CA3000092EE0000000F1A01 /* SignInAnonymouslyOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CA3000082EE0000000F1A01 /* SignInAnonymouslyOptions.swift */; };
 		7CA30000B2EE0000000F1A01 /* SignOutOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CA30000A2EE0000000F1A01 /* SignOutOptions.swift */; };
 		7CA30000D2EE0000000F1A01 /* UseAppLanguageOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CA30000C2EE0000000F1A01 /* UseAppLanguageOptions.swift */; };
+		7CA4000012EE0000000F1A01 /* PhoneCodeSentEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CA4000002EE0000000F1A01 /* PhoneCodeSentEvent.swift */; };
+		7CA4000032EE0000000F1A01 /* PhoneVerificationFailedEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CA4000022EE0000000F1A01 /* PhoneVerificationFailedEvent.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -107,7 +108,6 @@
 		7C579FFA29F3FBD000B7778B /* SignInOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInOptions.swift; sourceTree = "<group>"; };
 		7C579FFC29F3FC3F00B7778B /* SignInWithPhoneNumberOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInWithPhoneNumberOptions.swift; sourceTree = "<group>"; };
 		7C579FFE29F3FCF200B7778B /* LinkWithPhoneNumberOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkWithPhoneNumberOptions.swift; sourceTree = "<group>"; };
-		7C57A00029F4023E00B7778B /* RuntimeError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeError.swift; sourceTree = "<group>"; };
 		7C8E530726656FD100FF4B87 /* GoogleAuthProviderHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoogleAuthProviderHandler.swift; sourceTree = "<group>"; };
 		7C939DAC2C208CD30059B145 /* RevokeAccessTokenOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RevokeAccessTokenOptions.swift; sourceTree = "<group>"; };
 		7CC1EA4E26B41A370022F1B9 /* FirebaseAuthenticationConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirebaseAuthenticationConfig.swift; sourceTree = "<group>"; };
@@ -155,6 +155,8 @@
 		7CA3000082EE0000000F1A01 /* SignInAnonymouslyOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignInAnonymouslyOptions.swift; sourceTree = "<group>"; };
 		7CA30000A2EE0000000F1A01 /* SignOutOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SignOutOptions.swift; sourceTree = "<group>"; };
 		7CA30000C2EE0000000F1A01 /* UseAppLanguageOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UseAppLanguageOptions.swift; sourceTree = "<group>"; };
+		7CA4000002EE0000000F1A01 /* PhoneCodeSentEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneCodeSentEvent.swift; sourceTree = "<group>"; };
+		7CA4000022EE0000000F1A01 /* PhoneVerificationFailedEvent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneVerificationFailedEvent.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -258,6 +260,10 @@
 				7CA3000082EE0000000F1A01 /* SignInAnonymouslyOptions.swift */,
 				7CA30000A2EE0000000F1A01 /* SignOutOptions.swift */,
 				7CA30000C2EE0000000F1A01 /* UseAppLanguageOptions.swift */,
+				7C461AFD29EC3B9C00DD31E9 /* ConfirmVerificationCodeOptions.swift */,
+				7C579FFE29F3FCF200B7778B /* LinkWithPhoneNumberOptions.swift */,
+				7C579FFA29F3FBD000B7778B /* SignInOptions.swift */,
+				7C579FFC29F3FC3F00B7778B /* SignInWithPhoneNumberOptions.swift */,
 			);
 			path = Options;
 			sourceTree = "<group>";
@@ -273,6 +279,7 @@
 				7CA10002A2EE0000000F1A01 /* GetTenantIdResult.swift */,
 				7CA10002C2EE0000000F1A01 /* IsSignInWithEmailLinkResult.swift */,
 				7CA10002E2EE0000000F1A01 /* UnlinkResult.swift */,
+				7C461AFB29EC3B8E00DD31E9 /* SignInResult.swift */,
 			);
 			path = Results;
 			sourceTree = "<group>";
@@ -282,12 +289,6 @@
 			children = (
 				7C0C05092BAD80CF004252BE /* Results */,
 				7C0C05082BAD80BF004252BE /* Options */,
-				7C461AFB29EC3B8E00DD31E9 /* SignInResult.swift */,
-				7C461AFD29EC3B9C00DD31E9 /* ConfirmVerificationCodeOptions.swift */,
-				7C579FFA29F3FBD000B7778B /* SignInOptions.swift */,
-				7C579FFC29F3FC3F00B7778B /* SignInWithPhoneNumberOptions.swift */,
-				7C579FFE29F3FCF200B7778B /* LinkWithPhoneNumberOptions.swift */,
-				7C57A00029F4023E00B7778B /* RuntimeError.swift */,
 				7CA2000022EE0000000F1A01 /* Events */,
 			);
 			path = Classes;
@@ -348,6 +349,8 @@
 			children = (
 				7CA1000302EE0000000F1A01 /* AuthStateChangeEvent.swift */,
 				7CA1000322EE0000000F1A01 /* IdTokenChangeEvent.swift */,
+				7CA4000002EE0000000F1A01 /* PhoneCodeSentEvent.swift */,
+				7CA4000022EE0000000F1A01 /* PhoneVerificationFailedEvent.swift */,
 			);
 			path = Events;
 			sourceTree = "<group>";
@@ -581,7 +584,6 @@
 				7CD588F22688B5A4002BDF65 /* OAuthProviderHandler.swift in Sources */,
 				7C2094302C2D8FD100C75248 /* SendPasswordResetEmailOptions.swift in Sources */,
 				7C20942E2C2D8FC400C75248 /* SendEmailVerificationOptions.swift in Sources */,
-				7C57A00129F4023E00B7778B /* RuntimeError.swift in Sources */,
 				7C1F76152D83359D00386F35 /* CheckAppTrackingTransparencyPermissionResult.swift in Sources */,
 				7CA1000012EE0000000F1A01 /* ApplyActionCodeOptions.swift in Sources */,
 				7CA1000032EE0000000F1A01 /* ConfirmPasswordResetOptions.swift in Sources */,
@@ -617,6 +619,8 @@
 				7CA3000092EE0000000F1A01 /* SignInAnonymouslyOptions.swift in Sources */,
 				7CA30000B2EE0000000F1A01 /* SignOutOptions.swift in Sources */,
 				7CA30000D2EE0000000F1A01 /* UseAppLanguageOptions.swift in Sources */,
+				7CA4000012EE0000000F1A01 /* PhoneCodeSentEvent.swift in Sources */,
+				7CA4000032EE0000000F1A01 /* PhoneVerificationFailedEvent.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

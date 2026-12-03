@@ -54,6 +54,8 @@ npm install @capacitor-firebase/remote-config firebase
 npx cap sync
 ```
 
+The plugin only needs the `firebase` package on the Web. If your app only runs on Android and iOS, you can [install the plugin without it](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-js-sdk.md#apps-that-only-run-on-android-and-ios).
+
 Add Firebase to your project if you haven't already ([Android](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-setup.md#android) / [iOS](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-setup.md#ios) / [Web](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-setup.md#web)).
 
 ### Android
@@ -201,7 +203,7 @@ Add a listener for the config update event to be notified as soon as parameter v
 import { FirebaseRemoteConfig } from '@capacitor-firebase/remote-config';
 
 const addConfigUpdateListener = async () => {
-  const callbackId = await FirebaseRemoteConfig.addConfigUpdateListener(
+  const id = await FirebaseRemoteConfig.addConfigUpdateListener(
     (event, error) => {
       if (error) {
         console.error(error);
@@ -210,12 +212,12 @@ const addConfigUpdateListener = async () => {
       }
     }
   );
-  return callbackId;
+  return id;
 };
 
-const removeConfigUpdateListener = async (callbackId: string) => {
+const removeConfigUpdateListener = async (id: string) => {
   await FirebaseRemoteConfig.removeConfigUpdateListener({
-    callbackId,
+    id,
   });
 };
 ```
