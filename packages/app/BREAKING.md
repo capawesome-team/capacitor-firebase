@@ -26,6 +26,18 @@ const result = await FirebaseApp.getName();
 
 Check code that tests for an empty name or for empty option values to find out whether a default app exists.
 
+### Missing option values on Android
+
+On Android, `getOptions` now returns an empty string for a value that the configuration does not hold. Before, the key was missing in the result. iOS and Web have always returned an empty string.
+
+```typescript
+const result = await FirebaseApp.getOptions();
+// Before on Android, without a database URL: no `databaseUrl` key
+// Now on all platforms: { databaseUrl: '', ... }
+```
+
+Check code that tests for a missing value, for example `result.databaseUrl === undefined`, `'databaseUrl' in result` or a fallback such as `result.databaseUrl ?? 'none'`. An empty string does not trigger `??`.
+
 ## Version 8.x.x
 
 ### Capacitor 8
