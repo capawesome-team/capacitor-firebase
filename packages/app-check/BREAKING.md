@@ -12,6 +12,10 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 ## Version 9.x.x
 
+### CocoaPods
+
+This plugin no longer supports CocoaPods, because Firebase no longer publishes its Apple SDKs to CocoaPods as of version 13. If your app uses CocoaPods, [move it to Swift Package Manager](https://capacitorjs.com/docs/ios/spm) before you update. Then follow the [Swift Package Manager](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/app-check#swift-package-manager) section of the installation.
+
 ### App Check provider on iOS
 
 On iOS, the plugin now uses the provider that `initialize(...)` selects: App Attest by default and the debug provider if `debugToken` is set. Before, `initialize(...)` had no effect on the provider and DeviceCheck was used on a device.

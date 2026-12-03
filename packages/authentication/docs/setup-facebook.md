@@ -59,21 +59,7 @@
 ## iOS
 
 1. Add `facebook.com` to the `providers` [configuration](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/authentication#configuration) array.
-1. If you are using **CocoaPods** for your iOS project, add the `CapacitorFirebaseAuthentication/Facebook` pod to your `Podfile` (usually `ios/App/Podfile`):
-
-   ```diff
-   target 'App' do
-   capacitor_pods
-   # Add your Pods here
-   +  pod 'CapacitorFirebaseAuthentication/Facebook', :path => '../../node_modules/@capacitor-firebase/authentication'
-   end
-   ```
-
-   **Attention**: Do not add the pod in the section `def capacitor_pods`, but under the comment `# Add your Pods here` ([example](https://github.com/robingenz/capacitor-firebase-plugin-demo/blob/e1684a0af6871442ed0a87dceeeba6fd9ce0185d/ios/App/Podfile#L30)).
-
-   Run [`npx cap update`](https://capacitorjs.com/docs/cli/update) to update the native plugins and dependencies.
-
-1. If you are using **Swift Package Manager** for your iOS project, enable the `Facebook` package trait to include the Facebook SDK dependencies. See [Package traits](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/authentication#package-traits) for details.
+1. Enable the `Facebook` package trait to include the Facebook SDK. See [Package traits](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/authentication#package-traits) for details.
 1. On the [Facebook for Developers](https://developers.facebook.com/) site, get the App ID and an App Secret for your app.
 1. Enable Facebook Login:
    1. In the [Firebase console](https://console.firebase.google.com/), open the Auth section.

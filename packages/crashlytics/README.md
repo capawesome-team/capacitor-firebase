@@ -124,29 +124,14 @@ The following steps describe how to automatically upload dSYM files to Firebase 
 
       Make sure this new **Run Script** phase is your project's last build phase; otherwise, Crashlytics can't properly process dSYMs.
    2. Expand the new **Run Script** section.
-   3. In the script field (located under the *Shell* label), add the run script based on your package manager:
+   3. In the script field (located under the *Shell* label), add the following run script:
 
-      **CocoaPods:**
-      ```
-      "${PODS_ROOT}/FirebaseCrashlytics/run"
-      ```
-
-      **Swift Package Manager:**
       ```
       "${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run"
       ```
 
-   4. In the **Input Files** section, add the paths for the locations of the following files based on your package manager:
+   4. In the **Input Files** section, add the paths for the locations of the following files:
 
-      **CocoaPods:**
-      ```
-      ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${TARGET_NAME}
-      ```
-      ```
-      $(SRCROOT)/$(BUILT_PRODUCTS_DIR)/$(INFOPLIST_PATH)
-      ```
-
-      **Swift Package Manager:**
       ```
       ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}
       ```

@@ -24,36 +24,7 @@
 ## iOS
 
 1. Add `google.com` to the `providers` [configuration](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/authentication#configuration) array.
-1. If you are using **CocoaPods** for your iOS project, add the `CapacitorFirebaseAuthentication/Google` pod to your `Podfile` (usually `ios/App/Podfile`):
-
-   ```diff
-   target 'App' do
-     capacitor_pods
-     # Add your Pods here
-   +  pod 'CapacitorFirebaseAuthentication/Google', :path => '../../node_modules/@capacitor-firebase/authentication'
-   end
-   ```
-
-   **Attention**: Do not add the pod in the section `def capacitor_pods`, but under the comment `# Add your Pods here` ([example](https://github.com/robingenz/capacitor-firebase-plugin-demo/blob/e1684a0af6871442ed0a87dceeeba6fd9ce0185d/ios/App/Podfile#L30)).
-
-   Run [`npx cap update`](https://capacitorjs.com/docs/cli/update) to update the native plugins and dependencies.
-
-1. If you are using **Swift Package Manager** for your iOS project, enable the `Google` package trait to include the GoogleSignIn dependencies. See [Package traits](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/authentication#package-traits) for details.
-1. If you are using **CocoaPods** for your iOS project, add the following post install script to your `Podfile` (usually `ios/App/Podfile`) to disable code signing for bundles:
-   ```ruby
-   post_install do |installer|
-       installer.pods_project.targets.each do |target|
-           target.build_configurations.each do |config|
-               if target.respond_to?(:product_type) and target.product_type == "com.apple.product-type.bundle"
-                   target.build_configurations.each do |config|
-                       config.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'
-                   end
-               end
-           end
-       end
-   end
-   ```
-   (See [here](https://stackoverflow.com/q/73765469/6731412) for more information.)
+1. Enable the `Google` package trait to include the GoogleSignIn SDK. See [Package traits](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/authentication#package-traits) for details.
 1. Add custom URL schemes to your Xcode project:
    1. Open your project configuration.
       Select your app from the **TARGETS** section, then select the **Info** tab, and expand the **URL Types** section.

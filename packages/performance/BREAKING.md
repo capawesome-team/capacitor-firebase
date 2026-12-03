@@ -13,6 +13,10 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 ## Version 9.x.x
 
+### CocoaPods
+
+This plugin no longer supports CocoaPods, because Firebase no longer publishes its Apple SDKs to CocoaPods as of version 13. If your app uses CocoaPods, [move it to Swift Package Manager](https://capacitorjs.com/docs/ios/spm) before you update. Then follow the [Swift Package Manager](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/performance#swift-package-manager) section of the installation.
+
 ### Invalid trace names
 
 On Android and iOS, `startTrace` now rejects a trace name that is empty, longer than 100 characters or starts with an underscore. Whitespace at both ends does not count. The error message is `traceName is invalid.`

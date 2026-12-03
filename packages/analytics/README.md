@@ -101,36 +101,13 @@ Add the following to your `capacitor.config.json` (or `capacitor.config.ts`) to 
 
 **Attention**: SPM `packageOptions` support requires Capacitor CLI **8.4.0+**.
 
-If you are using **CocoaPods** for your iOS project, you need to add the `CapacitorFirebaseAnalytics/Analytics` pod to your `Podfile` (usually `ios/App/Podfile`):
-
-```diff
-target 'App' do
-capacitor_pods
-# Add your Pods here
-+  pod 'CapacitorFirebaseAnalytics/Analytics', :path => '../../node_modules/@capacitor-firebase/analytics'
-end
-```
-
-**Attention**: Do not add the pod in the section `def capacitor_pods`, but under the comment `# Add your Pods here` ([example](https://github.com/robingenz/capacitor-firebase-plugin-demo/blob/e1684a0af6871442ed0a87dceeeba6fd9ce0185d/ios/App/Podfile#L30)).
-
 #### Disable Analytics data collection
 
 See [Disable Analytics data collection](https://firebase.google.com/docs/analytics/configure-data-collection?platform=ios#disable_data_collection) if you want to disable Analytics data collection.
 
 #### Disable IDFA collection
 
-If you are using **CocoaPods** for your iOS project and you want to disable IDFA collection, you can use the `CapacitorFirebaseAnalytics/AnalyticsWithoutAdIdSupport` pod instead of the `CapacitorFirebaseAnalytics/Analytics` pod:
-
-```diff
-target 'App' do
-capacitor_pods
-# Add your Pods here
--  pod 'CapacitorFirebaseAnalytics/Analytics', :path => '../../node_modules/@capacitor-firebase/analytics'
-+  pod 'CapacitorFirebaseAnalytics/AnalyticsWithoutAdIdSupport', :path => '../../node_modules/@capacitor-firebase/analytics'
-end
-```
-
-If you are using **Swift Package Manager** for your iOS project and you want to disable IDFA collection, you can enable the `AnalyticsWithoutAdIdSupport` trait in your `capacitor.config.json` (or `capacitor.config.ts`):
+If you want to disable IDFA collection, enable the `AnalyticsWithoutAdIdSupport` package trait in your `capacitor.config.json` (or `capacitor.config.ts`):
 
 ```json
 {
@@ -728,7 +705,7 @@ The `appInstanceId` returned by `getAppInstanceId()` is not defined if the analy
 
 ### How do I disable Advertising ID or IDFA collection?
 
-On Android, follow the [Disable Advertising ID collection](https://firebase.google.com/docs/analytics/configure-data-collection?platform=android#disable_advertising_id_collection) guide. On iOS, use the `CapacitorFirebaseAnalytics/AnalyticsWithoutAdIdSupport` pod instead of the `CapacitorFirebaseAnalytics/Analytics` pod if you are using CocoaPods, or enable the `AnalyticsWithoutAdIdSupport` package trait if you are using Swift Package Manager. See the [Installation](#installation) section for details.
+On Android, follow the [Disable Advertising ID collection](https://firebase.google.com/docs/analytics/configure-data-collection?platform=android#disable_advertising_id_collection) guide. On iOS, enable the `AnalyticsWithoutAdIdSupport` package trait. See the [Installation](#installation) section for details.
 
 ### Can I use this plugin with Ionic, React, Vue or Angular?
 

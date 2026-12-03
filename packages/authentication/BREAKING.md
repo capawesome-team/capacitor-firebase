@@ -14,6 +14,12 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 ## Version 9.x.x
 
+### CocoaPods
+
+This plugin no longer supports CocoaPods, because Firebase no longer publishes its Apple SDKs to CocoaPods as of version 13. If your app uses CocoaPods, [move it to Swift Package Manager](https://capacitorjs.com/docs/ios/spm) before you update. Then follow the [Swift Package Manager](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/authentication#swift-package-manager) section of the installation.
+
+If your `Podfile` has the `CapacitorFirebaseAuthentication/Google` or the `CapacitorFirebaseAuthentication/Facebook` pod, enable the `Google` or the `Facebook` package trait instead, see [Google and Facebook SDK with Swift Package Manager](#google-and-facebook-sdk-with-swift-package-manager).
+
 ### `linkWithPhoneNumber` without a signed in user
 
 On Android and iOS, `linkWithPhoneNumber` now rejects with `No user is signed in.` if no user is signed in on the native layer. No verification code is sent in this case.
@@ -89,7 +95,7 @@ The following changes belong to it:
 
 ### Google and Facebook SDK with Swift Package Manager
 
-On iOS with Swift Package Manager, the GoogleSignIn and Facebook SDKs are no longer included by default. Before, both were included unless you listed other package traits. Android and CocoaPods have always worked this way.
+On iOS with Swift Package Manager, the GoogleSignIn and Facebook SDKs are no longer included by default. Before, both were included unless you listed other package traits. Android has always worked this way.
 
 If your app uses `signInWithGoogle`, `linkWithGoogle`, `signInWithFacebook` or `linkWithFacebook`, enable the package trait of the provider in your `capacitor.config.json` (or `capacitor.config.ts`):
 

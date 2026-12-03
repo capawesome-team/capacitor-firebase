@@ -13,6 +13,10 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 ## Version 9.x.x
 
+### CocoaPods
+
+This plugin no longer supports CocoaPods, because Firebase no longer publishes its Apple SDKs to CocoaPods as of version 13. If your app uses CocoaPods, [move it to Swift Package Manager](https://capacitorjs.com/docs/ios/spm) before you update. Then follow the [Swift Package Manager](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/app#swift-package-manager) section of the installation.
+
 ### No default app on iOS
 
 On iOS, `getName` and `getOptions` now reject when there is no default app. The error message is `The default app has not been initialized.` Before, `getName` returned an empty name and `getOptions` returned empty strings. Android and Web have always rejected in this case.

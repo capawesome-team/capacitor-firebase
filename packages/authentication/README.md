@@ -148,7 +148,7 @@ The GoogleSignIn and Facebook SDKs are optional and are not included by default.
 
 The example above includes both SDKs. List only the traits that you need.
 
-These traits are the Swift Package Manager equivalent of the `CapacitorFirebaseAuthentication/Google` and `CapacitorFirebaseAuthentication/Facebook` CocoaPods subspecs. Calling a sign-in method of a provider whose SDK is not included rejects with an error.
+Calling a sign-in method of a provider whose SDK is not included rejects with an error.
 
 **Attention**: SPM trait support requires Capacitor CLI **8.3.0+** and Xcode **16.3+** (Swift 6.1+).
 
