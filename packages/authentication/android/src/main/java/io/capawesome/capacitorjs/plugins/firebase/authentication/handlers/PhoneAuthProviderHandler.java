@@ -9,6 +9,7 @@ import com.google.firebase.auth.PhoneAuthOptions;
 import com.google.firebase.auth.PhoneAuthProvider;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthentication;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthenticationConfig;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthenticationHelper;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthenticationPlugin;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.CustomExceptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.events.PhoneCodeSentEvent;
@@ -109,8 +110,9 @@ public class PhoneAuthProviderHandler {
     }
 
     private void notifyPhoneVerificationFailedListeners(@NonNull Exception exception) {
-        Logger.error(FirebaseAuthenticationPlugin.TAG, exception.getMessage(), exception);
-        PhoneVerificationFailedEvent event = new PhoneVerificationFailedEvent(exception);
+        Exception convertedException = FirebaseAuthenticationHelper.convertCanceledException(exception);
+        Logger.error(FirebaseAuthenticationPlugin.TAG, convertedException.getMessage(), convertedException);
+        PhoneVerificationFailedEvent event = new PhoneVerificationFailedEvent(convertedException);
         pluginImplementation.getPlugin().notifyPhoneVerificationFailedListeners(event);
     }
 

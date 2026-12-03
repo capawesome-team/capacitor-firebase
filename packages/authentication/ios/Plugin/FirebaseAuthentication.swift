@@ -792,9 +792,10 @@ import AppTrackingTransparency
     }
 
     private func rejectCall(_ call: CAPPluginCall, message: String?, error: Error?) {
-        let errorMessage = message ?? error?.localizedDescription ?? ""
+        let convertedError = error.map(FirebaseAuthenticationHelper.convertCanceledError)
+        let errorMessage = message ?? convertedError?.localizedDescription ?? ""
         CAPLog.print("[", self.plugin.tag, "] ", errorMessage)
-        let code = FirebaseAuthenticationHelper.createErrorCode(error: error)
+        let code = FirebaseAuthenticationHelper.createErrorCode(error: convertedError)
         call.reject(errorMessage, code)
     }
 }

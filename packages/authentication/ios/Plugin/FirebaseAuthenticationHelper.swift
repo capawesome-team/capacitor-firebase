@@ -18,6 +18,14 @@ public struct ProviderId {
 }
 
 public class FirebaseAuthenticationHelper {
+    public static func convertCanceledError(_ error: Error) -> Error {
+        let nsError = error as NSError
+        if nsError.domain == AuthErrors.domain && nsError.code == AuthErrorCode.webContextCancelled.rawValue {
+            return CustomError.signInCanceled
+        }
+        return error
+    }
+
     public static func createActionCodeSettings(_ settings: JSObject?) -> ActionCodeSettings? {
         guard let settings = settings else {
             return nil
@@ -50,6 +58,9 @@ public class FirebaseAuthenticationHelper {
     }
 
     public static func createErrorCode(error: Error?) -> String? {
+        if let error = error as? CustomError {
+            return error.code
+        }
         if let error = error as NSError? {
             let authErrorCode = isResetPasswordLimitExceeded(error) ? AuthErrorCode.tooManyRequests.rawValue : error.code
             if let errorCode = convertErrorCodeToString(errorCode: authErrorCode) {
@@ -249,7 +260,6 @@ public class FirebaseAuthenticationHelper {
             AuthErrorCode.appNotVerified.rawValue: "app-not-verified",
             AuthErrorCode.captchaCheckFailed.rawValue: "captcha-check-failed",
             AuthErrorCode.webContextAlreadyPresented.rawValue: "cancelled-popup-request",
-            AuthErrorCode.webContextCancelled.rawValue: "popup-closed-by-user",
             AuthErrorCode.appVerificationUserInteractionFailure.rawValue: "app-verification-user-interaction-failure",
             AuthErrorCode.invalidClientID.rawValue: "invalid-oauth-client-id",
             AuthErrorCode.webNetworkRequestFailed.rawValue: "network-request-failed",

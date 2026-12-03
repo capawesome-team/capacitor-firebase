@@ -2487,10 +2487,10 @@ bundle identifiers.
 
 #### PhoneVerificationFailedEvent
 
-| Prop          | Type                | Description                                                                     | Since |
-| ------------- | ------------------- | ------------------------------------------------------------------------------- | ----- |
-| **`message`** | <code>string</code> | The error message.                                                              | 1.3.0 |
-| **`code`**    | <code>string</code> | The error code. Only available if the error is a Firebase Authentication error. | 8.6.0 |
+| Prop          | Type                | Description                                                                                                                                   | Since |
+| ------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`message`** | <code>string</code> | The error message.                                                                                                                            | 1.3.0 |
+| **`code`**    | <code>string</code> | The error code. Only available if the error is a Firebase Authentication error or if the user canceled the verification (`SIGN_IN_CANCELED`). | 8.6.0 |
 
 
 #### PhoneCodeSentEvent
@@ -2641,6 +2641,28 @@ See [here](https://github.com/capawesome-team/capacitor-firebase/blob/main/packa
 ### Which sign-in methods are supported?
 
 The plugin supports native sign-in with Apple, Facebook, Game Center, GitHub, Google, Microsoft, OpenID Connect, Play Games, Twitter, and Yahoo, as well as anonymous sign-in, email link sign-in, email and password authentication, phone number sign-in, and custom token sign-in. The required setup steps for each sign-in method are linked in the [Installation](#installation) section.
+
+### How can I detect that the user canceled the sign-in?
+
+If the user cancels a sign-in or link flow, the call rejects with the error code `SIGN_IN_CANCELED` on Android, iOS and Web. On Web, this applies to the popup mode only. If the user closes the reCAPTCHA page of a phone number sign-in, the `phoneVerificationFailed` listener reports the code instead.
+
+```typescript
+import {
+  ErrorCode,
+  FirebaseAuthentication,
+} from '@capacitor-firebase/authentication';
+
+const signInWithGoogle = async () => {
+  try {
+    await FirebaseAuthentication.signInWithGoogle();
+  } catch (error) {
+    if (error.code === ErrorCode.SignInCanceled) {
+      return;
+    }
+    throw error;
+  }
+};
+```
 
 ### Can I use more than one Firebase project in my app?
 

@@ -7,6 +7,7 @@ public class CustomExceptions {
         null,
         "Apple sign-in provider is not enabled. Make sure to add the provider to the 'providers' list in the Capacitor configuration."
     );
+    public static final CustomException CONSENT_SCREEN_LAUNCH_FAILED = new CustomException(null, "The consent screen could not be opened.");
     public static final CustomException CUSTOM_TOKEN_SKIP_NATIVE_AUTH = new CustomException(
         null,
         "signInWithCustomToken cannot be used in combination with skipNativeAuth."
@@ -45,6 +46,7 @@ public class CustomExceptions {
         null,
         "signInAnonymously cannot be used in combination with skipNativeAuth."
     );
+    public static final CustomException SIGN_IN_CANCELED = new CustomException("SIGN_IN_CANCELED", "The user canceled the sign-in flow.");
     public static final CustomException TENANT_ID_MISSING = new CustomException(null, "tenantId must be provided.");
     public static final CustomException TOKEN_MISSING = new CustomException(null, "token must be provided.");
     public static final CustomException VERIFICATION_CODE_MISSING = new CustomException(null, "verificationCode must be provided.");

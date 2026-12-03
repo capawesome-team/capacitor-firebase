@@ -1,4 +1,5 @@
-import { WebPlugin } from '@capacitor/core';
+import type { ExceptionCode } from '@capacitor/core';
+import { CapacitorException, WebPlugin } from '@capacitor/core';
 import { getApp } from 'firebase/app';
 import type {
   Auth,
@@ -120,7 +121,7 @@ import type {
   UserMetadata,
   VerifyBeforeUpdateEmailOptions,
 } from './definitions';
-import { Persistence, ProviderId } from './definitions';
+import { ErrorCode, Persistence, ProviderId } from './definitions';
 
 export class FirebaseAuthenticationWeb
   extends WebPlugin
@@ -136,6 +137,8 @@ export class FirebaseAuthenticationWeb
     'phoneNumber must be provided.';
   public static readonly ERROR_RECAPTCHA_VERIFIER_MISSING =
     'recaptchaVerifier must be provided and must be an instance of RecaptchaVerifier.';
+  public static readonly ERROR_SIGN_IN_CANCELED =
+    'The user canceled the sign-in flow.';
   public static readonly ERROR_VERIFICATION_CODE_MISSING =
     'verificationCode must be provided.';
   public static readonly ERROR_VERIFICATION_ID_MISSING =
@@ -905,7 +908,9 @@ export class FirebaseAuthenticationWeb
     if (mode === 'redirect') {
       return signInWithRedirect(auth, provider);
     } else {
-      return signInWithPopup(auth, provider);
+      return signInWithPopup(auth, provider).catch(error => {
+        throw this.convertCanceledError(error);
+      });
     }
   }
 
@@ -920,7 +925,9 @@ export class FirebaseAuthenticationWeb
     if (mode === 'redirect') {
       return linkWithRedirect(auth.currentUser, provider);
     } else {
-      return linkWithPopup(auth.currentUser, provider);
+      return linkWithPopup(auth.currentUser, provider).catch(error => {
+        throw this.convertCanceledError(error);
+      });
     }
   }
 
@@ -940,6 +947,20 @@ export class FirebaseAuthenticationWeb
 
   public checkAppTrackingTransparencyPermission(): Promise<CheckAppTrackingTransparencyPermissionResult> {
     throw this.unimplemented('Not implemented on web.');
+  }
+
+  private convertCanceledError(error: unknown): unknown {
+    const code = this.getErrorCode(error);
+    if (
+      code !== 'auth/popup-closed-by-user' &&
+      code !== 'auth/user-cancelled'
+    ) {
+      return error;
+    }
+    return new CapacitorException(
+      FirebaseAuthenticationWeb.ERROR_SIGN_IN_CANCELED,
+      ErrorCode.SignInCanceled as unknown as ExceptionCode,
+    );
   }
 
   private createSignInResult(

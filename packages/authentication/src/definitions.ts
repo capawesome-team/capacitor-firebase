@@ -1022,6 +1022,18 @@ export interface SetPersistenceOptions {
 }
 
 /**
+ * @since 9.0.0
+ */
+export enum ErrorCode {
+  /**
+   * The user canceled the sign-in or link flow.
+   *
+   * @since 9.0.0
+   */
+  SignInCanceled = 'SIGN_IN_CANCELED',
+}
+
+/**
  * @since 5.2.0
  */
 export enum Persistence {
@@ -2014,7 +2026,7 @@ export interface PhoneVerificationFailedEvent {
   /**
    * The error code.
    *
-   * Only available if the error is a Firebase Authentication error.
+   * Only available if the error is a Firebase Authentication error or if the user canceled the verification (`SIGN_IN_CANCELED`).
    *
    * @since 8.6.0
    * @example 'auth/invalid-phone-number'

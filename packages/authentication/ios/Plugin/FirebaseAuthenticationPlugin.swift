@@ -786,11 +786,7 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
 
     private func rejectCall(_ call: CAPPluginCall, _ error: Error) {
         CAPLog.print("[", self.tag, "] ", error)
-        if let error = error as? CustomError {
-            call.reject(error.localizedDescription, error.code)
-        } else {
-            call.reject(error.localizedDescription, FirebaseAuthenticationHelper.createErrorCode(error: error))
-        }
+        call.reject(error.localizedDescription, FirebaseAuthenticationHelper.createErrorCode(error: error))
     }
 
     private func rejectCallAsUnimplemented(_ call: CAPPluginCall) {

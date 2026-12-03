@@ -18,6 +18,7 @@ enum CustomError: Error {
     case phoneProviderNotEnabled
     case providerIdMissing
     case signInAnonymouslySkipNativeAuth
+    case signInCanceled
     case tenantIdMissing
     case tokenMissing
     case verificationCodeMissing
@@ -30,6 +31,8 @@ enum CustomError: Error {
              .passwordMissing, .phoneNumberMissing, .phoneProviderNotEnabled, .providerIdMissing, .signInAnonymouslySkipNativeAuth,
              .tenantIdMissing, .tokenMissing, .verificationCodeMissing, .verificationIdMissing:
             return nil
+        case .signInCanceled:
+            return "SIGN_IN_CANCELED"
         }
     }
 }
@@ -86,6 +89,8 @@ extension CustomError: LocalizedError {
                 "signInAnonymously cannot be used in combination with skipNativeAuth.",
                 comment: "signInAnonymouslySkipNativeAuth"
             )
+        case .signInCanceled:
+            return NSLocalizedString("The user canceled the sign-in flow.", comment: "signInCanceled")
         case .tenantIdMissing:
             return NSLocalizedString("tenantId must be provided.", comment: "tenantIdMissing")
         case .tokenMissing:

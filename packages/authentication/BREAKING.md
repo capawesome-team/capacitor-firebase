@@ -53,6 +53,40 @@ If your Capacitor configuration contains `authDomain`, the sign-in pages of the 
 
 Remove the option if you want to keep the default domain.
 
+### Canceled sign-in and link flows
+
+If the user cancels a sign-in or link flow, the call now rejects with the new error code `SIGN_IN_CANCELED` (`ErrorCode.SignInCanceled`) and the message `The user canceled the sign-in flow.` on every platform. Before, the error code and the message depended on the platform and the provider:
+
+| Platform | Provider                                                 | Error code before           |
+| -------- | -------------------------------------------------------- | --------------------------- |
+| Android  | Apple, GitHub, Microsoft, Twitter, Yahoo, OpenID Connect | `auth/web-context-canceled` |
+| Android  | Facebook, Google, Play Games                             | none                        |
+| iOS      | GitHub, Microsoft, Twitter, Yahoo, OpenID Connect        | `auth/popup-closed-by-user` |
+| iOS      | Apple, Facebook, Game Center, Google                     | none                        |
+| Web      | Every provider in popup mode                             | `auth/popup-closed-by-user` |
+
+```typescript
+try {
+  await FirebaseAuthentication.signInWithGithub();
+} catch (error) {
+  // Before on Android: 'auth/web-context-canceled'
+  // Before on iOS and Web: 'auth/popup-closed-by-user'
+  // Now on all platforms: 'SIGN_IN_CANCELED'
+  console.log(error.code);
+}
+```
+
+Check code that compares the error code or the error message of a canceled flow.
+
+The following changes belong to it:
+
+- On Android and iOS, the `phoneVerificationFailed` listener reports a closed reCAPTCHA page with the new code and message. Before, the code was `auth/web-context-canceled` on Android and `auth/popup-closed-by-user` on iOS.
+- On Android, `getPendingAuthResult` rejects with the new code and message if the pending flow was canceled.
+- On Web, the error of a canceled flow is no longer a `FirebaseError`.
+- On iOS, a Facebook sign-in that returns no token is no longer reported as canceled. It rejects with the message `Facebook did not return a token.`
+- On Android, a Google consent screen that could not be opened is no longer reported as canceled. It rejects with the message `The consent screen could not be opened.`
+- On Android and Web, a flow that the user cancels on the page of the provider rejects with the new code and message as well. Before, the code was `auth/user-cancelled`.
+
 ## Version 8.x.x
 
 ### Capacitor 8

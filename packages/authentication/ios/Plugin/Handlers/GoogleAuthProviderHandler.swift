@@ -76,7 +76,8 @@ class GoogleAuthProviderHandler: NSObject {
         DispatchQueue.main.async {
             GIDSignIn.sharedInstance.signIn(withPresenting: controller, hint: nil, additionalScopes: scopes) { result, error in
                 if let error = error {
-                    self.handleFailed(call, isLink: isLink, message: nil, error: error)
+                    let convertedError = (error as? GIDSignInError)?.code == .canceled ? CustomError.signInCanceled : error
+                    self.handleFailed(call, isLink: isLink, message: nil, error: convertedError)
                     return
                 }
 
