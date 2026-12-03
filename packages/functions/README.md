@@ -67,6 +67,8 @@ This can be useful if you encounter dependency conflicts with other plugins in y
 
 ### iOS
 
+This plugin supports [Swift Package Manager](https://capacitorjs.com/docs/ios/spm) only. CocoaPods is not supported.
+
 #### Swift Package Manager
 
 Add the following to your `capacitor.config.json` (or `capacitor.config.ts`) to avoid a [SwiftPM package identity collision](https://github.com/capawesome-team/capacitor-firebase/issues/959):

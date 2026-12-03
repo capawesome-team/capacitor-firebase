@@ -8,7 +8,7 @@ import FBSDKLoginKit
 
 class FacebookAuthProviderHandler: NSObject {
     let errorTokenMissing = "Facebook did not return a token."
-    let errorSdkNotIncluded = "The Facebook SDK is not included in this build. Add the required CocoaPods subspec or Swift package trait."
+    let errorSdkNotIncluded = "The Facebook SDK is not included in this build. Add the required Swift package trait."
     private var pluginImplementation: FirebaseAuthentication
     #if RGCFA_INCLUDE_FACEBOOK
     private var loginManager: LoginManager
