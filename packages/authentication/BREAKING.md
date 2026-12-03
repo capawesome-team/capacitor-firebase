@@ -42,6 +42,17 @@ On iOS, `sendPasswordResetEmail` now rejects with the error code `auth/too-many-
 
 Before, the error code was `auth/internal-error`.
 
+### `authDomain` configuration option
+
+The `authDomain` configuration option is now applied on Android and iOS. Before, the option was ignored and the default domain of the Firebase project was used.
+
+If your Capacitor configuration contains `authDomain`, the sign-in pages of the web based providers (for example GitHub, Microsoft, Twitter, Yahoo and OpenID Connect) now open on that domain. Check the value before you upgrade:
+
+- It must be the host name without a scheme, for example `auth.example.com`.
+- It must be an authorized domain of your Firebase project and be set up as a custom auth domain.
+
+Remove the option if you want to keep the default domain.
+
 ## Version 8.x.x
 
 ### Capacitor 8

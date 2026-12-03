@@ -38,7 +38,7 @@ import AppTrackingTransparency
         _ = Auth.auth().addIDTokenDidChangeListener {_, _ in
             self.handleIdTokenChange()
         }
-        if let authDomain = config.authDomain {
+        if let authDomain = config.authDomain, !authDomain.isEmpty {
             Auth.auth().customAuthDomain = authDomain
         }
     }
