@@ -95,8 +95,6 @@ Add the following to your `capacitor.config.json` (or `capacitor.config.ts`) to 
 }
 ```
 
-**Attention**: SPM `packageOptions` support requires Capacitor CLI **8.4.0+**.
-
 ## Configuration
 
 <docgen-config>

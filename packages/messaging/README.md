@@ -118,8 +118,6 @@ Add the following to your `capacitor.config.json` (or `capacitor.config.ts`) to 
 }
 ```
 
-**Attention**: SPM `packageOptions` support requires Capacitor CLI **8.4.0+**.
-
 #### Setup
 
 > **Important**: Make sure that no other Capacitor Push Notification plugin is installed (see [here](https://github.com/capawesome-team/capacitor-firebase/pull/267#issuecomment-1328885820)).

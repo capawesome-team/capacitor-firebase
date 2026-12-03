@@ -26,9 +26,21 @@ These are the required steps to **add Firebase to your Capacitor project**.
    1. Move your config file into the **module (app-level)** root directory of your app: `/android/app/google-services.json`
 1. To make the values in your `google-services.json` config file accessible to Firebase SDKs, you need the [Google services Gradle plugin](https://developers.google.com/android/guides/google-services-plugin) (`google-services`).
 
-   1. In your **root-level (project-level)** Gradle file (`<project>/build.gradle`), add the Google services plugin as a buildscript dependency: https://github.com/robingenz/capacitor-firebase-plugin-demo/blob/9e0e2b245b1655271c7979357f32580a2a683168/android/build.gradle#L11
+   1. In your **root-level (project-level)** Gradle file (`<project>/build.gradle`), add the Google services plugin as a buildscript dependency:
 
-   1. In your module (app-level) Gradle file (usually `<project>/<app-module>/build.gradle`), add the Google services plugin: https://github.com/robingenz/capacitor-firebase-plugin-demo/blob/9e0e2b245b1655271c7979357f32580a2a683168/android/app/build.gradle#L49
+      ```diff
+      buildscript {
+          dependencies {
+      +       classpath 'com.google.gms:google-services:4.5.0'
+          }
+      }
+      ```
+
+   1. In your module (app-level) Gradle file (usually `<project>/<app-module>/build.gradle`), add the Google services plugin:
+
+      ```gradle
+      apply plugin: 'com.google.gms.google-services'
+      ```
 
 ## iOS
 

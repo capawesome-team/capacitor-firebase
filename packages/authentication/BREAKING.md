@@ -136,7 +136,7 @@ If your app uses `signInWithGoogle`, `linkWithGoogle`, `signInWithFacebook` or `
 }
 ```
 
-The example includes both SDKs. List only the traits that you need. Package traits require Capacitor CLI **8.3.0+**, Xcode **16.3+** and the `swiftToolsVersion` from the example. Run `npx cap sync` after the change.
+The example includes both SDKs. List only the traits that you need. Package traits require the `swiftToolsVersion` from the example. Run `npx cap sync` after the change.
 
 Without the trait, the method rejects with an error that says the SDK is not included in this build. If your `AppDelegate.swift` imports the Facebook SDK, as described in the setup guide, the build fails instead until you enable the `Facebook` trait.
 

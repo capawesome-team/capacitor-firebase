@@ -29,6 +29,8 @@ See the [release notes](https://firebase.google.com/support/release-notes/androi
 
 The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure your project uses a compatible version of `firebase` before upgrading. This version of `firebase` needs Node.js 24.12 or later. See the [release notes](https://firebase.google.com/support/release-notes/js) for the changes of the SDK.
 
+If your app imports from `firebase/firestore` and the type check fails with `Cannot find namespace 'Temporal'`, set `skipLibCheck` to `true` in your `tsconfig.json`. With TypeScript 6.0 or later, you can add `esnext.temporal` to `lib` instead.
+
 ### iOS Dependencies
 
 The Firebase iOS SDK has been updated to version `13.2.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.

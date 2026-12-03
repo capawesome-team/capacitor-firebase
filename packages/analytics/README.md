@@ -102,8 +102,6 @@ Add the following to your `capacitor.config.json` (or `capacitor.config.ts`) to 
 }
 ```
 
-**Attention**: SPM `packageOptions` support requires Capacitor CLI **8.4.0+**.
-
 #### Disable Analytics data collection
 
 See [Disable Analytics data collection](https://firebase.google.com/docs/analytics/configure-data-collection?platform=ios#disable_data_collection) if you want to disable Analytics data collection.
@@ -126,8 +124,6 @@ If you want to disable IDFA collection, enable the `AnalyticsWithoutAdIdSupport`
   }
 }
 ```
-
-**Note**: SPM trait support requires Capacitor CLI **8.3.0+** and Xcode **16.3+** (Swift 6.1+).
 
 ## Configuration
 

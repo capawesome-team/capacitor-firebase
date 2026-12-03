@@ -104,6 +104,21 @@ The further installation steps depend on the selected authentication method:
 These SDKs can initialize on their own and collect various data.
 For more information, see [Third-Party SDKs](https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/authentication/docs/third-party-sdks.md).
 
+### Android
+
+#### Variables
+
+If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
+
+- `$firebaseAuthVersion` version of `com.google.firebase:firebase-auth` (default: `25.0.0`)
+- `$playServicesAuthVersion` version of `com.google.android.gms:play-services-auth` (default: `20.7.0`)
+- `$androidxCredentialsVersion` version of `androidx.credentials:credentials` (default: `1.2.0-rc01`)
+- `$androidxCredentialsPlayServicesAuthVersion` version of `androidx.credentials:credentials-play-services-auth` (default: `1.2.0-rc01`)
+- `$librariesIdentityGoogleidVersion` version of `com.google.android.libraries.identity.googleid:googleid` (default: `1.1.0`)
+- `$facebookLoginVersion` version of `com.facebook.android:facebook-login` (default: `18.1.3`)
+
+This can be useful if you encounter dependency conflicts with other plugins in your project.
+
 ### iOS
 
 This plugin supports [Swift Package Manager](https://capacitorjs.com/docs/ios/spm) only. CocoaPods is not supported.
@@ -128,8 +143,6 @@ Add the following to your `capacitor.config.json` (or `capacitor.config.ts`) to 
 }
 ```
 
-**Attention**: SPM `packageOptions` support requires Capacitor CLI **8.4.0+**.
-
 ##### Package traits
 
 The GoogleSignIn and Facebook SDKs are optional and are not included by default. If you use these providers, enable the `Google` or the `Facebook` package trait so that the SDK is linked into your app:
@@ -152,8 +165,6 @@ The GoogleSignIn and Facebook SDKs are optional and are not included by default.
 The example above includes both SDKs. List only the traits that you need. Run `npx cap sync` after the change.
 
 Calling a sign-in method of a provider whose SDK is not included rejects with an error.
-
-**Attention**: SPM trait support requires Capacitor CLI **8.3.0+** and Xcode **16.3+** (Swift 6.1+).
 
 ## Configuration
 

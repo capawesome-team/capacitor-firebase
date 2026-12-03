@@ -67,7 +67,7 @@ First, add the dependency for the Crashlytics Gradle plugin to your root-level (
 buildscript {
     dependencies {
 +       // Add the dependency for the Crashlytics Gradle plugin
-+       classpath 'com.google.firebase:firebase-crashlytics-gradle:2.9.9'
++       classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.8'
     }
 }
 ```
@@ -109,8 +109,6 @@ Add the following to your `capacitor.config.json` (or `capacitor.config.ts`) to 
   }
 }
 ```
-
-**Attention**: SPM `packageOptions` support requires Capacitor CLI **8.4.0+**.
 
 #### dSYM Upload
 
