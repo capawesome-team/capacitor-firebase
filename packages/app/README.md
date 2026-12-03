@@ -70,6 +70,8 @@ This can be useful if you encounter dependency conflicts with other plugins in y
 
 ### iOS
 
+This plugin supports [Swift Package Manager](https://capacitorjs.com/docs/ios/spm) only. CocoaPods is not supported.
+
 #### Swift Package Manager
 
 Add the following to your `capacitor.config.json` (or `capacitor.config.ts`) to avoid a [SwiftPM package identity collision](https://github.com/capawesome-team/capacitor-firebase/issues/959):
@@ -319,7 +321,7 @@ Yes. Initialize another app with `initializeApp(...)` and pass its name as `appN
 
 ### How do I fix the SwiftPM package identity collision on iOS?
 
-If you are using Swift Package Manager, add the `symlink` package option for `@capacitor-firebase/app` to your Capacitor configuration as described in the [Installation](#installation) section. Note that SPM `packageOptions` support requires Capacitor CLI 8.4.0 or later.
+Add the `symlink` package option for `@capacitor-firebase/app` to your Capacitor configuration as described in the [Installation](#installation) section. Note that SPM `packageOptions` support requires Capacitor CLI 8.4.0 or later.
 
 ### Is this an official Firebase plugin?
 

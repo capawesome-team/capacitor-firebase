@@ -9,7 +9,7 @@ import GoogleSignIn
 class GoogleAuthProviderHandler: NSObject {
     let errorClientIdMissing = "clientID is missing. Make sure your GoogleService-Info.plist contains a CLIENT_ID."
     let errorIdTokenMissing = "Google Sign-In result does not contain an ID token."
-    let errorSdkNotIncluded = "The Google Sign-In SDK is not included in this build. Add the required CocoaPods subspec or Swift package trait."
+    let errorSdkNotIncluded = "The Google Sign-In SDK is not included in this build. Add the required Swift package trait."
     let errorViewControllerMissing = "No view controller available to present the sign-in flow."
     var pluginImplementation: FirebaseAuthentication
 

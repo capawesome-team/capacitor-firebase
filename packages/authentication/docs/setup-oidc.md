@@ -7,7 +7,7 @@
 ## iOS
 
 1. See [Before you begin](https://firebase.google.com/docs/auth/ios/openid-connect?hl=en#before_you_begin) and follow the instructions to configure and enable sign-in with OpenID Connect correctly.  
-   **Attention**: Skip step 2. The `FirebaseAuth` pod is already added by the plugin.
+   **Attention**: Skip the steps that add the Firebase SDK. The plugin already adds `FirebaseAuth`.
 2. Add custom URL schemes to your Xcode project:
    1. Open your project configuration.
       Select your app from the **TARGETS** section, then select the **Info** tab, and expand the **URL Types** section.

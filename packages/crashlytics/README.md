@@ -88,6 +88,8 @@ This can be useful if you encounter dependency conflicts with other plugins in y
 
 ### iOS
 
+This plugin supports [Swift Package Manager](https://capacitorjs.com/docs/ios/spm) only. CocoaPods is not supported.
+
 #### Swift Package Manager
 
 Add the following to your `capacitor.config.json` (or `capacitor.config.ts`) to avoid a [SwiftPM package identity collision](https://github.com/capawesome-team/capacitor-firebase/issues/959):
@@ -115,7 +117,7 @@ Add the following to your `capacitor.config.json` (or `capacitor.config.ts`) to 
 To generate human readable crash reports, Crashlytics needs your project's debug symbol (dSYM) files.
 The following steps describe how to automatically upload dSYM files to Firebase whenever you build your app:
 
-1. Open your project's Xcode workspace, then select its project file in the left navigator.
+1. Open your project in Xcode, then select its project file in the left navigator.
 2. From the **TARGETS** list, select your main build target.
 3. Click the **Build Settings** tab, then complete the following steps so that Xcode produces dSYMs for your builds.
    1. Click **All**, then search for `debug information format`.
@@ -125,29 +127,14 @@ The following steps describe how to automatically upload dSYM files to Firebase 
 
       Make sure this new **Run Script** phase is your project's last build phase; otherwise, Crashlytics can't properly process dSYMs.
    2. Expand the new **Run Script** section.
-   3. In the script field (located under the *Shell* label), add the run script based on your package manager:
+   3. In the script field (located under the *Shell* label), add the following run script:
 
-      **CocoaPods:**
-      ```
-      "${PODS_ROOT}/FirebaseCrashlytics/run"
-      ```
-
-      **Swift Package Manager:**
       ```
       "${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/run"
       ```
 
-   4. In the **Input Files** section, add the paths for the locations of the following files based on your package manager:
+   4. In the **Input Files** section, add the paths for the locations of the following files:
 
-      **CocoaPods:**
-      ```
-      ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}/Contents/Resources/DWARF/${TARGET_NAME}
-      ```
-      ```
-      $(SRCROOT)/$(BUILT_PRODUCTS_DIR)/$(INFOPLIST_PATH)
-      ```
-
-      **Swift Package Manager:**
       ```
       ${DWARF_DSYM_FOLDER_PATH}/${DWARF_DSYM_FILE_NAME}
       ```
