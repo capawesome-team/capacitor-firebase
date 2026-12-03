@@ -10,11 +10,6 @@ let package = Package(
             targets: ["FirebaseAuthenticationPlugin"])
     ],
     traits: [
-        .default(enabledTraits: ["Google", "Facebook"]),
-        .trait(
-            name: "Lite",
-            description: "Excludes all optional third party SDKs."
-        ),
         .trait(
             name: "Google",
             description: "Includes the Google Sign-In SDK."

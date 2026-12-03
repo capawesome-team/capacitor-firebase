@@ -53,6 +53,33 @@ If your Capacitor configuration contains `authDomain`, the sign-in pages of the 
 
 Remove the option if you want to keep the default domain.
 
+### Google and Facebook SDK with Swift Package Manager
+
+On iOS with Swift Package Manager, the GoogleSignIn and Facebook SDKs are no longer included by default. Before, both were included unless you listed other package traits. Android and CocoaPods have always worked this way.
+
+If your app uses `signInWithGoogle`, `linkWithGoogle`, `signInWithFacebook` or `linkWithFacebook`, enable the package trait of the provider in your `capacitor.config.json` (or `capacitor.config.ts`):
+
+```json
+{
+  "experimental": {
+    "ios": {
+      "spm": {
+        "swiftToolsVersion": "6.1",
+        "packageTraits": {
+          "@capacitor-firebase/authentication": ["Google", "Facebook"]
+        }
+      }
+    }
+  }
+}
+```
+
+The example includes both SDKs. List only the traits that you need. Package traits require Capacitor CLI **8.3.0+**, Xcode **16.3+** and the `swiftToolsVersion` from the example. Run `npx cap sync` after the change.
+
+Without the trait, the method rejects with an error that says the SDK is not included in this build. If your `AppDelegate.swift` imports the Facebook SDK, as described in the setup guide, the build fails instead until you enable the `Facebook` trait.
+
+The `Lite` package trait was removed, because no SDK is included by default. Remove `Lite` from your configuration, otherwise the build fails.
+
 ## Version 8.x.x
 
 ### Capacitor 8
