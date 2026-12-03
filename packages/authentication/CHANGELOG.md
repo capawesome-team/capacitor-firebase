@@ -1,5 +1,61 @@
 # Changelog
 
+## 8.7.0
+
+### Minor Changes
+
+- [`44cce102f7983b9e55b99af89359d7f7a89a7b42`](https://github.com/capawesome-team/capacitor-firebase/commit/44cce102f7983b9e55b99af89359d7f7a89a7b42) ([#1080](https://github.com/capawesome-team/capacitor-firebase/pull/1080)): feat: add `appName` option to use a named Firebase app
+
+- [`72084812bec17277e73f237b0590766748ba73b4`](https://github.com/capawesome-team/capacitor-firebase/commit/72084812bec17277e73f237b0590766748ba73b4) ([#1059](https://github.com/capawesome-team/capacitor-firebase/pull/1059)): feat(ios): add `useAppCheckForGoogleSignIn` configuration option to send an App Check token with Google Sign-In requests
+
+### Patch Changes
+
+- [`b1a2d8d0ff90bd8203bc1a4407e880966cef04f0`](https://github.com/capawesome-team/capacitor-firebase/commit/b1a2d8d0ff90bd8203bc1a4407e880966cef04f0) ([#1129](https://github.com/capawesome-team/capacitor-firebase/pull/1129)): fix(android): two overlapping `signInWithApple` or `linkWithApple` calls no longer return the `nonce` of the second call
+
+- [`e5c4f981c508550464b6b0e98bc0814f54178486`](https://github.com/capawesome-team/capacitor-firebase/commit/e5c4f981c508550464b6b0e98bc0814f54178486) ([#1123](https://github.com/capawesome-team/capacitor-firebase/pull/1123)): fix(android): link, unlink and refused connection errors now have the `auth/provider-already-linked`, `auth/no-such-provider` and `auth/network-request-failed` error codes
+
+- [`15c2107d5058edb7d5d53dfeb6b7b994566705c9`](https://github.com/capawesome-team/capacitor-firebase/commit/15c2107d5058edb7d5d53dfeb6b7b994566705c9) ([#1082](https://github.com/capawesome-team/capacitor-firebase/pull/1082)): fix(ios): errors such as `No user is signed in.` now reject with their message instead of a generic one
+
+- [`5ef1513fb22bd6019d812deaec2682e7fc11a0d5`](https://github.com/capawesome-team/capacitor-firebase/commit/5ef1513fb22bd6019d812deaec2682e7fc11a0d5) ([#1135](https://github.com/capawesome-team/capacitor-firebase/pull/1135)): fix: `getIdTokenResult` now returns all claims with their types on Android and iOS, as on the Web
+
+- [`15c2107d5058edb7d5d53dfeb6b7b994566705c9`](https://github.com/capawesome-team/capacitor-firebase/commit/15c2107d5058edb7d5d53dfeb6b7b994566705c9) ([#1082](https://github.com/capawesome-team/capacitor-firebase/pull/1082)): fix(android): `actionCodeSettings.android` no longer rejects when `installApp` is missing
+
+- [`8b8a56947b8b139d2424ed50a1c1de823594a88f`](https://github.com/capawesome-team/capacitor-firebase/commit/8b8a56947b8b139d2424ed50a1c1de823594a88f) ([#1131](https://github.com/capawesome-team/capacitor-firebase/pull/1131)): fix: `linkWithFacebook` now accepts `useLimitedLogin` and `linkWithGoogle` now accepts `useCredentialManager` in their options types
+
+- [`15c2107d5058edb7d5d53dfeb6b7b994566705c9`](https://github.com/capawesome-team/capacitor-firebase/commit/15c2107d5058edb7d5d53dfeb6b7b994566705c9) ([#1082](https://github.com/capawesome-team/capacitor-firebase/pull/1082)): fix(android): `linkWithPhoneNumber` no longer ignores the `timeout` option
+
+- [`6f5fb6f1dc0225cd7f62b40b308f6842d263c3db`](https://github.com/capawesome-team/capacitor-firebase/commit/6f5fb6f1dc0225cd7f62b40b308f6842d263c3db) ([#1133](https://github.com/capawesome-team/capacitor-firebase/pull/1133)): fix: `linkWithEmailAndPassword` and `linkWithEmailLink` now ignore `skipNativeAuth` on Android and iOS
+
+- [`15c2107d5058edb7d5d53dfeb6b7b994566705c9`](https://github.com/capawesome-team/capacitor-firebase/commit/15c2107d5058edb7d5d53dfeb6b7b994566705c9) ([#1082](https://github.com/capawesome-team/capacitor-firebase/pull/1082)): fix(android): linking with Apple or an OAuth provider while no user is signed in now rejects with `No user is signed in.`
+
+- [`15c2107d5058edb7d5d53dfeb6b7b994566705c9`](https://github.com/capawesome-team/capacitor-firebase/commit/15c2107d5058edb7d5d53dfeb6b7b994566705c9) ([#1082](https://github.com/capawesome-team/capacitor-firebase/pull/1082)): fix(ios): two overlapping email, anonymous or custom token calls no longer leave the first one pending
+
+- [`e0486cbedded34560f41a761dc2d6e9fcfe1fa03`](https://github.com/capawesome-team/capacitor-firebase/commit/e0486cbedded34560f41a761dc2d6e9fcfe1fa03) ([#1134](https://github.com/capawesome-team/capacitor-firebase/pull/1134)): fix(ios): two overlapping sign-in or link calls of different providers no longer leave the first one pending
+
+- [`db9c549a43b60a497840dc0976f3792f2f89ae54`](https://github.com/capawesome-team/capacitor-firebase/commit/db9c549a43b60a497840dc0976f3792f2f89ae54) ([#1121](https://github.com/capawesome-team/capacitor-firebase/pull/1121)): fix(android): network, rate limit and quota errors now have the `auth/network-request-failed`, `auth/too-many-requests` and `auth/quota-exceeded` error codes
+
+- [`fdfd811dc811768998ed70bf7ee9145b6a95a2e9`](https://github.com/capawesome-team/capacitor-firebase/commit/fdfd811dc811768998ed70bf7ee9145b6a95a2e9) ([#1125](https://github.com/capawesome-team/capacitor-firebase/pull/1125)): fix(web): `confirmVerificationCode` now signs in with a `verificationId` from before a page reload, as on Android and iOS
+
+- [`b5b61f4932881abfbd8d286d3181889a0fe7b777`](https://github.com/capawesome-team/capacitor-firebase/commit/b5b61f4932881abfbd8d286d3181889a0fe7b777) ([#1041](https://github.com/capawesome-team/capacitor-firebase/pull/1041)): fix(ios): reject sign-in and link calls instead of hanging on unexpected Google and Apple sign-in states
+
+## 8.6.0
+
+### Minor Changes
+
+- [`25f9dbe2d69b51cd936b9b131dfb2b865ca1e769`](https://github.com/capawesome-team/capacitor-firebase/commit/25f9dbe2d69b51cd936b9b131dfb2b865ca1e769) ([#1037](https://github.com/capawesome-team/capacitor-firebase/pull/1037)): feat: add `code` property to `PhoneVerificationFailedEvent`
+
+### Patch Changes
+
+- [`5d7e753fd7fe66d47da1ec38f8f9031c1cbfab46`](https://github.com/capawesome-team/capacitor-firebase/commit/5d7e753fd7fe66d47da1ec38f8f9031c1cbfab46) ([#1062](https://github.com/capawesome-team/capacitor-firebase/pull/1062)): feat(web): add `disableWarnings` option to `useEmulator` method
+
+- [`b8f32c5d52ee8cb467aecfd68428fafd930a23a7`](https://github.com/capawesome-team/capacitor-firebase/commit/b8f32c5d52ee8cb467aecfd68428fafd930a23a7) ([#1055](https://github.com/capawesome-team/capacitor-firebase/pull/1055)): fix(ios): reject with `Sign in canceled.` or `Link canceled.` when the Facebook Limited Login flow is cancelled
+
+- [`86883ffef26b034f27c9970c048ace10540f1c5c`](https://github.com/capawesome-team/capacitor-firebase/commit/86883ffef26b034f27c9970c048ace10540f1c5c) ([#1049](https://github.com/capawesome-team/capacitor-firebase/pull/1049)): fix(android): reject failed `applyActionCode`, `confirmPasswordReset`, `deleteUser`, `reload`, `sendSignInLinkToEmail`, `updateEmail`, `updatePassword` and `updateProfile` calls
+
+- [`b6f7a48d18ba358f57b1cba52131ba7b60bc7ce0`](https://github.com/capawesome-team/capacitor-firebase/commit/b6f7a48d18ba358f57b1cba52131ba7b60bc7ce0) ([#1056](https://github.com/capawesome-team/capacitor-firebase/pull/1056)): fix(ios): resolve Swift compiler warnings for the unused `addStateDidChangeListener` result and the `unowned self` capture in the Google sign-in flow
+
+- [`4ff42fd85508cf06701a5516afb622a0718dabc7`](https://github.com/capawesome-team/capacitor-firebase/commit/4ff42fd85508cf06701a5516afb622a0718dabc7) ([#1051](https://github.com/capawesome-team/capacitor-firebase/pull/1051)): fix(android): remove Firebase listeners when the bridge is destroyed so recreated activities no longer leak the previous Activity and WebView
+
 ## 8.5.2
 
 ### Patch Changes

@@ -17,6 +17,7 @@ The Firebase Authentication plugin is typically used to handle the entire sign-i
 - **Phone number sign-in**: Verify users with an SMS code sent to their phone number.
 - **Guest access**: Let users try your app with anonymous sign-in and link a permanent account later.
 - **Custom backends**: Sign in with custom tokens or OpenID Connect and retrieve ID tokens to authenticate requests to your own backend.
+- **Multiple Firebase projects**: Sign in users to another Firebase project with the `appName` option.
 
 ## Compatibility
 
@@ -54,6 +55,8 @@ If you prefer **Manual Setup**, install the plugin by running the following comm
 npm install @capacitor-firebase/authentication firebase
 npx cap sync
 ```
+
+The plugin only needs the `firebase` package on the Web. If your app only runs on Android and iOS, you can [install the plugin without it](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-js-sdk.md#apps-that-only-run-on-android-and-ios).
 
 Add Firebase to your project if you haven't already ([Android](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-setup.md#android) / [iOS](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-setup.md#ios) / [Web](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-setup.md#web)).
 
@@ -171,11 +174,12 @@ These traits are the Swift Package Manager equivalent of the `CapacitorFirebaseA
 
 These configuration values are available:
 
-| Prop                 | Type                  | Description                                                                                                                                                                                                                                                                                                    | Default            | Since |
-| -------------------- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----- |
-| **`authDomain`**     | <code>string</code>   | Configure the custom auth domain you want to use. Only available for Android and iOS.                                                                                                                                                                                                                          |                    | 7.3.0 |
-| **`skipNativeAuth`** | <code>boolean</code>  | Configure whether the plugin should skip the native authentication. Only needed if you want to use the Firebase JavaScript SDK. This configuration option has no effect on Firebase account linking. **Note that the plugin may behave differently across the platforms.** Only available for Android and iOS. | <code>false</code> | 0.1.0 |
-| **`providers`**      | <code>string[]</code> | Configure the providers that should be loaded by the plugin. Possible values: `["apple.com", "facebook.com", "gc.apple.com", "github.com", "google.com", "microsoft.com", "playgames.google.com", "twitter.com", "yahoo.com", "phone"]` Only available for Android and iOS.                                    | <code>[]</code>    | 0.1.0 |
+| Prop                             | Type                  | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Default            | Since |
+| -------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----- |
+| **`authDomain`**                 | <code>string</code>   | Configure the custom auth domain you want to use. The value is the host name without a scheme. It must be an authorized domain of your Firebase project. Only available for Android and iOS.                                                                                                                                                                                                                                                                                                                                                                                                                |                    | 7.3.0 |
+| **`skipNativeAuth`**             | <code>boolean</code>  | Configure whether the plugin should skip the native authentication. Only needed if you want to use the Firebase JavaScript SDK. **Note that the plugin may behave differently across the platforms.** This option only works with `signInWithApple` (iOS only), `signInWithFacebook`, `signInWithGoogle` and `signInWithPhoneNumber`. Only available for Android and iOS.                                                                                                                                                                                                                                   | <code>false</code> | 0.1.0 |
+| **`providers`**                  | <code>string[]</code> | Configure the providers that should be loaded by the plugin. Possible values: `["apple.com", "facebook.com", "gc.apple.com", "github.com", "google.com", "microsoft.com", "playgames.google.com", "twitter.com", "yahoo.com", "phone"]` Only available for Android and iOS.                                                                                                                                                                                                                                                                                                                                 | <code>[]</code>    | 0.1.0 |
+| **`useAppCheckForGoogleSignIn`** | <code>boolean</code>  | Configure whether the plugin should use App Check for Google Sign-In. If `true`, the plugin configures the Google Sign-In SDK on startup to send an App Check token with sign-in requests. This is required if App Check enforcement is enabled for **Google Identity for iOS** in the Firebase console. Only has an effect if `google.com` is part of the `providers` configuration option. See [Set up authentication using Google Sign-In](https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/authentication/docs/setup-google.md) for the required setup. Only available for iOS. | <code>false</code> | 8.7.0 |
 
 ### Examples
 
@@ -185,9 +189,10 @@ In `capacitor.config.json`:
 {
   "plugins": {
     "FirebaseAuthentication": {
-      "authDomain": undefined,
+      "authDomain": "auth.example.com",
       "skipNativeAuth": false,
-      "providers": ["apple.com", "facebook.com"]
+      "providers": ["apple.com", "facebook.com"],
+      "useAppCheckForGoogleSignIn": true
     }
   }
 }
@@ -203,9 +208,10 @@ import { CapacitorConfig } from '@capacitor/cli';
 const config: CapacitorConfig = {
   plugins: {
     FirebaseAuthentication: {
-      authDomain: undefined,
+      authDomain: "auth.example.com",
       skipNativeAuth: false,
       providers: ["apple.com", "facebook.com"],
+      useAppCheckForGoogleSignIn: true,
     },
   },
 };
@@ -312,7 +318,7 @@ const signInWithYahoo = async () => {
 
 ### Sign in with a phone number
 
-Start the phone number sign-in flow, which sends an SMS code to the user, and confirm the code with `confirmVerificationCode(...)`. Only available on Android and iOS:
+Start the phone number sign-in flow, which sends an SMS code to the user, and confirm the code with `confirmVerificationCode(...)`. On the Web, the `recaptchaVerifier` option is also required:
 
 ```typescript
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
@@ -625,6 +631,37 @@ const useEmulator = async () => {
 };
 ```
 
+### Use another Firebase project
+
+Pass the `appName` option to use a Firebase app other than the default app, for example to sign in a user to a second Firebase project. Initialize the app with the `initializeApp(...)` method of the [Firebase App](https://capawesome.io/docs/sdks/capacitor/firebase/app/) plugin first. Then pass its name as `appName`:
+
+```typescript
+import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
+
+const signInWithCustomToken = async () => {
+  const result = await FirebaseAuthentication.signInWithCustomToken({
+    token: '1234',
+    appName: 'secondary',
+  });
+  return result.user;
+};
+
+const getCurrentUser = async () => {
+  const result = await FirebaseAuthentication.getCurrentUser({
+    appName: 'secondary',
+  });
+  return result.user;
+};
+```
+
+Every app has its own user. Methods that change the Auth instance, such as `useEmulator(...)`, `setLanguageCode(...)`, `useAppLanguage(...)` and `setTenantId(...)`, apply only to the app of that call. Call them once for every `appName` that needs them, and call `useEmulator(...)` before any other method for that app.
+
+The user of an app stays signed in when the app is restarted. Initialize the app again with the same name and options, and `getCurrentUser(...)` returns the user.
+
+To use the default app, leave `appName` out.
+
+**Attention**: The sign-in and link methods of the providers (such as Apple or Google) and of phone numbers always use the default app. The `authStateChange` and `idTokenChange` listeners are only triggered for the default app.
+
 ## API
 
 <docgen-index>
@@ -633,14 +670,14 @@ const useEmulator = async () => {
 * [`confirmPasswordReset(...)`](#confirmpasswordreset)
 * [`confirmVerificationCode(...)`](#confirmverificationcode)
 * [`createUserWithEmailAndPassword(...)`](#createuserwithemailandpassword)
-* [`deleteUser()`](#deleteuser)
+* [`deleteUser(...)`](#deleteuser)
 * [`fetchSignInMethodsForEmail(...)`](#fetchsigninmethodsforemail)
-* [`getCurrentUser()`](#getcurrentuser)
+* [`getCurrentUser(...)`](#getcurrentuser)
 * [`getPendingAuthResult()`](#getpendingauthresult)
 * [`getIdToken(...)`](#getidtoken)
 * [`getIdTokenResult(...)`](#getidtokenresult)
 * [`getRedirectResult()`](#getredirectresult)
-* [`getTenantId()`](#gettenantid)
+* [`getTenantId(...)`](#gettenantid)
 * [`isSignInWithEmailLink(...)`](#issigninwithemaillink)
 * [`linkWithApple(...)`](#linkwithapple)
 * [`linkWithEmailAndPassword(...)`](#linkwithemailandpassword)
@@ -655,7 +692,7 @@ const useEmulator = async () => {
 * [`linkWithPlayGames(...)`](#linkwithplaygames)
 * [`linkWithTwitter(...)`](#linkwithtwitter)
 * [`linkWithYahoo(...)`](#linkwithyahoo)
-* [`reload()`](#reload)
+* [`reload(...)`](#reload)
 * [`revokeAccessToken(...)`](#revokeaccesstoken)
 * [`sendEmailVerification(...)`](#sendemailverification)
 * [`sendPasswordResetEmail(...)`](#sendpasswordresetemail)
@@ -663,7 +700,7 @@ const useEmulator = async () => {
 * [`setLanguageCode(...)`](#setlanguagecode)
 * [`setPersistence(...)`](#setpersistence)
 * [`setTenantId(...)`](#settenantid)
-* [`signInAnonymously()`](#signinanonymously)
+* [`signInAnonymously(...)`](#signinanonymously)
 * [`signInWithApple(...)`](#signinwithapple)
 * [`signInWithCustomToken(...)`](#signinwithcustomtoken)
 * [`signInWithEmailAndPassword(...)`](#signinwithemailandpassword)
@@ -678,12 +715,12 @@ const useEmulator = async () => {
 * [`signInWithPlayGames(...)`](#signinwithplaygames)
 * [`signInWithTwitter(...)`](#signinwithtwitter)
 * [`signInWithYahoo(...)`](#signinwithyahoo)
-* [`signOut()`](#signout)
+* [`signOut(...)`](#signout)
 * [`unlink(...)`](#unlink)
 * [`updateEmail(...)`](#updateemail)
 * [`updatePassword(...)`](#updatepassword)
 * [`updateProfile(...)`](#updateprofile)
-* [`useAppLanguage()`](#useapplanguage)
+* [`useAppLanguage(...)`](#useapplanguage)
 * [`useEmulator(...)`](#useemulator)
 * [`verifyBeforeUpdateEmail(...)`](#verifybeforeupdateemail)
 * [`checkAppTrackingTransparencyPermission()`](#checkapptrackingtransparencypermission)
@@ -745,6 +782,8 @@ confirmVerificationCode(options: ConfirmVerificationCodeOptions) => Promise<Sign
 
 Finishes the phone number verification process.
 
+The code signs in or links, as the call that started the verification asked for.
+
 | Param         | Type                                                                                      |
 | ------------- | ----------------------------------------------------------------------------------------- |
 | **`options`** | <code><a href="#confirmverificationcodeoptions">ConfirmVerificationCodeOptions</a></code> |
@@ -776,13 +815,17 @@ If the new account was created, the user is signed in automatically.
 --------------------
 
 
-### deleteUser()
+### deleteUser(...)
 
 ```typescript
-deleteUser() => Promise<void>
+deleteUser(options?: DeleteUserOptions | undefined) => Promise<void>
 ```
 
 Deletes and signs out the user.
+
+| Param         | Type                                                            |
+| ------------- | --------------------------------------------------------------- |
+| **`options`** | <code><a href="#deleteuseroptions">DeleteUserOptions</a></code> |
 
 **Since:** 1.3.0
 
@@ -808,13 +851,17 @@ Fetches the sign-in methods for an email address.
 --------------------
 
 
-### getCurrentUser()
+### getCurrentUser(...)
 
 ```typescript
-getCurrentUser() => Promise<GetCurrentUserResult>
+getCurrentUser(options?: GetCurrentUserOptions | undefined) => Promise<GetCurrentUserResult>
 ```
 
 Fetches the currently signed-in user.
+
+| Param         | Type                                                                    |
+| ------------- | ----------------------------------------------------------------------- |
+| **`options`** | <code><a href="#getcurrentuseroptions">GetCurrentUserOptions</a></code> |
 
 **Returns:** <code>Promise&lt;<a href="#getcurrentuserresult">GetCurrentUserResult</a>&gt;</code>
 
@@ -898,13 +945,17 @@ Only available for Web.
 --------------------
 
 
-### getTenantId()
+### getTenantId(...)
 
 ```typescript
-getTenantId() => Promise<GetTenantIdResult>
+getTenantId(options?: GetTenantIdOptions | undefined) => Promise<GetTenantIdResult>
 ```
 
 Get the tenant id.
+
+| Param         | Type                                                              |
+| ------------- | ----------------------------------------------------------------- |
+| **`options`** | <code><a href="#gettenantidoptions">GetTenantIdOptions</a></code> |
 
 **Returns:** <code>Promise&lt;<a href="#gettenantidresult">GetTenantIdResult</a>&gt;</code>
 
@@ -941,7 +992,6 @@ linkWithApple(options?: SignInWithOAuthOptions | undefined) => Promise<LinkResul
 Links the user account with Apple authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 | Param         | Type                                                                      |
 | ------------- | ------------------------------------------------------------------------- |
@@ -963,7 +1013,6 @@ linkWithEmailAndPassword(options: LinkWithEmailAndPasswordOptions) => Promise<Li
 Links the user account with Email authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 | Param         | Type                                                                                        |
 | ------------- | ------------------------------------------------------------------------------------------- |
@@ -985,7 +1034,6 @@ linkWithEmailLink(options: LinkWithEmailLinkOptions) => Promise<LinkResult>
 Links the user account with Email authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 | Param         | Type                                                                          |
 | ------------- | ----------------------------------------------------------------------------- |
@@ -1001,17 +1049,16 @@ The `skipNativeAuth` configuration option has no effect here.
 ### linkWithFacebook(...)
 
 ```typescript
-linkWithFacebook(options?: SignInWithOAuthOptions | undefined) => Promise<LinkResult>
+linkWithFacebook(options?: SignInWithFacebookOptions | undefined) => Promise<LinkResult>
 ```
 
 Links the user account with Facebook authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
-| Param         | Type                                                                      |
-| ------------- | ------------------------------------------------------------------------- |
-| **`options`** | <code><a href="#signinwithoauthoptions">SignInWithOAuthOptions</a></code> |
+| Param         | Type                                                                            |
+| ------------- | ------------------------------------------------------------------------------- |
+| **`options`** | <code><a href="#signinwithfacebookoptions">SignInWithFacebookOptions</a></code> |
 
 **Returns:** <code>Promise&lt;<a href="#signinresult">SignInResult</a>&gt;</code>
 
@@ -1029,7 +1076,6 @@ linkWithGameCenter(options?: SignInWithOAuthOptions | undefined) => Promise<Link
 Links the user account with Game Center authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 Only available for iOS.
 
@@ -1053,7 +1099,6 @@ linkWithGithub(options?: SignInWithOAuthOptions | undefined) => Promise<LinkResu
 Links the user account with GitHub authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 | Param         | Type                                                                      |
 | ------------- | ------------------------------------------------------------------------- |
@@ -1069,17 +1114,16 @@ The `skipNativeAuth` configuration option has no effect here.
 ### linkWithGoogle(...)
 
 ```typescript
-linkWithGoogle(options?: SignInWithOAuthOptions | undefined) => Promise<LinkResult>
+linkWithGoogle(options?: SignInWithGoogleOptions | undefined) => Promise<LinkResult>
 ```
 
 Links the user account with Google authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
-| Param         | Type                                                                      |
-| ------------- | ------------------------------------------------------------------------- |
-| **`options`** | <code><a href="#signinwithoauthoptions">SignInWithOAuthOptions</a></code> |
+| Param         | Type                                                                        |
+| ------------- | --------------------------------------------------------------------------- |
+| **`options`** | <code><a href="#signinwithgoogleoptions">SignInWithGoogleOptions</a></code> |
 
 **Returns:** <code>Promise&lt;<a href="#signinresult">SignInResult</a>&gt;</code>
 
@@ -1097,7 +1141,6 @@ linkWithMicrosoft(options?: SignInWithOAuthOptions | undefined) => Promise<LinkR
 Links the user account with Microsoft authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 | Param         | Type                                                                      |
 | ------------- | ------------------------------------------------------------------------- |
@@ -1138,7 +1181,6 @@ linkWithPhoneNumber(options: LinkWithPhoneNumberOptions) => Promise<void>
 Links the user account with Phone Number authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 Use the `phoneVerificationCompleted` listener to be notified when the verification is completed.
 Use the `phoneVerificationFailed` listener to be notified when the verification is failed.
@@ -1162,7 +1204,6 @@ linkWithPlayGames(options?: SignInWithOAuthOptions | undefined) => Promise<LinkR
 Links the user account with Play Games authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 Only available for Android.
 
@@ -1186,7 +1227,6 @@ linkWithTwitter(options?: SignInWithOAuthOptions | undefined) => Promise<LinkRes
 Links the user account with Twitter authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 | Param         | Type                                                                      |
 | ------------- | ------------------------------------------------------------------------- |
@@ -1208,7 +1248,6 @@ linkWithYahoo(options?: SignInWithOAuthOptions | undefined) => Promise<LinkResul
 Links the user account with Yahoo authentication provider.
 
 The user must be logged in on the native layer.
-The `skipNativeAuth` configuration option has no effect here.
 
 | Param         | Type                                                                      |
 | ------------- | ------------------------------------------------------------------------- |
@@ -1221,13 +1260,17 @@ The `skipNativeAuth` configuration option has no effect here.
 --------------------
 
 
-### reload()
+### reload(...)
 
 ```typescript
-reload() => Promise<void>
+reload(options?: ReloadOptions | undefined) => Promise<void>
 ```
 
 Reloads user account data, if signed in.
+
+| Param         | Type                                                    |
+| ------------- | ------------------------------------------------------- |
+| **`options`** | <code><a href="#reloadoptions">ReloadOptions</a></code> |
 
 **Since:** 1.3.0
 
@@ -1357,13 +1400,17 @@ Sets the tenant id.
 --------------------
 
 
-### signInAnonymously()
+### signInAnonymously(...)
 
 ```typescript
-signInAnonymously() => Promise<SignInResult>
+signInAnonymously(options?: SignInAnonymouslyOptions | undefined) => Promise<SignInResult>
 ```
 
 Signs in as an anonymous user.
+
+| Param         | Type                                                                          |
+| ------------- | ----------------------------------------------------------------------------- |
+| **`options`** | <code><a href="#signinanonymouslyoptions">SignInAnonymouslyOptions</a></code> |
 
 **Returns:** <code>Promise&lt;<a href="#signinresult">SignInResult</a>&gt;</code>
 
@@ -1398,9 +1445,6 @@ signInWithCustomToken(options: SignInWithCustomTokenOptions) => Promise<SignInRe
 ```
 
 Starts the Custom Token sign-in flow.
-
-This method cannot be used in combination with `skipNativeAuth` on Android and iOS.
-In this case you have to use the `signInWithCustomToken` interface of the Firebase JS SDK directly.
 
 | Param         | Type                                                                                  |
 | ------------- | ------------------------------------------------------------------------------------- |
@@ -1579,8 +1623,6 @@ Use the `phoneVerificationCompleted` listener to be notified when the verificati
 Use the `phoneVerificationFailed` listener to be notified when the verification is failed.
 Use the `phoneCodeSent` listener to get the verification id.
 
-Only available for Android and iOS.
-
 | Param         | Type                                                                                  |
 | ------------- | ------------------------------------------------------------------------------------- |
 | **`options`** | <code><a href="#signinwithphonenumberoptions">SignInWithPhoneNumberOptions</a></code> |
@@ -1649,13 +1691,17 @@ Starts the Yahoo sign-in flow.
 --------------------
 
 
-### signOut()
+### signOut(...)
 
 ```typescript
-signOut() => Promise<void>
+signOut(options?: SignOutOptions | undefined) => Promise<void>
 ```
 
 Starts the sign-out flow.
+
+| Param         | Type                                                      |
+| ------------- | --------------------------------------------------------- |
+| **`options`** | <code><a href="#signoutoptions">SignOutOptions</a></code> |
 
 **Since:** 0.1.0
 
@@ -1732,13 +1778,17 @@ Updates a user's profile data.
 --------------------
 
 
-### useAppLanguage()
+### useAppLanguage(...)
 
 ```typescript
-useAppLanguage() => Promise<void>
+useAppLanguage(options?: UseAppLanguageOptions | undefined) => Promise<void>
 ```
 
 Sets the user-facing language code to be the default app language.
+
+| Param         | Type                                                                    |
+| ------------- | ----------------------------------------------------------------------- |
+| **`options`** | <code><a href="#useapplanguageoptions">UseAppLanguageOptions</a></code> |
 
 **Since:** 0.1.0
 
@@ -1822,6 +1872,7 @@ addListener(eventName: 'authStateChange', listenerFunc: AuthStateChangeListener)
 ```
 
 Listen for the user's sign-in state changes.
+This listener is only triggered for the default app.
 
 **Attention:** This listener is not triggered when the `skipNativeAuth` is used. Use the Firebase JavaScript SDK instead.
 
@@ -1844,6 +1895,7 @@ addListener(eventName: 'idTokenChange', listenerFunc: IdTokenChangeListener) => 
 ```
 
 Listen to ID token changes for the currently signed-in user.
+This listener is only triggered for the default app.
 
 **Attention:** This listener is not triggered when the `skipNativeAuth` is used. Use the Firebase JavaScript SDK instead.
 
@@ -1946,17 +1998,19 @@ Remove all listeners for this plugin.
 
 #### ApplyActionCodeOptions
 
-| Prop          | Type                | Description                           | Since |
-| ------------- | ------------------- | ------------------------------------- | ----- |
-| **`oobCode`** | <code>string</code> | A verification code sent to the user. | 0.2.2 |
+| Prop          | Type                | Description                                                                                                                                                         | Since |
+| ------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`oobCode`** | <code>string</code> | A verification code sent to the user.                                                                                                                               | 0.2.2 |
+| **`appName`** | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### ConfirmPasswordResetOptions
 
-| Prop              | Type                | Description                           | Since |
-| ----------------- | ------------------- | ------------------------------------- | ----- |
-| **`oobCode`**     | <code>string</code> | A verification code sent to the user. | 0.2.2 |
-| **`newPassword`** | <code>string</code> | The new password.                     | 0.2.2 |
+| Prop              | Type                | Description                                                                                                                                                         | Since |
+| ----------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`oobCode`**     | <code>string</code> | A verification code sent to the user.                                                                                                                               | 0.2.2 |
+| **`newPassword`** | <code>string</code> | The new password.                                                                                                                                                   | 0.2.2 |
+| **`appName`**     | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### SignInResult
@@ -2038,10 +2092,18 @@ Remove all listeners for this plugin.
 
 #### CreateUserWithEmailAndPasswordOptions
 
-| Prop           | Type                | Since |
-| -------------- | ------------------- | ----- |
-| **`email`**    | <code>string</code> | 0.2.2 |
-| **`password`** | <code>string</code> | 0.2.2 |
+| Prop           | Type                | Description                                                                                                                                                         | Since |
+| -------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`email`**    | <code>string</code> |                                                                                                                                                                     | 0.2.2 |
+| **`password`** | <code>string</code> |                                                                                                                                                                     | 0.2.2 |
+| **`appName`**  | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
+
+
+#### DeleteUserOptions
+
+| Prop          | Type                | Description                                                                                                                                                         | Since |
+| ------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`appName`** | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### FetchSignInMethodsForEmailResult
@@ -2053,9 +2115,10 @@ Remove all listeners for this plugin.
 
 #### FetchSignInMethodsForEmailOptions
 
-| Prop        | Type                | Description               | Since |
-| ----------- | ------------------- | ------------------------- | ----- |
-| **`email`** | <code>string</code> | The user's email address. | 6.0.0 |
+| Prop          | Type                | Description                                                                                                                                                         | Since |
+| ------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`email`**   | <code>string</code> | The user's email address.                                                                                                                                           | 6.0.0 |
+| **`appName`** | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### GetCurrentUserResult
@@ -2063,6 +2126,13 @@ Remove all listeners for this plugin.
 | Prop       | Type                                          | Description                                               | Since |
 | ---------- | --------------------------------------------- | --------------------------------------------------------- | ----- |
 | **`user`** | <code><a href="#user">User</a> \| null</code> | The currently signed-in user, or null if there isn't any. | 0.1.0 |
+
+
+#### GetCurrentUserOptions
+
+| Prop          | Type                | Description                                                                                                                                                         | Since |
+| ------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`appName`** | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### GetIdTokenResult
@@ -2074,9 +2144,10 @@ Remove all listeners for this plugin.
 
 #### GetIdTokenOptions
 
-| Prop               | Type                 | Description                                   | Since |
-| ------------------ | -------------------- | --------------------------------------------- | ----- |
-| **`forceRefresh`** | <code>boolean</code> | Force refresh regardless of token expiration. | 0.1.0 |
+| Prop               | Type                 | Description                                                                                                                                                         | Default            | Since |
+| ------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----- |
+| **`forceRefresh`** | <code>boolean</code> | Force refresh regardless of token expiration.                                                                                                                       | <code>false</code> | 0.1.0 |
+| **`appName`**      | <code>string</code>  | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. |                    | 8.7.0 |
 
 
 #### GetIdTokenResultResult
@@ -2093,9 +2164,10 @@ Remove all listeners for this plugin.
 
 #### GetIdTokenResultOptions
 
-| Prop               | Type                 | Description                                   | Since |
-| ------------------ | -------------------- | --------------------------------------------- | ----- |
-| **`forceRefresh`** | <code>boolean</code> | Force refresh regardless of token expiration. | 7.4.0 |
+| Prop               | Type                 | Description                                                                                                                                                         | Default            | Since |
+| ------------------ | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----- |
+| **`forceRefresh`** | <code>boolean</code> | Force refresh regardless of token expiration.                                                                                                                       | <code>false</code> | 7.4.0 |
+| **`appName`**      | <code>string</code>  | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. |                    | 8.7.0 |
 
 
 #### GetTenantIdResult
@@ -2103,6 +2175,13 @@ Remove all listeners for this plugin.
 | Prop           | Type                        | Description                                     | Since |
 | -------------- | --------------------------- | ----------------------------------------------- | ----- |
 | **`tenantId`** | <code>string \| null</code> | The tenant id. `null` if it has never been set. | 1.1.0 |
+
+
+#### GetTenantIdOptions
+
+| Prop          | Type                | Description                                                                                                                                                         | Since |
+| ------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`appName`** | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### IsSignInWithEmailLinkResult
@@ -2138,18 +2217,34 @@ Remove all listeners for this plugin.
 
 #### LinkWithEmailAndPasswordOptions
 
-| Prop           | Type                | Description               | Since |
-| -------------- | ------------------- | ------------------------- | ----- |
-| **`email`**    | <code>string</code> | The user's email address. | 1.1.0 |
-| **`password`** | <code>string</code> | The user's password.      | 1.1.0 |
+| Prop           | Type                | Description                                                                                                                                                         | Since |
+| -------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`email`**    | <code>string</code> | The user's email address.                                                                                                                                           | 1.1.0 |
+| **`password`** | <code>string</code> | The user's password.                                                                                                                                                | 1.1.0 |
+| **`appName`**  | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### LinkWithEmailLinkOptions
 
-| Prop            | Type                | Description                                | Since |
-| --------------- | ------------------- | ------------------------------------------ | ----- |
-| **`email`**     | <code>string</code> | The user's email address.                  | 1.1.0 |
-| **`emailLink`** | <code>string</code> | The link sent to the user's email address. | 1.1.0 |
+| Prop            | Type                | Description                                                                                                                                                         | Since |
+| --------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`email`**     | <code>string</code> | The user's email address.                                                                                                                                           | 1.1.0 |
+| **`emailLink`** | <code>string</code> | The link sent to the user's email address.                                                                                                                          | 1.1.0 |
+| **`appName`**   | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
+
+
+#### SignInWithFacebookOptions
+
+| Prop                  | Type                 | Description                                                                                                                                                                                                                                                                                                                                                           | Default            | Since |
+| --------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----- |
+| **`useLimitedLogin`** | <code>boolean</code> | Whether to use the Facebook Limited Login mode. If set to `true`, no access token will be returned but the user does not have to grant App Tracking Transparency permission. If set to `false`, the user has to grant App Tracking Transparency permission. You can request the permission with `requestAppTrackingTransparencyPermission()`. Only available for iOS. | <code>false</code> | 7.2.0 |
+
+
+#### SignInWithGoogleOptions
+
+| Prop                       | Type                 | Description                                                                       | Default           | Since |
+| -------------------------- | -------------------- | --------------------------------------------------------------------------------- | ----------------- | ----- |
+| **`useCredentialManager`** | <code>boolean</code> | Whether to use the Credential Manager API to sign in. Only available for Android. | <code>true</code> | 7.2.0 |
 
 
 #### SignInWithOpenIdConnectOptions
@@ -2169,18 +2264,27 @@ Remove all listeners for this plugin.
 | **`timeout`**           | <code>number</code>  | The maximum amount of time in seconds to wait for the SMS auto-retrieval. Use 0 to disable SMS-auto-retrieval. Only available for Android.                    | <code>60</code>    | 5.4.0 |
 
 
+#### ReloadOptions
+
+| Prop          | Type                | Description                                                                                                                                                         | Since |
+| ------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`appName`** | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
+
+
 #### RevokeAccessTokenOptions
 
-| Prop        | Type                | Description                 | Since |
-| ----------- | ------------------- | --------------------------- | ----- |
-| **`token`** | <code>string</code> | The access token to revoke. | 6.1.0 |
+| Prop          | Type                | Description                                                                                                                                                         | Since |
+| ------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`token`**   | <code>string</code> | The access token to revoke.                                                                                                                                         | 6.1.0 |
+| **`appName`** | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### SendEmailVerificationOptions
 
-| Prop                     | Type                                                              | Description                                                                                               | Since |
-| ------------------------ | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ----- |
-| **`actionCodeSettings`** | <code><a href="#actioncodesettings">ActionCodeSettings</a></code> | Structure that contains the required continue/state URL with optional Android and iOS bundle identifiers. | 6.1.0 |
+| Prop                     | Type                                                              | Description                                                                                                                                                         | Since |
+| ------------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`actionCodeSettings`** | <code><a href="#actioncodesettings">ActionCodeSettings</a></code> | Structure that contains the required continue/state URL with optional Android and iOS bundle identifiers.                                                           | 6.1.0 |
+| **`appName`**            | <code>string</code>                                               | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### ActionCodeSettings
@@ -2199,83 +2303,91 @@ bundle identifiers.
 
 #### SendPasswordResetEmailOptions
 
-| Prop                     | Type                                                              | Description                                                                                               | Since |
-| ------------------------ | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ----- |
-| **`email`**              | <code>string</code>                                               |                                                                                                           | 0.2.2 |
-| **`actionCodeSettings`** | <code><a href="#actioncodesettings">ActionCodeSettings</a></code> | Structure that contains the required continue/state URL with optional Android and iOS bundle identifiers. | 6.1.0 |
+| Prop                     | Type                                                              | Description                                                                                                                                                         | Since |
+| ------------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`email`**              | <code>string</code>                                               |                                                                                                                                                                     | 0.2.2 |
+| **`actionCodeSettings`** | <code><a href="#actioncodesettings">ActionCodeSettings</a></code> | Structure that contains the required continue/state URL with optional Android and iOS bundle identifiers.                                                           | 6.1.0 |
+| **`appName`**            | <code>string</code>                                               | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### SendSignInLinkToEmailOptions
 
-| Prop                     | Type                                                              | Description                                                                                               | Since |
-| ------------------------ | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- | ----- |
-| **`email`**              | <code>string</code>                                               | The user's email address.                                                                                 | 1.1.0 |
-| **`actionCodeSettings`** | <code><a href="#actioncodesettings">ActionCodeSettings</a></code> | Structure that contains the required continue/state URL with optional Android and iOS bundle identifiers. | 1.1.0 |
+| Prop                     | Type                                                              | Description                                                                                                                                                         | Since |
+| ------------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`email`**              | <code>string</code>                                               | The user's email address.                                                                                                                                           | 1.1.0 |
+| **`actionCodeSettings`** | <code><a href="#actioncodesettings">ActionCodeSettings</a></code> | Structure that contains the required continue/state URL with optional Android and iOS bundle identifiers.                                                           | 1.1.0 |
+| **`appName`**            | <code>string</code>                                               | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### SetLanguageCodeOptions
 
-| Prop               | Type                | Description           | Since |
-| ------------------ | ------------------- | --------------------- | ----- |
-| **`languageCode`** | <code>string</code> | BCP 47 language code. | 0.1.0 |
+| Prop               | Type                | Description                                                                                                                                                         | Since |
+| ------------------ | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`languageCode`** | <code>string</code> | BCP 47 language code.                                                                                                                                               | 0.1.0 |
+| **`appName`**      | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### SetPersistenceOptions
 
-| Prop              | Type                                                | Description            | Since |
-| ----------------- | --------------------------------------------------- | ---------------------- | ----- |
-| **`persistence`** | <code><a href="#persistence">Persistence</a></code> | The persistence types. | 5.2.0 |
+| Prop              | Type                                                | Description                                                                                                                                                         | Since |
+| ----------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`persistence`** | <code><a href="#persistence">Persistence</a></code> | The persistence types.                                                                                                                                              | 5.2.0 |
+| **`appName`**     | <code>string</code>                                 | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### SetTenantIdOptions
 
-| Prop           | Type                | Description    | Since |
-| -------------- | ------------------- | -------------- | ----- |
-| **`tenantId`** | <code>string</code> | The tenant id. | 1.1.0 |
+| Prop           | Type                | Description                                                                                                                                                         | Since |
+| -------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`tenantId`** | <code>string</code> | The tenant id.                                                                                                                                                      | 1.1.0 |
+| **`appName`**  | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
+
+
+#### SignInAnonymouslyOptions
+
+| Prop          | Type                | Description                                                                                                                                                         | Since |
+| ------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`appName`** | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### SignInWithCustomTokenOptions
 
-| Prop        | Type                | Description                       | Since |
-| ----------- | ------------------- | --------------------------------- | ----- |
-| **`token`** | <code>string</code> | The custom token to sign in with. | 0.1.0 |
+| Prop          | Type                | Description                                                                                                                                                         | Since |
+| ------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`token`**   | <code>string</code> | The custom token to sign in with.                                                                                                                                   | 0.1.0 |
+| **`appName`** | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### SignInWithEmailAndPasswordOptions
 
-| Prop           | Type                | Description               | Since |
-| -------------- | ------------------- | ------------------------- | ----- |
-| **`email`**    | <code>string</code> | The user's email address. | 0.2.2 |
-| **`password`** | <code>string</code> | The user's password.      | 0.2.2 |
+| Prop           | Type                | Description                                                                                                                                                         | Since |
+| -------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`email`**    | <code>string</code> | The user's email address.                                                                                                                                           | 0.2.2 |
+| **`password`** | <code>string</code> | The user's password.                                                                                                                                                | 0.2.2 |
+| **`appName`**  | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### SignInWithEmailLinkOptions
 
-| Prop            | Type                | Description                                | Since |
-| --------------- | ------------------- | ------------------------------------------ | ----- |
-| **`email`**     | <code>string</code> | The user's email address.                  | 1.1.0 |
-| **`emailLink`** | <code>string</code> | The link sent to the user's email address. | 1.1.0 |
-
-
-#### SignInWithFacebookOptions
-
-| Prop                  | Type                 | Description                                                                                                                                                                                                                                                                                                                                                           | Default            | Since |
-| --------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----- |
-| **`useLimitedLogin`** | <code>boolean</code> | Whether to use the Facebook Limited Login mode. If set to `true`, no access token will be returned but the user does not have to grant App Tracking Transparency permission. If set to `false`, the user has to grant App Tracking Transparency permission. You can request the permission with `requestAppTrackingTransparencyPermission()`. Only available for iOS. | <code>false</code> | 7.2.0 |
+| Prop            | Type                | Description                                                                                                                                                         | Since |
+| --------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`email`**     | <code>string</code> | The user's email address.                                                                                                                                           | 1.1.0 |
+| **`emailLink`** | <code>string</code> | The link sent to the user's email address.                                                                                                                          | 1.1.0 |
+| **`appName`**   | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### SignInOptions
 
-| Prop                 | Type                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Since |
-| -------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
-| **`skipNativeAuth`** | <code>boolean</code> | Whether the plugin should skip the native authentication or not. Only needed if you want to use the Firebase JavaScript SDK. This value overwrites the configrations value of the `skipNativeAuth` option. If no value is set, the configuration value is used. **Note that the plugin may behave differently across the platforms.** `skipNativeAuth` cannot be used in combination with `signInWithCustomToken`, `createUserWithEmailAndPassword` or `signInWithEmailAndPassword`. Only available for Android and iOS. | 1.1.0 |
+| Prop                 | Type                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Since |
+| -------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`skipNativeAuth`** | <code>boolean</code> | Whether the plugin should skip the native authentication or not. Only needed if you want to use the Firebase JavaScript SDK. This value overwrites the configrations value of the `skipNativeAuth` option. If no value is set, the configuration value is used. **Note that the plugin may behave differently across the platforms.** This option only works with `signInWithApple` (iOS only), `signInWithFacebook`, `signInWithGoogle` and `signInWithPhoneNumber`. Only available for Android and iOS. | 1.1.0 |
 
 
-#### SignInWithGoogleOptions
+#### SignOutOptions
 
-| Prop                       | Type                 | Description                                                                       | Default           | Since |
-| -------------------------- | -------------------- | --------------------------------------------------------------------------------- | ----------------- | ----- |
-| **`useCredentialManager`** | <code>boolean</code> | Whether to use the Credential Manager API to sign in. Only available for Android. | <code>true</code> | 7.2.0 |
+| Prop          | Type                | Description                                                                                                                                                         | Since |
+| ------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`appName`** | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### UnlinkResult
@@ -2287,48 +2399,62 @@ bundle identifiers.
 
 #### UnlinkOptions
 
-| Prop             | Type                                              | Description             | Since |
-| ---------------- | ------------------------------------------------- | ----------------------- | ----- |
-| **`providerId`** | <code><a href="#providerid">ProviderId</a></code> | The provider to unlink. | 1.1.0 |
+| Prop             | Type                                              | Description                                                                                                                                                         | Since |
+| ---------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`providerId`** | <code><a href="#providerid">ProviderId</a></code> | The provider to unlink.                                                                                                                                             | 1.1.0 |
+| **`appName`**    | <code>string</code>                               | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### UpdateEmailOptions
 
-| Prop           | Type                | Description            | Since |
-| -------------- | ------------------- | ---------------------- | ----- |
-| **`newEmail`** | <code>string</code> | The new email address. | 0.2.2 |
+| Prop           | Type                | Description                                                                                                                                                         | Since |
+| -------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`newEmail`** | <code>string</code> | The new email address.                                                                                                                                              | 0.2.2 |
+| **`appName`**  | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### UpdatePasswordOptions
 
-| Prop              | Type                | Description       | Since |
-| ----------------- | ------------------- | ----------------- | ----- |
-| **`newPassword`** | <code>string</code> | The new password. | 0.2.2 |
+| Prop              | Type                | Description                                                                                                                                                         | Since |
+| ----------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`newPassword`** | <code>string</code> | The new password.                                                                                                                                                   | 0.2.2 |
+| **`appName`**     | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### UpdateProfileOptions
 
-| Prop              | Type                        | Description              | Since |
-| ----------------- | --------------------------- | ------------------------ | ----- |
-| **`displayName`** | <code>string \| null</code> | The user's display name. | 1.3.0 |
-| **`photoUrl`**    | <code>string \| null</code> | The user's photo URL.    | 1.3.0 |
+| Prop              | Type                        | Description                                                                                                                                                         | Since |
+| ----------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`displayName`** | <code>string \| null</code> | The user's display name.                                                                                                                                            | 1.3.0 |
+| **`photoUrl`**    | <code>string \| null</code> | The user's photo URL.                                                                                                                                               | 1.3.0 |
+| **`appName`**     | <code>string</code>         | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
+
+
+#### UseAppLanguageOptions
+
+| Prop          | Type                | Description                                                                                                                                                         | Since |
+| ------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`appName`** | <code>string</code> | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### UseEmulatorOptions
 
-| Prop         | Type                | Description                                   | Default             | Since |
-| ------------ | ------------------- | --------------------------------------------- | ------------------- | ----- |
-| **`host`**   | <code>string</code> | The emulator host without any port or scheme. |                     | 0.2.0 |
-| **`port`**   | <code>number</code> | The emulator port.                            | <code>9099</code>   | 0.2.0 |
-| **`scheme`** | <code>string</code> | The emulator scheme. Only available for Web.  | <code>"http"</code> | 5.2.0 |
+| Prop                  | Type                 | Description                                                                                                                                                         | Default             | Since |
+| --------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ----- |
+| **`host`**            | <code>string</code>  | The emulator host without any port or scheme.                                                                                                                       |                     | 0.2.0 |
+| **`port`**            | <code>number</code>  | The emulator port.                                                                                                                                                  | <code>9099</code>   | 0.2.0 |
+| **`scheme`**          | <code>string</code>  | The emulator scheme. Only available for Web.                                                                                                                        | <code>"http"</code> | 5.2.0 |
+| **`disableWarnings`** | <code>boolean</code> | Whether to disable the Firebase Auth emulator warning banner. Only available for Web.                                                                               |                     | 8.6.0 |
+| **`appName`**         | <code>string</code>  | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. |                     | 8.7.0 |
 
 
 #### VerifyBeforeUpdateEmailOptions
 
-| Prop                     | Type                                                              | Description                                         | Since |
-| ------------------------ | ----------------------------------------------------------------- | --------------------------------------------------- | ----- |
-| **`newEmail`**           | <code>string</code>                                               | The new email address to be verified before update. | 6.3.0 |
-| **`actionCodeSettings`** | <code><a href="#actioncodesettings">ActionCodeSettings</a></code> | The action code settings                            | 6.3.0 |
+| Prop                     | Type                                                              | Description                                                                                                                                                         | Since |
+| ------------------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`newEmail`**           | <code>string</code>                                               | The new email address to be verified before update.                                                                                                                 | 6.3.0 |
+| **`actionCodeSettings`** | <code><a href="#actioncodesettings">ActionCodeSettings</a></code> | The action code settings                                                                                                                                            | 6.3.0 |
+| **`appName`**            | <code>string</code>                                               | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. | 8.7.0 |
 
 
 #### CheckAppTrackingTransparencyPermissionResult
@@ -2361,10 +2487,10 @@ bundle identifiers.
 
 #### PhoneVerificationFailedEvent
 
-| Prop          | Type                | Description                                                                     | Since |
-| ------------- | ------------------- | ------------------------------------------------------------------------------- | ----- |
-| **`message`** | <code>string</code> | The error message.                                                              | 1.3.0 |
-| **`code`**    | <code>string</code> | The error code. Only available if the error is a Firebase Authentication error. | 8.6.0 |
+| Prop          | Type                | Description                                                                                                                                   | Since |
+| ------------- | ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`message`** | <code>string</code> | The error message.                                                                                                                            | 1.3.0 |
+| **`code`**    | <code>string</code> | The error code. Only available if the error is a Firebase Authentication error or if the user canceled the verification (`SIGN_IN_CANCELED`). | 8.6.0 |
 
 
 #### PhoneCodeSentEvent
@@ -2385,6 +2511,16 @@ bundle identifiers.
 #### LinkResult
 
 <code><a href="#signinresult">SignInResult</a></code>
+
+
+#### LinkWithFacebookOptions
+
+<code><a href="#signinwithfacebookoptions">SignInWithFacebookOptions</a></code>
+
+
+#### LinkWithGoogleOptions
+
+<code><a href="#signinwithgoogleoptions">SignInWithGoogleOptions</a></code>
 
 
 #### LinkWithOpenIdConnectOptions
@@ -2508,7 +2644,7 @@ The plugin supports native sign-in with Apple, Facebook, Game Center, GitHub, Go
 
 ### How can I detect that the user canceled the sign-in?
 
-If the user closes the sign-in dialog, the promise rejects with the error code `SIGN_IN_CANCELED` on every platform and for every provider. This applies to both sign-in and link methods.
+If the user cancels a sign-in or link flow, the call rejects with the error code `SIGN_IN_CANCELED` on Android, iOS and Web. On Web, this applies to the popup mode only. If the user closes the reCAPTCHA page of a phone number sign-in, the `phoneVerificationFailed` listener reports the code instead.
 
 ```typescript
 import {
@@ -2527,6 +2663,10 @@ const signInWithGoogle = async () => {
   }
 };
 ```
+
+### Can I use more than one Firebase project in my app?
+
+Yes. Initialize another app with the `initializeApp(...)` method of the Firebase App plugin and pass its name as `appName` to the methods that support it. See [Use another Firebase project](#use-another-firebase-project) for an example. The sign-in and link methods of the providers and of phone numbers always use the default app.
 
 ### Can I use this plugin with Ionic, React, Vue or Angular?
 

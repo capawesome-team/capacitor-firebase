@@ -55,6 +55,8 @@ npm install @capacitor-firebase/analytics firebase
 npx cap sync
 ```
 
+The plugin only needs the `firebase` package on the Web. If your app only runs on Android and iOS, you can [install the plugin without it](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-js-sdk.md#apps-that-only-run-on-android-and-ios).
+
 Add Firebase to your project if you haven't already ([Android](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-setup.md#android) / [iOS](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-setup.md#ios) / [Web](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-setup.md#web)).
 
 ### Android
@@ -242,7 +244,7 @@ import { FirebaseAnalytics } from '@capacitor-firebase/analytics';
 
 const setSessionTimeoutDuration = async () => {
   await FirebaseAnalytics.setSessionTimeoutDuration({
-    duration: '120',
+    duration: 120,
   });
 };
 ```
@@ -578,9 +580,9 @@ Only available for iOS.
 
 #### GetAppInstanceIdResult
 
-| Prop                | Type                | Description                                                                                                                                                                                             | Since |
-| ------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **`appInstanceId`** | <code>string</code> | The app instance id. Not defined if `FirebaseAnalytics.<a href="#consenttype">ConsentType</a>.ANALYTICS_STORAGE` has been set to `FirebaseAnalytics.<a href="#consentstatus">ConsentStatus</a>.DENIED`. | 1.4.0 |
+| Prop                | Type                | Description                                                                                                                                     | Since |
+| ------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`appInstanceId`** | <code>string</code> | The app instance id. Not defined if `FirebaseAnalytics.ConsentType.ANALYTICS_STORAGE` has been set to `FirebaseAnalytics.ConsentStatus.DENIED`. | 1.4.0 |
 
 
 #### SetConsentOptions

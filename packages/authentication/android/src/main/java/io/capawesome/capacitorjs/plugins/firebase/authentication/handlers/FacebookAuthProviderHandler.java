@@ -14,15 +14,12 @@ import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FacebookAuthProvider;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthentication;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthenticationPlugin;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.SignInCanceledException;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.CustomExceptions;
 import java.util.ArrayList;
 import java.util.List;
 import org.json.JSONException;
 
 public class FacebookAuthProviderHandler {
-
-    public static final String ERROR_SIGN_IN_CANCELED = "Sign in canceled.";
-    public static final String ERROR_LINK_CANCELED = "Link canceled.";
 
     private final FirebaseAuthentication pluginImplementation;
     private final CallbackManager callbackManager = CallbackManager.Factory.create();
@@ -100,9 +97,9 @@ public class FacebookAuthProviderHandler {
             return;
         }
         if (isLink) {
-            pluginImplementation.handleFailedLink(call, null, new SignInCanceledException(ERROR_LINK_CANCELED));
+            pluginImplementation.handleFailedLink(call, null, CustomExceptions.SIGN_IN_CANCELED);
         } else {
-            pluginImplementation.handleFailedSignIn(call, null, new SignInCanceledException(ERROR_SIGN_IN_CANCELED));
+            pluginImplementation.handleFailedSignIn(call, null, CustomExceptions.SIGN_IN_CANCELED);
         }
     }
 

@@ -11,6 +11,7 @@ import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.auth.api.signin.GoogleSignInClient;
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.auth.api.signin.GoogleSignInStatusCodes;
 import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.common.api.Scope;
 import com.google.android.gms.tasks.Task;
@@ -19,6 +20,7 @@ import com.google.firebase.auth.PlayGamesAuthProvider;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthentication;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthenticationPlugin;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.R;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.CustomExceptions;
 import java.util.List;
 import org.json.JSONException;
 
@@ -62,10 +64,12 @@ public class PlayGamesAuthProviderHandler {
                 pluginImplementation.handleSuccessfulSignIn(call, credential, idToken, null, null, serverAuthCode, null);
             }
         } catch (ApiException exception) {
+            Exception convertedException =
+                exception.getStatusCode() == GoogleSignInStatusCodes.SIGN_IN_CANCELLED ? CustomExceptions.SIGN_IN_CANCELED : exception;
             if (isLink) {
-                pluginImplementation.handleFailedLink(call, null, exception);
+                pluginImplementation.handleFailedLink(call, null, convertedException);
             } else {
-                pluginImplementation.handleFailedSignIn(call, null, exception);
+                pluginImplementation.handleFailedSignIn(call, null, convertedException);
             }
         }
     }

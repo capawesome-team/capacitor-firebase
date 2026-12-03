@@ -6,8 +6,9 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
-import com.google.android.gms.auth.api.signin.GoogleSignInStatusCodes;
-import com.google.android.gms.common.api.ApiException;
+import com.google.firebase.FirebaseException;
+import com.google.firebase.FirebaseNetworkException;
+import com.google.firebase.FirebaseTooManyRequestsException;
 import com.google.firebase.auth.ActionCodeSettings;
 import com.google.firebase.auth.AdditionalUserInfo;
 import com.google.firebase.auth.AuthCredential;
@@ -16,15 +17,14 @@ import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.auth.FirebaseUserMetadata;
 import com.google.firebase.auth.OAuthCredential;
 import com.google.firebase.auth.UserInfo;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.SignInCanceledException;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.CustomException;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.CustomExceptions;
 import java.util.List;
 import java.util.Map;
 import org.json.JSONException;
 import org.json.JSONObject;
 
 public class FirebaseAuthenticationHelper {
-
-    public static final String ERROR_CODE_SIGN_IN_CANCELED = "SIGN_IN_CANCELED";
 
     public static class ProviderId {
 
@@ -38,6 +38,17 @@ public class FirebaseAuthenticationHelper {
         public static final String YAHOO = "yahoo.com";
         public static final String PASSWORD = "password";
         public static final String PHONE = "phone";
+    }
+
+    @NonNull
+    public static Exception convertWebContextCanceledException(@NonNull Exception exception) {
+        if (
+            exception instanceof FirebaseAuthException &&
+            ((FirebaseAuthException) exception).getErrorCode().equals("ERROR_WEB_CONTEXT_CANCELED")
+        ) {
+            return CustomExceptions.SIGN_IN_CANCELED;
+        }
+        return exception;
     }
 
     @Nullable
@@ -58,7 +69,7 @@ public class FirebaseAuthenticationHelper {
         if (android != null) {
             builder.setAndroidPackageName(
                 android.getString("packageName"),
-                android.getBoolean("installApp"),
+                android.getBoolean("installApp", false),
                 android.getString("minimumVersion")
             );
         }
@@ -73,13 +84,21 @@ public class FirebaseAuthenticationHelper {
     public static String createErrorCode(@Nullable Exception exception) {
         if (exception == null) {
             return null;
-        } else if (isSignInCancellation(exception)) {
-            return ERROR_CODE_SIGN_IN_CANCELED;
+        } else if (exception instanceof CustomException) {
+            return ((CustomException) exception).getCode();
         } else if (exception instanceof FirebaseAuthException) {
             String errorCode = ((FirebaseAuthException) exception).getErrorCode();
             errorCode = errorCode.replaceFirst("ERROR_", "");
             String prefixedErrorCode = String.format("%s/%s", ERROR_CODE_PREFIX, errorCode);
             return snakeToKebabCase(prefixedErrorCode);
+        } else if (exception instanceof FirebaseNetworkException) {
+            return String.format("%s/%s", ERROR_CODE_PREFIX, "network-request-failed");
+        } else if (exception instanceof FirebaseTooManyRequestsException) {
+            String errorCode = isQuotaExceeded((FirebaseTooManyRequestsException) exception) ? "quota-exceeded" : "too-many-requests";
+            return String.format("%s/%s", ERROR_CODE_PREFIX, errorCode);
+        } else if (exception instanceof FirebaseException) {
+            String errorCode = getErrorCodeByMessage(exception.getMessage());
+            return errorCode == null ? null : String.format("%s/%s", ERROR_CODE_PREFIX, errorCode);
         }
         return null;
     }
@@ -232,15 +251,29 @@ public class FirebaseAuthenticationHelper {
         return result;
     }
 
-    private static boolean isSignInCancellation(@NonNull Exception exception) {
-        if (exception instanceof SignInCanceledException) {
-            return true;
-        } else if (exception instanceof ApiException) {
-            return ((ApiException) exception).getStatusCode() == GoogleSignInStatusCodes.SIGN_IN_CANCELLED;
-        } else if (exception instanceof FirebaseAuthException) {
-            return "ERROR_WEB_CONTEXT_CANCELED".equals(((FirebaseAuthException) exception).getErrorCode());
+    /** The SDK reports link, unlink and refused connection errors with its base exception and no code. Only the message tells them apart. */
+    @Nullable
+    private static String getErrorCodeByMessage(@Nullable String message) {
+        if (message == null) {
+            return null;
         }
-        return false;
+        // ALWAYS the exact texts of the Firebase SDK.
+        if (message.startsWith("User has already been linked to the given provider.")) {
+            return "provider-already-linked";
+        } else if (message.startsWith("User was not linked to an account with the given provider.")) {
+            return "no-such-provider";
+        } else if (message.startsWith("An internal error has occurred. [ Failed to connect to")) {
+            // "Failed to connect to" is the text of the Android HTTP client for a refused connection.
+            return "network-request-failed";
+        }
+        return null;
+    }
+
+    /** The SDK reports rate limit and quota errors with the same exception and no code. Only the message tells them apart. */
+    private static boolean isQuotaExceeded(@NonNull FirebaseTooManyRequestsException exception) {
+        String message = exception.getMessage();
+        // ALWAYS the exact text of the Firebase SDK for a quota error.
+        return message != null && message.startsWith("This project's quota for this operation has been exceeded.");
     }
 
     private static String snakeToKebabCase(String snakeCase) {

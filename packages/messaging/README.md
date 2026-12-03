@@ -55,6 +55,8 @@ npm install @capacitor-firebase/messaging firebase
 npx cap sync
 ```
 
+The plugin only needs the `firebase` package on the Web. If your app only runs on Android and iOS, you can [install the plugin without it](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-js-sdk.md#apps-that-only-run-on-android-and-ios).
+
 Add Firebase to your project if you haven't already ([Android](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-setup.md#android) / [iOS](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-setup.md#ios) / [Web](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-setup.md#web)).
 
 ### Android
@@ -63,7 +65,7 @@ Add Firebase to your project if you haven't already ([Android](https://github.co
 
 If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
 
-- `$firebaseMessagingVersion` version of `com.google.firebase:firebase-messaging` (default: `25.0.1`)
+- `$firebaseMessagingVersion` version of `com.google.firebase:firebase-messaging` (default: `26.0.2`)
 
 This can be useful if you encounter dependency conflicts with other plugins in your project.
 
@@ -172,8 +174,8 @@ If you prefer to prevent token autogeneration, disable FCM auto initialization b
 
 On iOS you can configure the way the push notifications are displayed when the app is in foreground.
 
-| Prop                      | Type                              | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Default                                  | Since |
-| ------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ----- |
+| Prop                      | Type                              | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Default                                  | Since |
+| ------------------------- | --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ----- |
 | **`presentationOptions`** | <code>PresentationOption[]</code> | This is an array of strings you can combine. Possible values in the array are: - `badge`: badge count on the app icon is updated (default value) - `sound`: the device will ring/vibrate when the push notification is received - `alert`: the push notification is displayed as a banner and in the notification list - `criticalAlert`: the push notification is displayed in a native dialog and bypasses the mute switch An empty array can be provided if none of the options are desired. Only available for iOS. | <code>["alert", "badge", "sound"]</code> | 0.2.2 |
 
 ### Examples
@@ -421,7 +423,8 @@ isSupported() => Promise<IsSupportedResult>
 
 Checks if all required APIs exist.
 
-Always returns `true` on Android and iOS.
+On Android, returns `false` if Google Play services are not installed.
+Always returns `true` on iOS.
 
 **Returns:** <code>Promise&lt;<a href="#issupportedresult">IsSupportedResult</a>&gt;</code>
 
@@ -523,7 +526,8 @@ Note: This will remove all delivered notifications, including local notification
 subscribeToTopic(options: SubscribeToTopicOptions) => Promise<void>
 ```
 
-Subscribes to topic in the background.
+Subscribes to a topic.
+The call resolves once the server has confirmed the subscription.
 
 Only available for Android and iOS.
 
@@ -542,7 +546,8 @@ Only available for Android and iOS.
 unsubscribeFromTopic(options: UnsubscribeFromTopicOptions) => Promise<void>
 ```
 
-Unsubscribes from topic in the background.
+Unsubscribes from a topic.
+The call resolves once the server has confirmed it.
 
 Only available for Android and iOS.
 

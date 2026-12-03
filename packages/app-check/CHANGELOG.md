@@ -1,5 +1,17 @@
 # Changelog
 
+## 8.7.0
+
+### Patch Changes
+
+- [`998948bf2eeeb8b8686d0e94f139e0233d4fcb96`](https://github.com/capawesome-team/capacitor-firebase/commit/998948bf2eeeb8b8686d0e94f139e0233d4fcb96) ([#1112](https://github.com/capawesome-team/capacitor-firebase/pull/1112)): fix(ios): use the tag `FirebaseAppCheck` in the logs
+
+## 8.6.0
+
+### Patch Changes
+
+- [`4ff42fd85508cf06701a5516afb622a0718dabc7`](https://github.com/capawesome-team/capacitor-firebase/commit/4ff42fd85508cf06701a5516afb622a0718dabc7) ([#1051](https://github.com/capawesome-team/capacitor-firebase/pull/1051)): fix(android): remove Firebase listeners when the bridge is destroyed so recreated activities no longer leak the previous Activity and WebView
+
 ## 8.5.2
 
 ### Patch Changes

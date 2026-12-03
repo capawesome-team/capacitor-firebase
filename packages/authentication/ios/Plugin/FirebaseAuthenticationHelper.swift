@@ -2,11 +2,6 @@ import Foundation
 import Capacitor
 import FirebaseCore
 import FirebaseAuth
-import AuthenticationServices
-import GameKit
-#if RGCFA_INCLUDE_GOOGLE
-import GoogleSignIn
-#endif
 
 public struct ProviderId {
     static let apple = "apple.com"
@@ -23,6 +18,14 @@ public struct ProviderId {
 }
 
 public class FirebaseAuthenticationHelper {
+    public static func convertWebContextCanceledError(_ error: Error) -> Error {
+        let nsError = error as NSError
+        if nsError.domain == AuthErrors.domain && nsError.code == AuthErrorCode.webContextCancelled.rawValue {
+            return CustomError.signInCanceled
+        }
+        return error
+    }
+
     public static func createActionCodeSettings(_ settings: JSObject?) -> ActionCodeSettings? {
         guard let settings = settings else {
             return nil
@@ -55,16 +58,19 @@ public class FirebaseAuthenticationHelper {
     }
 
     public static func createErrorCode(error: Error?) -> String? {
-        guard let error = error else {
-            return nil
+        if let error = error as? CustomError {
+            return error.code
         }
-        if isSignInCancellation(error: error) {
-            return "SIGN_IN_CANCELED"
+        if let error = error as NSError? {
+            let authErrorCode = isResetPasswordLimitExceeded(error) ? AuthErrorCode.tooManyRequests.rawValue : error.code
+            if let errorCode = convertErrorCodeToString(errorCode: authErrorCode) {
+                let prefixedErrorCode = "auth/" + errorCode
+                return prefixedErrorCode
+            } else {
+                return nil
+            }
         }
-        guard let errorCode = convertErrorCodeToString(errorCode: (error as NSError).code) else {
-            return nil
-        }
-        return "auth/" + errorCode
+        return nil
     }
 
     public static func createSignInResult(credential: AuthCredential?, user: User?, idToken: String?, nonce: String?, accessToken: String?, additionalUserInfo: AdditionalUserInfo?) -> JSObject {
@@ -267,24 +273,15 @@ public class FirebaseAuthenticationHelper {
         return errorCodes[errorCode]
     }
 
-    private static func isSignInCancellation(error: Error) -> Bool {
-        if error is SignInCanceledError {
-            return true
-        }
-        let error = error as NSError
-        switch error.domain {
-        case AuthErrors.domain:
-            return error.code == AuthErrorCode.webContextCancelled.rawValue
-        case ASAuthorizationError.errorDomain:
-            return error.code == ASAuthorizationError.canceled.rawValue
-        case GKError.errorDomain:
-            return error.code == GKError.cancelled.rawValue
-        #if RGCFA_INCLUDE_GOOGLE
-        case GIDSignInError.errorDomain:
-            return error.code == GIDSignInError.canceled.rawValue
-        #endif
-        default:
+    /// The SDK does not know this server error and returns its internal error for it. The server error is in the underlying error.
+    private static func isResetPasswordLimitExceeded(_ error: NSError) -> Bool {
+        guard error.code == AuthErrorCode.internalError.rawValue else {
             return false
         }
+        let underlyingError = error.userInfo[NSUnderlyingErrorKey] as? NSError
+        // ALWAYS the exact key of the Firebase SDK, which is not public.
+        let serverError = underlyingError?.userInfo["FIRAuthErrorUserInfoDeserializedResponseKey"] as? [String: Any]
+        let serverErrorMessage = serverError?["message"] as? String
+        return serverErrorMessage?.hasPrefix("RESET_PASSWORD_EXCEED_LIMIT") == true
     }
 }

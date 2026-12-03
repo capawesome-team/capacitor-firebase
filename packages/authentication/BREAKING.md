@@ -14,15 +14,77 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 ## Version 9.x.x
 
-### Error codes
+### `linkWithPhoneNumber` without a signed in user
 
-If the user cancels a sign-in or link flow, the promise now rejects with the new `ErrorCode.SignInCanceled` (`SIGN_IN_CANCELED`) error code on every platform and for every provider. This replaces the following error codes:
+On Android and iOS, `linkWithPhoneNumber` now rejects with `No user is signed in.` if no user is signed in on the native layer. No verification code is sent in this case.
 
-- On **Android**: `auth/web-context-canceled` (Apple, GitHub, Microsoft, Twitter, Yahoo and phone reCAPTCHA) and no error code (Facebook, Google, Play Games).
-- On **iOS**: `auth/popup-closed-by-user` (GitHub, Microsoft, Twitter, Yahoo and phone reCAPTCHA) and no error code (Apple, Facebook, Game Center, Google).
-- On **Web**: `auth/popup-closed-by-user`.
+Before, the call resolved and the code was sent. The error only came later, from `confirmVerificationCode` or the `phoneVerificationFailed` listener.
 
-On **iOS**, a Facebook sign-in that returns no token is no longer reported as canceled and now rejects with the error message `Facebook did not return a token.`
+If your app uses the `skipNativeAuth` configuration option, no user is signed in on the native layer. Start the verification with `signInWithPhoneNumber` instead.
+
+### `confirmVerificationCode` with more than one verification
+
+On Android and iOS, `confirmVerificationCode` now does what the call that started the verification asked for. A code from `signInWithPhoneNumber` signs in with the `skipNativeAuth` option of that call, and a code from `linkWithPhoneNumber` links. The plugin finds the verification by its `verificationId`.
+
+Before, it followed the last `signInWithPhoneNumber` or `linkWithPhoneNumber` call, also if that call started another verification or failed.
+
+On Android, a second call for the same phone number within the `timeout` of the first call starts no new verification, unless `resendCode` is set. The code then follows the first call.
+
+### `confirmVerificationCode` and the `skipNativeAuth` configuration option
+
+On Android and iOS, `confirmVerificationCode` now follows the `skipNativeAuth` configuration option for a `verificationId` that the plugin does not know. This is the case after an app restart, because the plugin does not keep a verification across a restart. So the code signs in, also if the verification was started with `linkWithPhoneNumber`, and the `skipNativeAuth` option of the call before the restart is not kept.
+
+Before, the confirm followed the last `signInWithPhoneNumber` or `linkWithPhoneNumber` call since the restart. Without such a call, the user was signed in on the native layer, also with `skipNativeAuth` set to `true`.
+
+### Error code for the password reset limit on iOS
+
+On iOS, `sendPasswordResetEmail` now rejects with the error code `auth/too-many-requests` when the limit for password reset emails is reached, as on Android and Web.
+
+Before, the error code was `auth/internal-error`.
+
+### `authDomain` configuration option
+
+The `authDomain` configuration option is now applied on Android and iOS. Before, the option was ignored and the default domain of the Firebase project was used.
+
+If your Capacitor configuration contains `authDomain`, the sign-in pages of the web based providers (for example GitHub, Microsoft, Twitter, Yahoo and OpenID Connect) now open on that domain. Check the value before you upgrade:
+
+- It must be the host name without a scheme, for example `auth.example.com`.
+- It must be an authorized domain of your Firebase project and be set up as a custom auth domain.
+
+Remove the option if you want to keep the default domain.
+
+### Canceled sign-in and link flows
+
+If the user cancels a sign-in or link flow, the call now rejects with the new error code `SIGN_IN_CANCELED` (`ErrorCode.SignInCanceled`) and the message `The user canceled the sign-in flow.` on every platform. Before, the error code and the message depended on the platform and the provider:
+
+| Platform | Provider                                                 | Error code before           |
+| -------- | -------------------------------------------------------- | --------------------------- |
+| Android  | Apple, GitHub, Microsoft, Twitter, Yahoo, OpenID Connect | `auth/web-context-canceled` |
+| Android  | Facebook, Google, Play Games                             | none                        |
+| iOS      | GitHub, Microsoft, Twitter, Yahoo, OpenID Connect        | `auth/popup-closed-by-user` |
+| iOS      | Apple, Facebook, Game Center, Google                     | none                        |
+| Web      | Every provider in popup mode                             | `auth/popup-closed-by-user` |
+
+```typescript
+try {
+  await FirebaseAuthentication.signInWithGithub();
+} catch (error) {
+  // Before on Android: 'auth/web-context-canceled'
+  // Before on iOS and Web: 'auth/popup-closed-by-user'
+  // Now on all platforms: 'SIGN_IN_CANCELED'
+  console.log(error.code);
+}
+```
+
+Check code that compares the error code or the error message of a canceled flow.
+
+The following changes belong to it:
+
+- On Android and iOS, the `phoneVerificationFailed` listener reports a closed reCAPTCHA page with the new code and message. Before, the code was `auth/web-context-canceled` on Android and `auth/popup-closed-by-user` on iOS.
+- On Android, `getPendingAuthResult` rejects with the new code and message if the pending flow was canceled.
+- On Web, the error of a canceled flow is no longer a `FirebaseError`.
+- On iOS, a Facebook sign-in that returns no token is no longer reported as canceled. It rejects with the message `Facebook did not return a token.`
+- On Android, a Google consent screen that could not be opened is no longer reported as canceled. It rejects with the error of the system.
 
 ## Version 8.x.x
 
