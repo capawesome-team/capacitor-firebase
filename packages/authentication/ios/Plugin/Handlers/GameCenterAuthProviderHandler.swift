@@ -32,34 +32,34 @@ class GameCenterAuthProviderHandler: NSObject {
             }
             if error != nil {
                 if isLink {
-                    self.pluginImplementation.handleFailedLink(message: nil, error: error)
+                    self.pluginImplementation.handleFailedLink(call, message: nil, error: error)
                 } else {
-                    self.pluginImplementation.handleFailedSignIn(message: nil, error: error)
+                    self.pluginImplementation.handleFailedSignIn(call, message: nil, error: error)
                 }
                 return
             }
             GameCenterAuthProvider.getCredential { (credential, error) in
                 if error != nil {
                     if isLink {
-                        self.pluginImplementation.handleFailedLink(message: nil, error: error)
+                        self.pluginImplementation.handleFailedLink(call, message: nil, error: error)
                     } else {
-                        self.pluginImplementation.handleFailedSignIn(message: nil, error: error)
+                        self.pluginImplementation.handleFailedSignIn(call, message: nil, error: error)
                     }
                     return
                 }
                 guard let credential = credential else {
                     if isLink {
-                        self.pluginImplementation.handleFailedLink(message: self.errorGetCredentialFailed, error: nil)
+                        self.pluginImplementation.handleFailedLink(call, message: self.errorGetCredentialFailed, error: nil)
                     } else {
-                        self.pluginImplementation.handleFailedSignIn(message: self.errorGetCredentialFailed, error: nil)
+                        self.pluginImplementation.handleFailedSignIn(call, message: self.errorGetCredentialFailed, error: nil)
                     }
                     return
                 }
                 if isLink == true {
-                    self.pluginImplementation.handleSuccessfulLink(credential: credential, idToken: nil, nonce: nil,
+                    self.pluginImplementation.handleSuccessfulLink(call, credential: credential, idToken: nil, nonce: nil,
                                                                    accessToken: nil, serverAuthCode: nil, displayName: nil, authorizationCode: nil)
                 } else {
-                    self.pluginImplementation.handleSuccessfulSignIn(credential: credential, idToken: nil, nonce: nil,
+                    self.pluginImplementation.handleSuccessfulSignIn(call, credential: credential, idToken: nil, nonce: nil,
                                                                      accessToken: nil, displayName: nil, authorizationCode: nil, serverAuthCode: nil)
                 }
             }

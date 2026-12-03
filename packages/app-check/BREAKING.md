@@ -4,10 +4,27 @@ This is a comprehensive list of the breaking changes introduced in the major ver
 
 ## Versions
 
+- [Version 9.x.x](#version-9xx)
 - [Version 8.x.x](#version-8xx)
 - [Version 7.x.x](#version-7xx)
 - [Version 6.x.x](#version-6xx)
 - [Version 5.x.x](#version-5xx)
+
+## Version 9.x.x
+
+### App Check provider on iOS
+
+On iOS, the plugin now uses the provider that `initialize(...)` selects: App Attest by default and the debug provider if `debugToken` is set. Before, `initialize(...)` had no effect on the provider and DeviceCheck was used on a device.
+
+What you need to do:
+
+- **Set up App Attest.** Register your app with the App Attest provider in the Firebase console and add the App Attest capability to your app (see [Installation](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/app-check#ios)). DeviceCheck is no longer used.
+- **Call `initialize(...)` at app start, before any other Firebase call.** Until then, no App Check token is available, as on Android. `getToken(...)` rejects with `App Check has not been initialized.` and the other Firebase products send their requests without a valid App Check token.
+- **Set `debugToken` on a simulator.** Without it, App Attest is used, which is not supported on a simulator (see [Testing](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/app-check#testing)).
+- **Remove your own provider factory.** If your app calls `AppCheck.setAppCheckProviderFactory(...)` in its native code, remove this call. The plugin now sets its own provider factory.
+- **Install the provider factory if you configure Firebase yourself.** If your app calls `FirebaseApp.configure()` in its native code, call `FirebaseAppCheckPlugin.installProviderFactory()` right before it (see [Installation](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/app-check#ios)). Otherwise, `initialize(...)` rejects.
+
+The `CustomAppCheckProviderFactory` class is no longer public.
 
 ## Version 8.x.x
 
