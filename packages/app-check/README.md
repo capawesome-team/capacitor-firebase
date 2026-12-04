@@ -381,6 +381,7 @@ Callback to receive the token change event.
 
 Follow these steps to test your implementation on a real device:
 
+1. Set the `debugToken` option of the `initialize(...)` method to `true`.
 1. Start your app on the Android device.
 1. Run the following command to grab your temporary secret from the android logs:
 
