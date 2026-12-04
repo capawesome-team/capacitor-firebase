@@ -19,9 +19,13 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 ### CocoaPods
 
-This plugin no longer supports CocoaPods, because Firebase no longer publishes its Apple SDKs to CocoaPods as of version 13. If your app uses CocoaPods, [move it to Swift Package Manager](https://capacitorjs.com/docs/ios/spm) before you update. Then follow the [Swift Package Manager](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/analytics#swift-package-manager) section of the installation.
+This plugin no longer supports CocoaPods, because Firebase no longer publishes its Apple SDKs to CocoaPods as of version 13. If your app uses CocoaPods, [move it to Swift Package Manager](https://capacitorjs.com/docs/ios/spm) before you update.
 
 If your `Podfile` has the `CapacitorFirebaseAnalytics/AnalyticsWithoutAdIdSupport` pod, enable the `AnalyticsWithoutAdIdSupport` package trait instead, see [Disable IDFA collection](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/analytics#disable-idfa-collection). The `CapacitorFirebaseAnalytics/Analytics` pod needs no replacement.
+
+### `symlink` package option
+
+Remove the `symlink` option for `@capacitor-firebase/analytics` from `experimental.ios.spm.packageOptions` in your Capacitor configuration. The plugin does not need it, and with the Capacitor CLI 9.0.0 the option stops the iOS build.
 
 ### Variables
 
@@ -36,6 +40,10 @@ The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure you
 ### iOS Dependencies
 
 The Firebase iOS SDK has been updated to version `13.2.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
+
+### Screen class on iOS
+
+In a Capacitor 9 app, the Firebase SDK records a new screen class for the screen of the app on iOS. Before, it was `CAPBridgeViewController`. Now it is the name of the SwiftUI hosting controller of the app, which starts with `_TtGC7SwiftUI19UIHostingController`. This comes from the new entry point of Capacitor 9. You see it in `screen_view` events, unless you set the `screenClassOverride` option of `setCurrentScreen(...)`.
 
 ## Version 8.x.x
 

@@ -82,28 +82,6 @@ This can be useful if you encounter dependency conflicts with other plugins in y
 
 This plugin supports [Swift Package Manager](https://capacitorjs.com/docs/ios/spm) only. CocoaPods is not supported.
 
-#### Swift Package Manager
-
-Add the following to your `capacitor.config.json` (or `capacitor.config.ts`) to avoid a [SwiftPM package identity collision](https://github.com/capawesome-team/capacitor-firebase/issues/959):
-
-```json
-{
-  "experimental": {
-    "ios": {
-      "spm": {
-        "packageOptions": {
-          "@capacitor-firebase/analytics": {
-            "symlink": true
-          }
-        }
-      }
-    }
-  }
-}
-```
-
-**Attention**: SPM `packageOptions` support requires Capacitor CLI **8.4.0+**.
-
 #### Disable Analytics data collection
 
 See [Disable Analytics data collection](https://firebase.google.com/docs/analytics/configure-data-collection?platform=ios#disable_data_collection) if you want to disable Analytics data collection.
@@ -126,8 +104,6 @@ If you want to disable IDFA collection, enable the `AnalyticsWithoutAdIdSupport`
   }
 }
 ```
-
-**Note**: SPM trait support requires Capacitor CLI **8.3.0+** and Xcode **16.3+** (Swift 6.1+).
 
 ## Configuration
 

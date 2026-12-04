@@ -17,7 +17,11 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 ### CocoaPods
 
-This plugin no longer supports CocoaPods, because Firebase no longer publishes its Apple SDKs to CocoaPods as of version 13. If your app uses CocoaPods, [move it to Swift Package Manager](https://capacitorjs.com/docs/ios/spm) before you update. Then follow the [Swift Package Manager](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/firestore#swift-package-manager) section of the installation.
+This plugin no longer supports CocoaPods, because Firebase no longer publishes its Apple SDKs to CocoaPods as of version 13. If your app uses CocoaPods, [move it to Swift Package Manager](https://capacitorjs.com/docs/ios/spm) before you update.
+
+### `symlink` package option
+
+Remove the `symlink` option for `@capacitor-firebase/firestore` from `experimental.ios.spm.packageOptions` in your Capacitor configuration. The plugin does not need it, and with the Capacitor CLI 9.0.0 the option stops the iOS build.
 
 ### Variables
 
@@ -28,6 +32,8 @@ See the [release notes](https://firebase.google.com/support/release-notes/androi
 ### Peer Dependencies
 
 The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure your project uses a compatible version of `firebase` before upgrading. This version of `firebase` needs Node.js 24.12 or later. See the [release notes](https://firebase.google.com/support/release-notes/js) for the changes of the SDK.
+
+If your app imports from `firebase/firestore` and the type check fails with `Cannot find namespace 'Temporal'`, set `skipLibCheck` to `true` in your `tsconfig.json`. With TypeScript 6.0 or later, you can add `esnext.temporal` to `lib` instead.
 
 ### iOS Dependencies
 

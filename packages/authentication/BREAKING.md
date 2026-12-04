@@ -20,9 +20,13 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 ### CocoaPods
 
-This plugin no longer supports CocoaPods, because Firebase no longer publishes its Apple SDKs to CocoaPods as of version 13. If your app uses CocoaPods, [move it to Swift Package Manager](https://capacitorjs.com/docs/ios/spm) before you update. Then follow the [Swift Package Manager](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/authentication#swift-package-manager) section of the installation.
+This plugin no longer supports CocoaPods, because Firebase no longer publishes its Apple SDKs to CocoaPods as of version 13. If your app uses CocoaPods, [move it to Swift Package Manager](https://capacitorjs.com/docs/ios/spm) before you update.
 
 For each of the pods `CapacitorFirebaseAuthentication/Google` and `CapacitorFirebaseAuthentication/Facebook` in your `Podfile`, enable the package trait with the same name (`Google`, `Facebook`), see [Google and Facebook SDK with Swift Package Manager](#google-and-facebook-sdk-with-swift-package-manager).
+
+### `symlink` package option
+
+Remove the `symlink` option for `@capacitor-firebase/authentication` from `experimental.ios.spm.packageOptions` in your Capacitor configuration. The plugin does not need it, and with the Capacitor CLI 9.0.0 the option stops the iOS build.
 
 ### Variables
 
@@ -136,7 +140,7 @@ If your app uses `signInWithGoogle`, `linkWithGoogle`, `signInWithFacebook` or `
 }
 ```
 
-The example includes both SDKs. List only the traits that you need. Package traits require Capacitor CLI **8.3.0+**, Xcode **16.3+** and the `swiftToolsVersion` from the example. Run `npx cap sync` after the change.
+The example includes both SDKs. List only the traits that you need. Package traits require the `swiftToolsVersion` from the example. Run `npx cap sync` after the change.
 
 Without the trait, the method rejects with an error that says the SDK is not included in this build. If your `AppDelegate.swift` imports the Facebook SDK, as described in the setup guide, the build fails instead until you enable the `Facebook` trait.
 
