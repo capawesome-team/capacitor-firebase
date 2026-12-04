@@ -84,9 +84,14 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
     private var config = FirebaseAuthenticationConfig()
     private var implementation: FirebaseAuthentication?
 
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
     override public func load() {
         self.config = firebaseAuthenticationConfig()
         self.implementation = FirebaseAuthentication(plugin: self, config: config)
+        NotificationCenter.default.addObserver(self, selector: #selector(self.didOpenUrl(notification:)), name: .capacitorOpenURL, object: nil)
     }
 
     @objc public func notifyAuthStateChangeListeners(_ event: AuthStateChangeEvent) {
@@ -769,6 +774,13 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
         } catch {
             rejectCall(call, error)
         }
+    }
+
+    @objc private func didOpenUrl(notification: NSNotification) {
+        guard let object = notification.object as? [String: Any], let url = object["url"] as? URL else {
+            return
+        }
+        implementation?.handleUrlOpened(url)
     }
 
     private func firebaseAuthenticationConfig() -> FirebaseAuthenticationConfig {
