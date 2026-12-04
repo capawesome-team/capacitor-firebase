@@ -28,11 +28,7 @@ public class InitializeOptions {
             return true;
         }
         String debugTokenString = call.getString("debugToken", "");
-        if (debugTokenString != null && !debugTokenString.isEmpty()) {
-            return true;
-        }
-        Boolean debug = call.getBoolean("debug", false);
-        return Boolean.TRUE.equals(debug);
+        return debugTokenString != null && !debugTokenString.isEmpty();
     }
 
     private static boolean getIsTokenAutoRefreshEnabledFromCall(@NonNull PluginCall call) {

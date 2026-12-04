@@ -49,6 +49,10 @@ What you need to do:
 
 The `CustomAppCheckProviderFactory` class is no longer public.
 
+### `debug` option
+
+The deprecated `debug` option of the `initialize(...)` method has been removed. Use the `debugToken` option instead. Otherwise, the debug provider is no longer used.
+
 ## Version 8.x.x
 
 ### Capacitor 8
