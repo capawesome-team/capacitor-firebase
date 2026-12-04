@@ -148,6 +148,14 @@ import AppTrackingTransparency
         completion(result, nil)
     }
 
+    @objc public func handleUrlOpened(_ url: URL) {
+        guard FirebaseApp.app() != nil else {
+            return
+        }
+        // Firebase does not see URLs that reach the SwiftUI `.onOpenURL` of the app.
+        _ = Auth.auth().canHandle(url)
+    }
+
     @objc public func isSignInWithEmailLink(_ options: IsSignInWithEmailLinkOptions, completion: @escaping (Result?, Error?) -> Void) {
         let emailLink = options.emailLink
 

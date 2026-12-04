@@ -97,7 +97,7 @@ Add the following to your `capacitor.config.json` (or `capacitor.config.ts`) to 
 }
 ```
 
-**Attention**: SPM `packageOptions` support requires Capacitor CLI **8.4.0+**.
+**Attention**: The `symlink` option does not work with the Capacitor CLI 9.0.0, see [ionic-team/capacitor#8769](https://github.com/ionic-team/capacitor/issues/8769). Until a fixed version of the Capacitor CLI is available, the iOS build of an app with this plugin fails.
 
 #### Capabilities
 

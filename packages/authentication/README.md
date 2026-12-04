@@ -61,27 +61,6 @@ The plugin only needs the `firebase` package on the Web. If your app only runs o
 
 Add Firebase to your project if you haven't already ([Android](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-setup.md#android) / [iOS](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-setup.md#ios) / [Web](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-setup.md#web)).
 
-On **iOS**, verify that this function is included in your app's `AppDelegate.swift`:
-
-```swift
-func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
-  return ApplicationDelegateProxy.shared.application(app, open: url, options: options)
-}
-```
-
-**Attention**: If you use this plugin on **iOS** in combination with `@capacitor-firebase/messaging`, then add the following to your app's `AppDelegate.swift`:
-
-```diff
-+ import FirebaseAuth
-
-func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey : Any] = [:]) -> Bool {
-+    if Auth.auth().canHandle(url) {
-+      return true
-+    }
-    return ApplicationDelegateProxy.shared.application(app, open: url, options: options)
-}
-```
-
 The further installation steps depend on the selected authentication method:
 
 - [Apple Sign-In](https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/authentication/docs/setup-apple.md)
@@ -104,33 +83,38 @@ The further installation steps depend on the selected authentication method:
 These SDKs can initialize on their own and collect various data.
 For more information, see [Third-Party SDKs](https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/authentication/docs/third-party-sdks.md).
 
+### Android
+
+#### Variables
+
+If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
+
+- `$firebaseAuthVersion` version of `com.google.firebase:firebase-auth` (default: `25.0.0`)
+- `$playServicesAuthVersion` version of `com.google.android.gms:play-services-auth` (default: `20.7.0`)
+- `$androidxCredentialsVersion` version of `androidx.credentials:credentials` (default: `1.2.0-rc01`)
+- `$androidxCredentialsPlayServicesAuthVersion` version of `androidx.credentials:credentials-play-services-auth` (default: `1.2.0-rc01`)
+- `$librariesIdentityGoogleidVersion` version of `com.google.android.libraries.identity.googleid:googleid` (default: `1.1.0`)
+- `$facebookLoginVersion` version of `com.facebook.android:facebook-login` (default: `18.1.3`)
+
+This can be useful if you encounter dependency conflicts with other plugins in your project.
+
+#### Permissions
+
+If you use the `useEmulator(...)` method, your app needs the `ACCESS_LOCAL_NETWORK` permission on Android 17 (API level 37) and later. This also applies to the address `10.0.2.2` of an Android emulator device. Add the permission to the manifest of your debug builds, for example `android/app/src/debug/AndroidManifest.xml`:
+
+```xml
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+</manifest>
+```
+
+Then grant the permission, for example with `adb shell pm grant <your-app-id> android.permission.ACCESS_LOCAL_NETWORK`. See [Accessing Devices on the Local Network](https://capacitorjs.com/docs/android/configuration#accessing-devices-on-the-local-network) for other ways to grant it. Without the permission, the calls to the emulator time out.
+
 ### iOS
 
 This plugin supports [Swift Package Manager](https://capacitorjs.com/docs/ios/spm) only. CocoaPods is not supported.
 
-#### Swift Package Manager
-
-Add the following to your `capacitor.config.json` (or `capacitor.config.ts`) to avoid a [SwiftPM package identity collision](https://github.com/capawesome-team/capacitor-firebase/issues/959):
-
-```json
-{
-  "experimental": {
-    "ios": {
-      "spm": {
-        "packageOptions": {
-          "@capacitor-firebase/authentication": {
-            "symlink": true
-          }
-        }
-      }
-    }
-  }
-}
-```
-
-**Attention**: SPM `packageOptions` support requires Capacitor CLI **8.4.0+**.
-
-##### Package traits
+#### Package traits
 
 The GoogleSignIn and Facebook SDKs are optional and are not included by default. If you use these providers, enable the `Google` or the `Facebook` package trait so that the SDK is linked into your app:
 
@@ -152,8 +136,6 @@ The GoogleSignIn and Facebook SDKs are optional and are not included by default.
 The example above includes both SDKs. List only the traits that you need. Run `npx cap sync` after the change.
 
 Calling a sign-in method of a provider whose SDK is not included rejects with an error.
-
-**Attention**: SPM trait support requires Capacitor CLI **8.3.0+** and Xcode **16.3+** (Swift 6.1+).
 
 ## Configuration
 
@@ -606,7 +588,7 @@ const deleteUser = async () => {
 
 ### Use the Firebase Emulator
 
-Connect the plugin to a local [Firebase Emulator](https://firebase.google.com/docs/emulator-suite) instance during development:
+Connect the plugin to a local [Firebase Emulator](https://firebase.google.com/docs/emulator-suite) instance during development. On Android 17 and later, your app also needs the [local network permission](#permissions):
 
 ```typescript
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
