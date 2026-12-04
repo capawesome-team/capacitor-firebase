@@ -53,6 +53,10 @@ What you need to do:
 
 The `CustomAppCheckProviderFactory` class is no longer public.
 
+### `debug` option
+
+The deprecated `debug` option of the `initialize(...)` method has been removed. Replace `debug: true` with `debugToken: true`. Otherwise, the plugin no longer uses the debug provider, and App Check fails on emulators and simulators.
+
 ## Version 8.x.x
 
 ### Capacitor 8

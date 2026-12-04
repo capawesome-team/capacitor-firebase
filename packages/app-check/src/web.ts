@@ -63,8 +63,6 @@ export class FirebaseAppCheckWeb
   public async initialize(options?: InitializeOptions): Promise<void> {
     if (options?.debugToken) {
       self.FIREBASE_APPCHECK_DEBUG_TOKEN = options.debugToken;
-    } else if (options?.debug) {
-      self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
     }
     let provider = options?.provider;
     if (!provider) {

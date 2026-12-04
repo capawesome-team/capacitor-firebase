@@ -18,7 +18,7 @@ import Capacitor
         if let debugTokenString = debugToken as? String, !debugTokenString.isEmpty {
             return true
         }
-        return call.getBool("debug", false)
+        return false
     }
 
     private static func getIsTokenAutoRefreshEnabledFromCall(_ call: CAPPluginCall) -> Bool {
