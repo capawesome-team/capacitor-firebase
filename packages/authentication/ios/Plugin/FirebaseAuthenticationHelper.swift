@@ -265,6 +265,7 @@ public class FirebaseAuthenticationHelper {
             AuthErrorCode.webNetworkRequestFailed.rawValue: "network-request-failed",
             AuthErrorCode.webInternalError.rawValue: "internal-error",
             AuthErrorCode.nullUser.rawValue: "null-user",
+            AuthErrorCode.passwordDoesNotMeetRequirements.rawValue: "password-does-not-meet-requirements",
             AuthErrorCode.keychainError.rawValue: "keychain-error",
             AuthErrorCode.internalError.rawValue: "internal-error",
             AuthErrorCode.malformedJWT.rawValue: "malformed-jwt"

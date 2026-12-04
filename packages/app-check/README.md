@@ -66,8 +66,8 @@ See [Set up your Firebase project](https://firebase.google.com/docs/app-check/an
 
 If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
 
-- `$firebaseAppCheckPlayIntegrityVersion` version of `com.google.firebase:firebase-appcheck-playintegrity` (default: `19.0.1`)
-- `$firebaseAppCheckDebugVersion` version of `com.google.firebase:firebase-appcheck-debug` (default: `19.0.1`)
+- `$firebaseAppCheckPlayIntegrityVersion` version of `com.google.firebase:firebase-appcheck-playintegrity` (default: `20.1.0`)
+- `$firebaseAppCheckDebugVersion` version of `com.google.firebase:firebase-appcheck-debug` (default: `20.1.0`)
 
 This can be useful if you encounter dependency conflicts with other plugins in your project.
 
@@ -389,11 +389,10 @@ Follow these steps to test your implementation on a real device:
 adb logcat | grep DebugAppCheckProvider
 ```
 
-The output should look like this:
+The output should start like this:
 
 ```
-D DebugAppCheckProvider: Enter this debug secret into the allow list in
-the Firebase Console for your project: XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX
+D DebugAppCheckProvider: Firebase App Check debug token: XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX
 ```
 
 1. Next, open the [App Check project](https://console.firebase.google.com/u/0/project/_/appcheck/apps) in the Firebase Console and select Manage debug tokens from the overflow menu of your app. Then, register the debug secret from the output.

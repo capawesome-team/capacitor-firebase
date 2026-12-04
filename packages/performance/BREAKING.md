@@ -21,6 +21,20 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 This plugin no longer supports CocoaPods, because Firebase no longer publishes its Apple SDKs to CocoaPods as of version 13. If your app uses CocoaPods, [move it to Swift Package Manager](https://capacitorjs.com/docs/ios/spm) before you update. Then follow the [Swift Package Manager](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/performance#swift-package-manager) section of the installation.
 
+### Variables
+
+- On Android, the `firebasePerfVersion` variable has been updated to `23.0.1`.
+
+See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
+
+### Peer Dependencies
+
+The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure your project uses a compatible version of `firebase` before upgrading. This version of `firebase` needs Node.js 24.12 or later. See the [release notes](https://firebase.google.com/support/release-notes/js) for the changes of the SDK.
+
+### iOS Dependencies
+
+The Firebase iOS SDK has been updated to version `13.2.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
+
 ### Invalid trace names
 
 On Android and iOS, `startTrace` now rejects a trace name that is empty, longer than 100 characters or starts with an underscore. Whitespace at both ends does not count. The error message is `traceName is invalid.`

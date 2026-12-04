@@ -24,6 +24,20 @@ This plugin no longer supports CocoaPods, because Firebase no longer publishes i
 
 For each of the pods `CapacitorFirebaseAuthentication/Google` and `CapacitorFirebaseAuthentication/Facebook` in your `Podfile`, enable the package trait with the same name (`Google`, `Facebook`), see [Google and Facebook SDK with Swift Package Manager](#google-and-facebook-sdk-with-swift-package-manager).
 
+### Variables
+
+- On Android, the `firebaseAuthVersion` variable has been updated to `25.0.0`.
+
+See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
+
+### Peer Dependencies
+
+The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure your project uses a compatible version of `firebase` before upgrading. This version of `firebase` needs Node.js 24.12 or later. See the [release notes](https://firebase.google.com/support/release-notes/js) for the changes of the SDK.
+
+### iOS Dependencies
+
+The Firebase iOS SDK has been updated to version `13.2.0`. The Google Sign-In SDK has been updated to version `10.1.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
+
 ### `linkWithPhoneNumber` without a signed in user
 
 On Android and iOS, `linkWithPhoneNumber` now rejects with `No user is signed in.` if no user is signed in on the native layer. No verification code is sent in this case.
@@ -51,6 +65,10 @@ Before, the confirm followed the last `signInWithPhoneNumber` or `linkWithPhoneN
 On iOS, `sendPasswordResetEmail` now rejects with the error code `auth/too-many-requests` when the limit for password reset emails is reached, as on Android and Web.
 
 Before, the error code was `auth/internal-error`.
+
+### Error code for the password policy
+
+On Android and iOS, a call that sets a password, for example `createUserWithEmailAndPassword` or `updatePassword`, now rejects with the error code `auth/password-does-not-meet-requirements` if the password does not meet the password policy of your Firebase project. The Web has always returned this code. Before, neither Android nor iOS returned it. On Android, the error message changed as well.
 
 ### `authDomain` configuration option
 

@@ -67,7 +67,7 @@ Add Firebase to your project if you haven't already ([Android](https://github.co
 
 If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
 
-- `$firebaseFirestoreVersion` version of `com.google.firebase:firebase-firestore` (default: `26.0.2`)
+- `$firebaseFirestoreVersion` version of `com.google.firebase:firebase-firestore` (default: `27.2.0`)
 
 This can be useful if you encounter dependency conflicts with other plugins in your project.
 

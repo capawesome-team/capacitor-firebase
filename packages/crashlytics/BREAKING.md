@@ -23,6 +23,16 @@ This plugin no longer supports CocoaPods, because Firebase no longer publishes i
 
 The run script for the dSYM upload is different with Swift Package Manager. Replace the script and its input files in your Xcode project, see [dSYM Upload](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/crashlytics#dsym-upload).
 
+### Variables
+
+- On Android, the `firebaseCrashlyticsVersion` variable has been updated to `21.0.1`.
+
+See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
+
+### iOS Dependencies
+
+The Firebase iOS SDK has been updated to version `13.2.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
+
 ### Values of custom keys
 
 On Android and iOS, `setCustomKey` now checks the `value` in the same way:

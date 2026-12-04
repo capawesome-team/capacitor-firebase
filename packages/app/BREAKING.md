@@ -21,6 +21,20 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 This plugin no longer supports CocoaPods, because Firebase no longer publishes its Apple SDKs to CocoaPods as of version 13. If your app uses CocoaPods, [move it to Swift Package Manager](https://capacitorjs.com/docs/ios/spm) before you update. Then follow the [Swift Package Manager](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/app#swift-package-manager) section of the installation.
 
+### Variables
+
+- On Android, the `firebaseCommonVersion` variable has been updated to `23.0.0`.
+
+See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
+
+### Peer Dependencies
+
+The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure your project uses a compatible version of `firebase` before upgrading. This version of `firebase` needs Node.js 24.12 or later. See the [release notes](https://firebase.google.com/support/release-notes/js) for the changes of the SDK.
+
+### iOS Dependencies
+
+The Firebase iOS SDK has been updated to version `13.2.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
+
 ### No default app on iOS
 
 On iOS, `getName` and `getOptions` now reject when there is no default app. The error message is `The default app has not been initialized.` Before, `getName` returned an empty name and `getOptions` returned empty strings. Android and Web have always rejected in this case.
