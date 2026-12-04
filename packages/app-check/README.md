@@ -97,6 +97,8 @@ Add the following to your `capacitor.config.json` (or `capacitor.config.ts`) to 
 }
 ```
 
+**Attention**: The `symlink` option does not work with the Capacitor CLI 9.0.0, see [ionic-team/capacitor#8769](https://github.com/ionic-team/capacitor/issues/8769). Until a fixed version of the Capacitor CLI is available, the iOS build of an app with this plugin fails.
+
 #### Capabilities
 
 In Xcode, add the **App Attest** capability to your app. Then set the App Attest environment in your `.entitlements` file to `production`.

@@ -68,29 +68,21 @@ If needed, you can define the following project variable in your app’s `variab
 
 This can be useful if you encounter dependency conflicts with other plugins in your project.
 
+#### Permissions
+
+If you use the `useEmulator(...)` method, your app needs the `ACCESS_LOCAL_NETWORK` permission on Android 17 (API level 37) and later. This also applies to the address `10.0.2.2` of an Android emulator device. Add the permission to the manifest of your debug builds, for example `android/app/src/debug/AndroidManifest.xml`:
+
+```xml
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+</manifest>
+```
+
+Then grant the permission, for example with `adb shell pm grant <your-app-id> android.permission.ACCESS_LOCAL_NETWORK`. See [Accessing Devices on the Local Network](https://capacitorjs.com/docs/android/configuration#accessing-devices-on-the-local-network) for other ways to grant it. Without the permission, the calls to the emulator time out.
+
 ### iOS
 
 This plugin supports [Swift Package Manager](https://capacitorjs.com/docs/ios/spm) only. CocoaPods is not supported.
-
-#### Swift Package Manager
-
-Add the following to your `capacitor.config.json` (or `capacitor.config.ts`) to avoid a [SwiftPM package identity collision](https://github.com/capawesome-team/capacitor-firebase/issues/959):
-
-```json
-{
-  "experimental": {
-    "ios": {
-      "spm": {
-        "packageOptions": {
-          "@capacitor-firebase/storage": {
-            "symlink": true
-          }
-        }
-      }
-    }
-  }
-}
-```
 
 ## Configuration
 
@@ -257,7 +249,7 @@ const deleteFile = async () => {
 
 ### Use the Cloud Storage emulator
 
-During development, you can instrument your app to talk to the local Cloud Storage emulator. When using an Android emulator device, `10.0.2.2` is the special IP address to connect to the `localhost` of the host computer. Note that on Android, the cleartext traffic must be allowed, which is not intended for use in production:
+During development, you can instrument your app to talk to the local Cloud Storage emulator. When using an Android emulator device, `10.0.2.2` is the special IP address to connect to the `localhost` of the host computer. Note that on Android, the cleartext traffic must be allowed, which is not intended for use in production. On Android 17 and later, your app also needs the [local network permission](#permissions):
 
 ```typescript
 import { FirebaseStorage } from '@capacitor-firebase/storage';
@@ -645,7 +637,7 @@ You can set metadata for a file when uploading it using the `metadata` option or
 
 ### Can I test against the Cloud Storage emulator?
 
-Yes, use the `useEmulator(...)` method to instrument your app to talk to the local Cloud Storage emulator, as shown in the [usage example](#use-the-cloud-storage-emulator) above. When testing on an Android emulator device, use `10.0.2.2` as the host to reach the `localhost` of the host computer. Keep in mind that on Android, the cleartext traffic must be allowed for this, which is not intended for use in production. On a real iOS device, calls reject with an `unauthenticated` error if a user is signed in and the emulator is reached over HTTP at a host other than `localhost`. Use the simulator or HTTPS in this case.
+Yes, use the `useEmulator(...)` method to instrument your app to talk to the local Cloud Storage emulator, as shown in the [usage example](#use-the-cloud-storage-emulator) above. When testing on an Android emulator device, use `10.0.2.2` as the host to reach the `localhost` of the host computer. Keep in mind that on Android, the cleartext traffic must be allowed for this, which is not intended for use in production. On Android 17 and later, your app also needs the [local network permission](#permissions). On a real iOS device, calls reject with an `unauthenticated` error if a user is signed in and the emulator is reached over HTTP at a host other than `localhost`. Use the simulator or HTTPS in this case.
 
 ## Related Plugins
 

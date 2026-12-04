@@ -21,6 +21,10 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 This plugin no longer supports CocoaPods, because Firebase no longer publishes its Apple SDKs to CocoaPods as of version 13. If your app uses CocoaPods, [move it to Swift Package Manager](https://capacitorjs.com/docs/ios/spm) before you update. Then follow the [Swift Package Manager](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/app#swift-package-manager) section of the installation.
 
+### `symlink` package option
+
+An app that uses this plugin together with the `@capacitor/app` plugin needs the `symlink` package option on iOS. The option does not work with the Capacitor CLI 9.0.0, see [ionic-team/capacitor#8769](https://github.com/ionic-team/capacitor/issues/8769). Wait for a fixed version of the Capacitor CLI before you update such an app.
+
 ### Variables
 
 - On Android, the `firebaseCommonVersion` variable has been updated to `23.0.0`.
