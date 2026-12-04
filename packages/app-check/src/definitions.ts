@@ -97,7 +97,7 @@ export interface InitializeOptions {
   /**
    * If `true`, the debug provider is used.
    *
-   * On **Web**, you can also set a predefined debug token string instead of `true`. On Android and iOS, see the links below to set a predefined debug token.
+   * On **Web**, you can also set a predefined debug token string instead of `true`. On Android and iOS, you have to use environment variables for this.
    *
    * ⚠️ **Attention**: The debug provider allows access to your Firebase resources from unverified devices.
    * Don't use the debug provider in production builds of your app, and don't share your debug builds with untrusted parties.
