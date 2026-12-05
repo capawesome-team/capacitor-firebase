@@ -2634,6 +2634,29 @@ const signInWithGoogle = async () => {
 };
 ```
 
+### How can I detect that no credential is available for the Google sign-in on Android?
+
+On Android, `signInWithGoogle` and `linkWithGoogle` use Credential Manager by default. If Credential Manager reports that no credential is available, the call rejects with the error code `NO_CREDENTIAL_AVAILABLE`. Credential Manager can report other failures this way as well, for example a setup mistake. So the error message stays the one of Credential Manager, because it names the cause.
+
+```typescript
+import {
+  ErrorCode,
+  FirebaseAuthentication,
+} from '@capacitor-firebase/authentication';
+
+const signInWithGoogle = async () => {
+  try {
+    await FirebaseAuthentication.signInWithGoogle();
+  } catch (error) {
+    if (error.code === ErrorCode.NoCredentialAvailable) {
+      // Offer another sign-in method.
+      return;
+    }
+    throw error;
+  }
+};
+```
+
 ### Can I use more than one Firebase project in my app?
 
 Yes. Initialize another app with the `initializeApp(...)` method of the Firebase App plugin and pass its name as `appName` to the methods that support it. See [Use another Firebase project](#use-another-firebase-project) for an example. The sign-in and link methods of the providers and of phone numbers always use the default app.
