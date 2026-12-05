@@ -23,7 +23,7 @@ This plugin no longer supports CocoaPods, because Firebase no longer publishes i
 
 ### `symlink` package option
 
-An app that uses this plugin together with the `@capacitor/app` plugin needs the `symlink` package option on iOS. The option does not work with the Capacitor CLI 9.0.0, see [ionic-team/capacitor#8769](https://github.com/ionic-team/capacitor/issues/8769). Wait for a fixed version of the Capacitor CLI before you update such an app.
+An app that uses this plugin together with the `@capacitor/app` plugin needs the `symlink` package option on iOS. The option needs version 9.1.0 or later of the Capacitor CLI (`@capacitor/cli`). With version 9.0.0, the iOS build fails, see [ionic-team/capacitor#8769](https://github.com/ionic-team/capacitor/issues/8769).
 
 ### Variables
 
