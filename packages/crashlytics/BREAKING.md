@@ -33,6 +33,10 @@ Remove the `symlink` option for `@capacitor-firebase/crashlytics` from `experime
 
 See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
 
+### Peer Dependencies
+
+The plugin now has the `firebase` peer dependency in version `^13.4.0`, because `recordException(...)` and `log(...)` are now available on the Web. Install the `firebase` package next to the plugin. Without it, the build of your app fails. If your app only runs on Android and iOS, you can [tell your bundler to skip the package](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-js-sdk.md#apps-that-only-run-on-android-and-ios) instead. This version of `firebase` needs Node.js 24.12 or later.
+
 ### iOS Dependencies
 
 The Firebase iOS SDK has been updated to version `13.2.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
@@ -63,6 +67,24 @@ On iOS, the check is now as strict as on Android. These values were stored befor
 - a whole number outside the 32 bit range for the `type` `int`
 
 On Android, a `value` of `null` is now always rejected with `value must be provided.`, as on iOS.
+
+### `recordException` and `log` on the Web
+
+On the Web, `recordException(...)` and `log(...)` no longer reject with `Not implemented on web.`. They now send data to Firebase Crashlytics. With the first call, Firebase also starts to report uncaught errors and unhandled promise rejections of your app on its own. See [Web](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/crashlytics#web) for the setup. If your app does not initialize Firebase on the Web, the two methods still reject, but now with the Firebase error code `app/no-app`.
+
+If your app must not report on the Web, do not call the two methods there:
+
+```typescript
+import { Capacitor } from '@capacitor/core';
+import { FirebaseCrashlytics } from '@capacitor-firebase/crashlytics';
+
+const log = async (message: string) => {
+  if (Capacitor.getPlatform() === 'web') {
+    return;
+  }
+  await FirebaseCrashlytics.log({ message });
+};
+```
 
 ## Version 8.x.x
 

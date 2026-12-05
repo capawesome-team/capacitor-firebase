@@ -26,7 +26,7 @@ export interface FirebaseCrashlyticsPlugin {
   /**
    * Adds a custom log message that is sent with your crash data to give yourself more context for the events leading up to a crash.
    *
-   * Only available for Android and iOS.
+   * On Web, the message is sent as its own log entry. The Web support is experimental.
    *
    * @since 0.1.0
    */
@@ -77,7 +77,7 @@ export interface FirebaseCrashlyticsPlugin {
   /**
    * Records a non-fatal report to send to Crashlytics.
    *
-   * Only available for Android and iOS.
+   * The Web support is experimental.
    *
    * @since 0.1.0
    */
@@ -221,6 +221,14 @@ export interface CustomKeyAndValue {
  */
 export interface StackFrame {
   lineNumber?: number;
+  /**
+   * The column number of the frame.
+   *
+   * Only available for Web.
+   *
+   * @since 9.0.0
+   */
+  columnNumber?: number;
   fileName?: string;
   functionName?: string;
 }

@@ -70,6 +70,7 @@
     "@capacitor/ios": "9.0.0",
     "@ionic/eslint-config": "0.4.0",
     "eslint": "8.57.0",
+    "firebase": "13.4.0",
     "prettier-plugin-java": "2.9.7",
     "rimraf": "6.1.2",
     "rollup": "4.62.3",
@@ -77,7 +78,13 @@
     "typescript": "5.9.3"
   },
   "peerDependencies": {
-    "@capacitor/core": ">=9.0.0"
+    "@capacitor/core": ">=9.0.0",
+    "firebase": "^13.4.0"
+  },
+  "peerDependenciesMeta": {
+    "firebase": {
+      "optional": true
+    }
   },
   "eslintConfig": {
     "extends": "@ionic/eslint-config/recommended"
