@@ -64,6 +64,14 @@ On Android and iOS, `confirmVerificationCode` now follows the `skipNativeAuth` c
 
 Before, the confirm followed the last `signInWithPhoneNumber` or `linkWithPhoneNumber` call since the restart. Without such a call, the user was signed in on the native layer, also with `skipNativeAuth` set to `true`.
 
+### `skipNativeAuth` with web page providers and Game Center on iOS
+
+On iOS, `signInWithGithub`, `signInWithMicrosoft`, `signInWithOpenIdConnect`, `signInWithTwitter`, `signInWithYahoo` and `signInWithGameCenter` no longer follow the `skipNativeAuth` option. They now always sign the user in on the native layer, as the web page providers already do on Android.
+
+Before, such a call with `skipNativeAuth` resolved without a user. The `credential` of the result held no tokens, so your app could not use it to sign in with the Firebase JavaScript SDK.
+
+The option still works with `signInWithApple`, `signInWithFacebook`, `signInWithGoogle` and `signInWithPhoneNumber`.
+
 ### Error code for the password reset limit on iOS
 
 On iOS, `sendPasswordResetEmail` now rejects with the error code `auth/too-many-requests` when the limit for password reset emails is reached, as on Android and Web.

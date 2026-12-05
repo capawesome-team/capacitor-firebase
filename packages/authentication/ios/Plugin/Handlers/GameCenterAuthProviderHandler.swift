@@ -60,8 +60,9 @@ class GameCenterAuthProviderHandler: NSObject {
                     self.pluginImplementation.handleSuccessfulLink(call, credential: credential, idToken: nil, nonce: nil,
                                                                    accessToken: nil, serverAuthCode: nil, displayName: nil, authorizationCode: nil)
                 } else {
-                    self.pluginImplementation.handleSuccessfulSignIn(call, credential: credential, idToken: nil, nonce: nil,
-                                                                     accessToken: nil, displayName: nil, authorizationCode: nil, serverAuthCode: nil)
+                    // The credential holds no tokens for the result, so the `skipNativeAuth` option does not apply.
+                    self.pluginImplementation.signInOnNativeLayer(call, credential: credential, idToken: nil, nonce: nil,
+                                                                  accessToken: nil, displayName: nil, authorizationCode: nil, serverAuthCode: nil)
                 }
             }
         }
