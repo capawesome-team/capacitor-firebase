@@ -29,6 +29,10 @@ class AppleAuthProviderHandler: NSObject {
     }
 
     func link(call: CAPPluginCall) {
+        guard Auth.auth().currentUser != nil else {
+            pluginImplementation.handleFailedLink(call, message: nil, error: CustomError.noUserSignedIn)
+            return
+        }
         if #available(iOS 13, *) {
             self.currentCall = call
             self.isLink = true
