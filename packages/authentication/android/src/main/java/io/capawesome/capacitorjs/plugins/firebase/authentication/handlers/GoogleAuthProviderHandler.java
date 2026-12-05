@@ -21,6 +21,7 @@ import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.ClearCredentialException;
 import androidx.credentials.exceptions.GetCredentialCancellationException;
 import androidx.credentials.exceptions.GetCredentialException;
+import androidx.credentials.exceptions.NoCredentialException;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.Logger;
 import com.getcapacitor.PluginCall;
@@ -44,6 +45,7 @@ import com.google.firebase.auth.GoogleAuthProvider;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthentication;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthenticationPlugin;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.R;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.CustomException;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.CustomExceptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.interfaces.NonEmptyCallback;
 import java.io.IOException;
@@ -252,7 +254,7 @@ public class GoogleAuthProviderHandler {
     }
 
     private void handleGetCredentialError(final PluginCall call, final boolean isLink, final GetCredentialException exception) {
-        Exception convertedException = isCanceledByUser(exception) ? CustomExceptions.SIGN_IN_CANCELED : exception;
+        Exception convertedException = convertGetCredentialException(exception);
         if (isLink) {
             pluginImplementation.handleFailedLink(call, null, convertedException);
         } else {
@@ -303,6 +305,18 @@ public class GoogleAuthProviderHandler {
                 );
             }
         }
+    }
+
+    @NonNull
+    private Exception convertGetCredentialException(@NonNull GetCredentialException exception) {
+        if (isCanceledByUser(exception)) {
+            return CustomExceptions.SIGN_IN_CANCELED;
+        }
+        if (exception instanceof NoCredentialException) {
+            // The message of Credential Manager stays, because it names the cause.
+            return new CustomException("NO_CREDENTIAL_AVAILABLE", exception.getMessage());
+        }
+        return exception;
     }
 
     /** The activity result is also RESULT_CANCELED if the consent screen could not be launched. */
