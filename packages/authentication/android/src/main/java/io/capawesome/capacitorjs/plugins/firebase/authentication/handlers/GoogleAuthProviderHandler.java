@@ -177,6 +177,10 @@ public class GoogleAuthProviderHandler {
     }
 
     public void link(final PluginCall call) {
+        if (pluginImplementation.getFirebaseAuthInstance().getCurrentUser() == null) {
+            pluginImplementation.handleFailedLink(call, null, CustomExceptions.NO_USER_SIGNED_IN);
+            return;
+        }
         signInOrLink(call, true);
     }
 

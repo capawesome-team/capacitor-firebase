@@ -19,6 +19,10 @@ class GameCenterAuthProviderHandler: NSObject {
     }
 
     func link(call: CAPPluginCall) {
+        guard Auth.auth().currentUser != nil else {
+            pluginImplementation.handleFailedLink(call, message: pluginImplementation.getPlugin().errorNoUserSignedIn, error: nil)
+            return
+        }
         startSignInWithGameCenterFlow(call, isLink: true)
     }
 
