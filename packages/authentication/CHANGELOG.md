@@ -1,5 +1,41 @@
 # Changelog
 
+## 9.0.0
+
+### Major Changes
+
+- [`7955583c0b98a18881e506f661a08431aa46f113`](https://github.com/capawesome-team/capacitor-firebase/commit/7955583c0b98a18881e506f661a08431aa46f113) ([#1086](https://github.com/capawesome-team/capacitor-firebase/pull/1086)): fix!: the `authDomain` configuration option is now applied on Android and iOS (see `BREAKING.md`)
+
+- [`c20c60ac25251010be4a0daef21082a48fe4f1e4`](https://github.com/capawesome-team/capacitor-firebase/commit/c20c60ac25251010be4a0daef21082a48fe4f1e4) ([#1127](https://github.com/capawesome-team/capacitor-firebase/pull/1127)): fix!: `confirmVerificationCode` on Android and iOS now follows the `skipNativeAuth` configuration option for a verification that was started before an app restart (see `BREAKING.md`)
+
+- [`c20c60ac25251010be4a0daef21082a48fe4f1e4`](https://github.com/capawesome-team/capacitor-firebase/commit/c20c60ac25251010be4a0daef21082a48fe4f1e4) ([#1127](https://github.com/capawesome-team/capacitor-firebase/pull/1127)): fix!: `confirmVerificationCode` on Android and iOS now signs in or links as the call that started the verification asked for (see `BREAKING.md`)
+
+- [`c20c60ac25251010be4a0daef21082a48fe4f1e4`](https://github.com/capawesome-team/capacitor-firebase/commit/c20c60ac25251010be4a0daef21082a48fe4f1e4) ([#1127](https://github.com/capawesome-team/capacitor-firebase/pull/1127)): fix!: `linkWithPhoneNumber` on Android and iOS now rejects without sending a code if no user is signed in (see `BREAKING.md`)
+
+- [`9e68d7efef130606f5c205bbd39fb2a01e7cf7b6`](https://github.com/capawesome-team/capacitor-firebase/commit/9e68d7efef130606f5c205bbd39fb2a01e7cf7b6) ([#1144](https://github.com/capawesome-team/capacitor-firebase/pull/1144)): feat!: a password that does not meet the password policy now rejects with `auth/password-does-not-meet-requirements` on Android and iOS (see `BREAKING.md`)
+
+- [`f772f0bdb12a4559e57107b7304437dd01ba6d4e`](https://github.com/capawesome-team/capacitor-firebase/commit/f772f0bdb12a4559e57107b7304437dd01ba6d4e) ([#1124](https://github.com/capawesome-team/capacitor-firebase/pull/1124)): fix(ios)!: `sendPasswordResetEmail` now rejects with `auth/too-many-requests` when the limit for password reset emails is reached (see `BREAKING.md`)
+
+- [`c1736e23408d47d30489093ad59662af1742669c`](https://github.com/capawesome-team/capacitor-firebase/commit/c1736e23408d47d30489093ad59662af1742669c) ([#1061](https://github.com/capawesome-team/capacitor-firebase/pull/1061)): feat!: a canceled sign-in or link flow now rejects with the error code `SIGN_IN_CANCELED` on every platform (see `BREAKING.md`)
+
+- [`aac500b32edd9c72e68e137d8860c7c3fc0a81a2`](https://github.com/capawesome-team/capacitor-firebase/commit/aac500b32edd9c72e68e137d8860c7c3fc0a81a2) ([#1153](https://github.com/capawesome-team/capacitor-firebase/pull/1153)): fix(ios)!: `signInWithGithub`, `signInWithMicrosoft`, `signInWithOpenIdConnect`, `signInWithTwitter`, `signInWithYahoo` and `signInWithGameCenter` no longer follow the `skipNativeAuth` option (see `BREAKING.md`)
+
+- [`2539e731632e374644023f64b15658b7a90a0dbb`](https://github.com/capawesome-team/capacitor-firebase/commit/2539e731632e374644023f64b15658b7a90a0dbb) ([#1141](https://github.com/capawesome-team/capacitor-firebase/pull/1141)): feat(ios)!: the GoogleSignIn and Facebook SDKs are no longer included by default with Swift Package Manager (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat!: update the Firebase SDKs to `firebase` 13.4.0, Firebase iOS SDK 13.2.0 and the versions of the Firebase Android BoM 35.2.0 (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat(ios)!: remove CocoaPods support (see `BREAKING.md`)
+
+### Patch Changes
+
+- [`62fc1b0621b33a7a44c1c112b27b68da8f696f31`](https://github.com/capawesome-team/capacitor-firebase/commit/62fc1b0621b33a7a44c1c112b27b68da8f696f31) ([#1146](https://github.com/capawesome-team/capacitor-firebase/pull/1146)): fix(ios): `signInWithGithub` and other sign-in methods that open a web page no longer hang in Capacitor 9 apps
+
+- [`311d69a65cf61920da0c024b97d4fbadce1569ad`](https://github.com/capawesome-team/capacitor-firebase/commit/311d69a65cf61920da0c024b97d4fbadce1569ad) ([#1145](https://github.com/capawesome-team/capacitor-firebase/pull/1145)): fix(android): no longer fail the release build with R8 when the Facebook SDK is not included
+
+- [`a4d2289fb0c17832da638a2b8913c3bcd00b4b51`](https://github.com/capawesome-team/capacitor-firebase/commit/a4d2289fb0c17832da638a2b8913c3bcd00b4b51) ([#1139](https://github.com/capawesome-team/capacitor-firebase/pull/1139)): fix: no longer load the `firebase` package when the CommonJS build is imported
+
 ## 8.7.0
 
 ### Minor Changes

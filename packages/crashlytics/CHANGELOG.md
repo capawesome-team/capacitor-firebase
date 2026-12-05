@@ -1,5 +1,19 @@
 # Changelog
 
+## 9.0.0
+
+### Major Changes
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`dd195ad4f40a20c120e1a52bebe0164cfb4a61f1`](https://github.com/capawesome-team/capacitor-firebase/commit/dd195ad4f40a20c120e1a52bebe0164cfb4a61f1) ([#1116](https://github.com/capawesome-team/capacitor-firebase/pull/1116)): fix!: `setCustomKey` now rejects a `null` value and a value that does not match the type on Android and iOS (see `BREAKING.md`)
+
+- [`85e957b9dbaeb6ecdf94de23a8e442159c9fcae0`](https://github.com/capawesome-team/capacitor-firebase/commit/85e957b9dbaeb6ecdf94de23a8e442159c9fcae0) ([#1151](https://github.com/capawesome-team/capacitor-firebase/pull/1151)): feat(web)!: add experimental support for `recordException` and `log` (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat!: update the Firebase SDKs to `firebase` 13.4.0, Firebase iOS SDK 13.2.0 and the versions of the Firebase Android BoM 35.2.0 (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat(ios)!: remove CocoaPods support (see `BREAKING.md`)
+
 ## 8.7.0
 
 ### Patch Changes

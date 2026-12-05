@@ -1,5 +1,25 @@
 # Changelog
 
+## 9.0.0
+
+### Major Changes
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat!: update the Firebase SDKs to `firebase` 13.4.0, Firebase iOS SDK 13.2.0 and the versions of the Firebase Android BoM 35.2.0 (see `BREAKING.md`)
+
+- [`c34abeefdb8470ad75e534ac7bf6f3d6434a9e8a`](https://github.com/capawesome-team/capacitor-firebase/commit/c34abeefdb8470ad75e534ac7bf6f3d6434a9e8a) ([#1101](https://github.com/capawesome-team/capacitor-firebase/pull/1101)): fix!: `getAttributes` no longer returns the old key `result` on Android and iOS (see `BREAKING.md`)
+
+- [`9d9ca5d51e4e737d9fc5a037d724e9de946c5336`](https://github.com/capawesome-team/capacitor-firebase/commit/9d9ca5d51e4e737d9fc5a037d724e9de946c5336) ([#1103](https://github.com/capawesome-team/capacitor-firebase/pull/1103)): fix!: `startTrace` now rejects an invalid trace name on Android and iOS (see `BREAKING.md`)
+
+- [`2eb8ec363a49db0e0e9c8384ed22641f725a0565`](https://github.com/capawesome-team/capacitor-firebase/commit/2eb8ec363a49db0e0e9c8384ed22641f725a0565) ([#1096](https://github.com/capawesome-team/capacitor-firebase/pull/1096)): fix(android)!: `getAttribute` now returns `value: null` for an attribute that is not set (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat(ios)!: remove CocoaPods support (see `BREAKING.md`)
+
+### Patch Changes
+
+- [`a4d2289fb0c17832da638a2b8913c3bcd00b4b51`](https://github.com/capawesome-team/capacitor-firebase/commit/a4d2289fb0c17832da638a2b8913c3bcd00b4b51) ([#1139](https://github.com/capawesome-team/capacitor-firebase/pull/1139)): fix: no longer load the `firebase` package when the CommonJS build is imported
+
 ## 8.7.0
 
 ### Patch Changes
