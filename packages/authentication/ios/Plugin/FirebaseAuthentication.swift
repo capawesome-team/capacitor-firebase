@@ -547,17 +547,8 @@ import AppTrackingTransparency
             call.resolve(result)
             return
         }
-        Auth.auth().signIn(with: credential) { (authResult, error) in
-            if let error = error {
-                self.handleFailedSignIn(call, message: nil, error: error)
-                return
-            }
-            let result = FirebaseAuthenticationHelper.createSignInResult(credential: authResult?.credential, user: authResult?.user, idToken: idToken,
-                                                                         nonce: nonce, accessToken: accessToken, serverAuthCode: serverAuthCode,
-                                                                         additionalUserInfo: authResult?.additionalUserInfo, displayName: displayName,
-                                                                         authorizationCode: authorizationCode)
-            call.resolve(result)
-        }
+        signInOnNativeLayer(call, credential: credential, idToken: idToken, nonce: nonce, accessToken: accessToken,
+                            displayName: displayName, authorizationCode: authorizationCode, serverAuthCode: serverAuthCode)
     }
 
     @objc func linkWithApple(_ call: CAPPluginCall) {
@@ -643,6 +634,20 @@ import AppTrackingTransparency
 
     @objc func linkWithYahoo(_ call: CAPPluginCall) {
         self.oAuthProviderHandler?.link(call: call, providerId: ProviderId.yahoo)
+    }
+
+    func signInOnNativeLayer(_ call: CAPPluginCall, credential: AuthCredential, idToken: String?, nonce: String?, accessToken: String?, displayName: String?, authorizationCode: String?, serverAuthCode: String?) {
+        Auth.auth().signIn(with: credential) { (authResult, error) in
+            if let error = error {
+                self.handleFailedSignIn(call, message: nil, error: error)
+                return
+            }
+            let result = FirebaseAuthenticationHelper.createSignInResult(credential: authResult?.credential, user: authResult?.user, idToken: idToken,
+                                                                         nonce: nonce, accessToken: accessToken, serverAuthCode: serverAuthCode,
+                                                                         additionalUserInfo: authResult?.additionalUserInfo, displayName: displayName,
+                                                                         authorizationCode: authorizationCode)
+            call.resolve(result)
+        }
     }
 
     @objc func signInWithApple(_ call: CAPPluginCall) {
