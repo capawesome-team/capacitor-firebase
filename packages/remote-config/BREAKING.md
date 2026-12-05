@@ -38,6 +38,10 @@ The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure you
 
 The Firebase iOS SDK has been updated to version `13.2.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
 
+### `source` property
+
+The `source` property of `GetBooleanResult`, `GetNumberResult`, `GetStringResult` and `GetAllResultValue` is no longer optional. The plugin returns it on every platform, so only the types change. If your code creates one of these objects itself, for example in a test mock, add the `source` property.
+
 ## Version 8.x.x
 
 ### Capacitor 8
