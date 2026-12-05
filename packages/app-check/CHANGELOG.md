@@ -1,5 +1,23 @@
 # Changelog
 
+## 9.0.0
+
+### Major Changes
+
+- [`b3cc586645c89df8f47718932f183c1c8cac5696`](https://github.com/capawesome-team/capacitor-firebase/commit/b3cc586645c89df8f47718932f183c1c8cac5696) ([#1119](https://github.com/capawesome-team/capacitor-firebase/pull/1119)): fix(ios)!: use the provider that `initialize` selects (see `BREAKING.md`)
+
+- [`8a40778c7cebfda19fa7c6333626ca4ba381e660`](https://github.com/capawesome-team/capacitor-firebase/commit/8a40778c7cebfda19fa7c6333626ca4ba381e660) ([#1147](https://github.com/capawesome-team/capacitor-firebase/pull/1147)): feat!: remove the deprecated `debug` option of `initialize` (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat!: update the Firebase SDKs to `firebase` 13.4.0, Firebase iOS SDK 13.2.0 and the versions of the Firebase Android BoM 35.2.0 (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat(ios)!: remove CocoaPods support (see `BREAKING.md`)
+
+### Patch Changes
+
+- [`a4d2289fb0c17832da638a2b8913c3bcd00b4b51`](https://github.com/capawesome-team/capacitor-firebase/commit/a4d2289fb0c17832da638a2b8913c3bcd00b4b51) ([#1139](https://github.com/capawesome-team/capacitor-firebase/pull/1139)): fix: no longer load the `firebase` package when the CommonJS build is imported
+
 ## 8.7.0
 
 ### Patch Changes
