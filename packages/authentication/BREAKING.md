@@ -52,9 +52,9 @@ If your app uses the `skipNativeAuth` configuration option, no user is signed in
 
 ### Provider link methods without a signed in user
 
-A provider link method such as `linkWithGoogle` or `linkWithGithub` now rejects with `No user is signed in.` before the provider flow opens if no user is signed in on the native layer. This applies to all provider link methods on iOS and to `linkWithFacebook`, `linkWithGoogle` and `linkWithPlayGames` on Android. The other provider link methods on Android and all of them on the Web already did this.
+A provider link method such as `linkWithGoogle` or `linkWithGithub` now rejects with `No user is signed in.` before the provider flow opens if no user is signed in on the native layer. This applies to all provider link methods on iOS and to `linkWithFacebook`, `linkWithGoogle` and `linkWithPlayGames` on Android. The other provider link methods on Android already did this, and so did the Web.
 
-Before, the sign-in page or sheet of the provider opened first, and the error came after the user had finished it.
+Before, the sign-in page or sheet of the provider opened first, and the call only rejected with this error after the user had finished the flow.
 
 A link call that starts while a sign-in is still running is now rejected as well. Wait until the sign-in has finished before you call a link method.
 
