@@ -97,7 +97,7 @@ Add the following to your `capacitor.config.json` (or `capacitor.config.ts`) to 
 }
 ```
 
-**Attention**: The `symlink` option does not work with the Capacitor CLI 9.0.0, see [ionic-team/capacitor#8769](https://github.com/ionic-team/capacitor/issues/8769). Until a fixed version of the Capacitor CLI is available, the iOS build of an app with this plugin fails.
+**Attention**: The `symlink` option needs version 9.1.0 or later of the Capacitor CLI (`@capacitor/cli`).
 
 #### Capabilities
 
