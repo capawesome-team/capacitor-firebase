@@ -144,19 +144,22 @@ See [Get started with Firebase Crashlytics for Web](https://firebase.google.com/
 
 #### Crashlytics instance
 
-The plugin uses the Crashlytics instance of your default Firebase app. Create this instance when your app starts, right after you initialize Firebase:
+The plugin uses the Crashlytics instance of your default Firebase app. Create this instance when your app starts on the Web, right after you initialize Firebase:
 
 ```typescript
+import { Capacitor } from '@capacitor/core';
 import { initializeApp } from 'firebase/app';
 import { getCrashlytics } from 'firebase/crashlytics';
 
 const app = initializeApp({
   // Your Firebase configuration
 });
-getCrashlytics(app);
+if (Capacitor.getPlatform() === 'web') {
+  getCrashlytics(app);
+}
 ```
 
-From this moment on, Firebase also reports uncaught errors and unhandled promise rejections of your app on its own. If you do not create the instance yourself, the plugin creates it with the first call of `recordException(...)` or `log(...)`.
+From this moment on, Firebase also reports uncaught errors and unhandled promise rejections of your app on its own. This includes a plugin method that is not available on the Web, if your app does not catch its rejection. If you do not create the instance yourself, the plugin creates it with the first call of `recordException(...)` or `log(...)`.
 
 **Attention**: Do not pass options to `getCrashlytics(...)`. Firebase allows only one set of options per app, and the plugin calls `getCrashlytics()` without options. If you need options such as `appVersion`, call the [Firebase JavaScript SDK](https://firebase.google.com/docs/crashlytics/web/customize-crash-reports) directly on the Web and do not use the plugin methods there.
 
@@ -176,7 +179,7 @@ The following starter templates are available:
 
 ## Usage
 
-The following examples show how to force a test crash, record non-fatal exceptions, add context to crash reports, manage automatic data collection, and handle unsent reports. All methods are only available on Android and iOS.
+The following examples show how to force a test crash, record non-fatal exceptions, add context to crash reports, manage automatic data collection, and handle unsent reports. All methods are available on Android and iOS. On the Web, only `recordException(...)` and `log(...)` are available, see [Web](#web).
 
 ### Force a test crash
 

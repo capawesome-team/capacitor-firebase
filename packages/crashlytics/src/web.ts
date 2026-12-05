@@ -79,7 +79,7 @@ export class FirebaseCrashlyticsWeb
 
   private createError({ message, stacktrace }: RecordExceptionOptions): Error {
     const error = new Error(message);
-    if (stacktrace) {
+    if (stacktrace?.length) {
       const lines = stacktrace.map(frame => this.createStackLine(frame));
       error.stack = [String(error), ...lines].join('\n');
     }
@@ -92,10 +92,9 @@ export class FirebaseCrashlyticsWeb
     lineNumber,
     columnNumber,
   }: StackFrame): string {
-    const location =
-      [fileName, lineNumber, columnNumber]
-        .filter(part => part !== undefined)
-        .join(':') || '<anonymous>';
+    const location = [fileName ?? '<anonymous>', lineNumber, columnNumber]
+      .filter(part => part !== undefined)
+      .join(':');
     // The line has the format of a stack trace of Chrome.
     return functionName
       ? `    at ${functionName} (${location})`
