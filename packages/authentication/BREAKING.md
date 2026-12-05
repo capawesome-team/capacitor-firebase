@@ -70,6 +70,8 @@ On iOS, `signInWithGithub`, `signInWithMicrosoft`, `signInWithOpenIdConnect`, `s
 
 Before, such a call with `skipNativeAuth` resolved without a user. The `credential` of the result held no tokens, so your app could not use it to sign in with the Firebase JavaScript SDK.
 
+Now, such a call signs the user in on the native layer and returns the `user`. This also triggers the `authStateChange` and `idTokenChange` listeners. Call `signOut()` to sign this user out again. If you pass `skipNativeAuth: false` to one of these methods, you can remove it.
+
 The option still works with `signInWithApple`, `signInWithFacebook`, `signInWithGoogle` and `signInWithPhoneNumber`.
 
 ### Error code for the password reset limit on iOS

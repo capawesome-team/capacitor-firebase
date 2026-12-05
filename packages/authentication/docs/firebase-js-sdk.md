@@ -113,9 +113,7 @@ const signInWithPhoneNumber = async () => {
 
 const signInWithTwitter = async () => {
   // 1. Create credentials on the native layer
-  const result = await FirebaseAuthentication.signInWithTwitter({
-    skipNativeAuth: false,
-  });
+  const result = await FirebaseAuthentication.signInWithTwitter();
   // 2. Sign in on the web layer using the access token and secret
   const credential = TwitterAuthProvider.credential(
     result.credential?.accessToken,
@@ -176,6 +174,6 @@ When using the Firebase JS SDK on Android and iOS, you must be aware of the foll
 
 - **Apple Sign-In**: Works on Android and iOS only with `skipNativeAuth=true` (see [here](https://github.com/robingenz/capacitor-firebase-authentication/issues/41#issuecomment-884106449)).
 - **Microsoft Sign-In**: Not supported (see https://github.com/capawesome-team/capacitor-firebase/discussions/216#discussioncomment-3803525)
-- **Twitter Sign-In**: Works on iOS only with `skipNativeAuth=false` (see [here](https://github.com/robingenz/capacitor-firebase-authentication/issues/93#issuecomment-939459594)).
+- **Twitter Sign-In**: Always signs the user in on the native layer, also with `skipNativeAuth=true`. The access token and the secret are only available after this sign-in (see [here](https://github.com/robingenz/capacitor-firebase-authentication/issues/93#issuecomment-939459594)).
 
 **Note**: The [`skipNativeAuth`](https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/authentication/README.md#configuration) configuration option can be overwritten for each plugin call individually (see `skipNativeAuth` parameter in [SignInOptions](https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/authentication/README.md#signinoptions)).

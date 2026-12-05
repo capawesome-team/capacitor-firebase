@@ -54,7 +54,7 @@ class OAuthProviderHandler: NSObject {
                 return
             }
             if let credential = credential {
-                // The credential holds no tokens for the result, so the `skipNativeAuth` option does not apply.
+                // This credential has no tokens an app could use, so `skipNativeAuth` does not apply.
                 self.pluginImplementation.signInOnNativeLayer(call, credential: credential, idToken: nil, nonce: nil,
                                                               accessToken: nil, displayName: nil, authorizationCode: nil, serverAuthCode: nil)
             }
