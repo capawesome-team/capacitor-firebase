@@ -62,6 +62,8 @@ export interface FirebaseRemoteConfigPlugin {
   /**
    * Set the remote config settings.
    *
+   * A setting that the call leaves out is set to its default value.
+   *
    * On Android, the settings values are persisted in SharedPreferences.
    *
    * @since 6.2.0

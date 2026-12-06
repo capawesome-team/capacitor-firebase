@@ -117,14 +117,10 @@ export class FirebaseRemoteConfigWeb
 
   public async setSettings(options: SetSettingsOptions): Promise<void> {
     const remoteConfig = getRemoteConfig();
-    if (options.fetchTimeoutInSeconds !== undefined) {
-      remoteConfig.settings.fetchTimeoutMillis =
-        options.fetchTimeoutInSeconds * 1000;
-    }
-    if (options.minimumFetchIntervalInSeconds !== undefined) {
-      remoteConfig.settings.minimumFetchIntervalMillis =
-        options.minimumFetchIntervalInSeconds * 1000;
-    }
+    remoteConfig.settings.fetchTimeoutMillis =
+      (options.fetchTimeoutInSeconds ?? 60) * 1000;
+    remoteConfig.settings.minimumFetchIntervalMillis =
+      (options.minimumFetchIntervalInSeconds ?? 43200) * 1000;
   }
 
   public async addConfigUpdateListener(
