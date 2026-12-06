@@ -256,7 +256,7 @@ export interface SetDefaultsOptions {
  */
 export interface SetSettingsOptions {
   /**
-   * Defines the maximum amount of milliseconds to wait for a response when fetching configuration from the Remote Config server.
+   * Defines the maximum amount of seconds to wait for a response when fetching configuration from the Remote Config server.
    *
    * @since 6.2.0
    * @default 60
