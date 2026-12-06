@@ -82,13 +82,15 @@ Now, such a call signs the user in on the native layer and returns the `user`. T
 
 The option still works with `signInWithApple`, `signInWithFacebook`, `signInWithGoogle` and `signInWithPhoneNumber`.
 
-### Play Games and Google sign-in after an app restart on Android
+### Play Games and Google sign-in when Android ends the app
 
-On Android, `signInWithPlayGames` and `linkWithPlayGames` no longer return a result if Android ends your app while the sign-in screen is open. The same applies to `signInWithGoogle` and `linkWithGoogle` with `useCredentialManager` set to `false`.
+This entry only concerns `signInWithPlayGames` and `linkWithPlayGames`, and `signInWithGoogle` and `linkWithGoogle` with `useCredentialManager` set to `false`.
 
-Before, the plugin opened these screens with a saved plugin call. So the result could still reach your app after the restart, through the `appRestoredResult` listener of the `@capacitor/app` plugin.
+The plugin now handles the result of these sign-in screens itself. So a Play Games call and a Google call that are open at the same time can no longer receive each other's result.
 
-Now, the result is lost in this case. Start the sign-in again.
+One rare case changes with it. If Android ends your app while the sign-in screen is open, the sign-in is no longer finished after the restart, and the user starts it again. `signInWithFacebook` and `signInWithGoogle` with Credential Manager have always behaved this way.
+
+Before, the result could still arrive after the restart, through the `appRestoredResult` listener of the `@capacitor/app` plugin.
 
 ### Error code for the password reset limit on iOS
 
