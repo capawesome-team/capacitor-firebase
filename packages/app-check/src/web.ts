@@ -34,7 +34,7 @@ export class FirebaseAppCheckWeb
   public static readonly tokenChangedEvent = 'tokenChanged';
   public static readonly errorNotInitialized =
     'AppCheck has not been initialized.';
-  public static readonly errorSiteKeyMissing = 'siteKey must be provided.';
+  public static readonly errorProviderMissing = 'provider must be provided.';
 
   private _appCheckInstance: AppCheck | undefined;
   get appCheckInstance(): AppCheck | undefined {
@@ -64,18 +64,13 @@ export class FirebaseAppCheckWeb
     if (options?.debugToken) {
       self.FIREBASE_APPCHECK_DEBUG_TOKEN = options.debugToken;
     }
-    let provider = options?.provider;
-    if (!provider) {
-      if (!options?.siteKey) {
-        throw new Error(FirebaseAppCheckWeb.errorSiteKeyMissing);
-      }
-      const { ReCaptchaV3Provider } = await import('firebase/app-check');
-      provider = new ReCaptchaV3Provider(options?.siteKey);
+    if (!options?.provider) {
+      throw new Error(FirebaseAppCheckWeb.errorProviderMissing);
     }
     const app = getApp();
     this.appCheckInstance = initializeAppCheck(app, {
-      provider,
-      isTokenAutoRefreshEnabled: options?.isTokenAutoRefreshEnabled,
+      provider: options.provider,
+      isTokenAutoRefreshEnabled: options.isTokenAutoRefreshEnabled,
     });
   }
 
