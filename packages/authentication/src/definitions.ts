@@ -29,6 +29,7 @@ declare module '@capacitor/cli' {
        * **Note that the plugin may behave differently across the platforms.**
        *
        * This option only works with `signInWithApple` (iOS only), `signInWithFacebook`, `signInWithGoogle`, `signInWithPhoneNumber` and `signInWithPlayGames` (Android only).
+       * The methods `createUserWithEmailAndPassword`, `signInAnonymously`, `signInWithCustomToken`, `signInWithEmailAndPassword` and `signInWithEmailLink` reject if this option is on.
        *
        * Only available for Android and iOS.
        *
@@ -1335,6 +1336,7 @@ export interface SignInOptions {
    * **Note that the plugin may behave differently across the platforms.**
    *
    * This option only works with `signInWithApple` (iOS only), `signInWithFacebook`, `signInWithGoogle`, `signInWithPhoneNumber` and `signInWithPlayGames` (Android only).
+   * The methods `createUserWithEmailAndPassword`, `signInAnonymously`, `signInWithCustomToken`, `signInWithEmailAndPassword` and `signInWithEmailLink` reject if this option is on.
    *
    * Only available for Android and iOS.
    *
