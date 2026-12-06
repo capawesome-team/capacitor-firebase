@@ -80,10 +80,23 @@ The Push Notification icon with the appropriate name should be added to the `and
 
 If no icon is specified, Android uses the application icon, but the push icon should be white pixels on a transparent background. Since the application icon does not usually look like this, it shows a white square or circle. Therefore, it is recommended to provide a separate icon for push notifications.
 
+#### Enable Firebase Installation IDs
+
+To use `register()`, `unregister()` and the `registered`/`unregistered` events, enable Firebase Installation IDs by adding this metadata value to the `android/app/src/main/AndroidManifest.xml` file:
+
+```xml
+<meta-data
+    android:name="firebase_messaging_installation_id_enabled"
+    android:value="true" />
+```
+
+> [!IMPORTANT]
+> This switches the app from FCM registration tokens to Firebase Installation IDs. Once enabled, `getToken()` and `deleteToken()` reject and the `tokenReceived` event is no longer emitted. Without it, `register()` and `unregister()` reject.
+
 #### Prevent auto initialization
 
-When a registration token is generated, the library uploads the identifier and configuration data to Firebase.
-If you prefer to prevent token autogeneration, disable Analytics collection and FCM auto initialization by adding these metadata values to the `android/app/src/main/AndroidManifest.xml` file:
+When the app instance is registered, the library uploads the identifier and configuration data to Firebase.
+If you prefer to prevent automatic registration, disable Analytics collection and FCM auto initialization by adding these metadata values to the `android/app/src/main/AndroidManifest.xml` file:
 
 ```xml
 <meta-data
@@ -124,10 +137,22 @@ func application(_ application: UIApplication, didReceiveRemoteNotification user
 }
 ```
 
+#### Enable Firebase Installation IDs
+
+To use `register()`, `unregister()` and the `registered`/`unregistered` events, enable Firebase Installation IDs by editing your `ios/App/App/Info.plist` and setting the `FirebaseMessagingInstallationIdEnabled` key to `YES`:
+
+```xml
+<key>FirebaseMessagingInstallationIdEnabled</key>
+<true/>
+```
+
+> [!IMPORTANT]
+> This switches the app from FCM registration tokens to Firebase Installation IDs. Once enabled, `getToken()` and `deleteToken()` reject and the `tokenReceived` event is no longer emitted. Without it, `register()` and `unregister()` reject.
+
 #### Prevent auto initialization
 
-When a registration token is generated, the library uploads the identifier and configuration data to Firebase.
-If you prefer to prevent token autogeneration, disable FCM auto initialization by editing your `ios/App/App/Info.plist` and set `FirebaseMessagingAutoInitEnabled` key to `NO`.
+When the app instance is registered, the library uploads the identifier and configuration data to Firebase.
+If you prefer to prevent automatic registration, disable FCM auto initialization by editing your `ios/App/App/Info.plist` and set `FirebaseMessagingAutoInitEnabled` key to `NO`.
 
 ### Web
 
@@ -212,7 +237,43 @@ const requestPermissions = async () => {
 };
 ```
 
-### Retrieve or delete the FCM token
+### Register with a Firebase Installation ID
+
+Register the app instance with FCM using its Firebase Installation ID (FID). On [Android](#enable-firebase-installation-ids) and [iOS](#enable-firebase-installation-ids-1), enable Firebase Installation IDs first.
+
+The FID is not returned by `register()`. It is delivered via the `registered` event. Upload it to your application server so it can be used as the target for push messages, and remove any legacy FCM token previously stored for this app instance. Unregister, for example when a user signs out, to stop receiving push notifications. The `unregistered` event is emitted with the FID that is no longer active:
+
+```typescript
+import { FirebaseMessaging } from '@capacitor-firebase/messaging';
+
+const register = async () => {
+  await FirebaseMessaging.addListener('registered', event => {
+    console.log('registered', { event });
+  });
+  await FirebaseMessaging.addListener('unregistered', event => {
+    console.log('unregistered', { event });
+  });
+  await FirebaseMessaging.register();
+};
+
+const unregister = async () => {
+  await FirebaseMessaging.unregister();
+};
+```
+
+Things to know:
+
+- `register()` does not change FCM auto-init. On the Web, and on [Android](#prevent-auto-initialization) and [iOS](#prevent-auto-initialization-1) while auto-init is off, the app instance only registers when you call `register()`, so call it at every app start.
+- The `registered` event is emitted after every successful `register()` call, also if the FID has not changed.
+- While FCM auto-init is on, the SDK may register the app instance again after `unregister()`, for example at the next app start.
+- On your server, use the `fid` field of the FCM HTTP v1 API to send a message to the FID.
+- Subscribe to your topics again when the FID changes.
+- On the Web, do not use `register()` together with `getToken()`.
+
+### Retrieve or delete the FCM token (deprecated)
+
+> [!WARNING]
+> FCM registration tokens are superseded by Firebase Installation IDs. Use `register()`, `unregister()` and the `registered`/`unregistered` events instead (see above).
 
 Register the app to receive push notifications and retrieve the FCM token that can be used to send push messages to the device. Delete the token, for example when a user signs out, to stop receiving push notifications. You can also be notified when a new token is received using the `tokenReceived` event, which is only available on Android and iOS:
 
@@ -325,6 +386,8 @@ const removeAllListeners = async () => {
 * [`checkPermissions()`](#checkpermissions)
 * [`requestPermissions()`](#requestpermissions)
 * [`isSupported()`](#issupported)
+* [`register(...)`](#register)
+* [`unregister()`](#unregister)
 * [`getToken(...)`](#gettoken)
 * [`deleteToken()`](#deletetoken)
 * [`getDeliveredNotifications()`](#getdeliverednotifications)
@@ -335,6 +398,8 @@ const removeAllListeners = async () => {
 * [`createChannel(...)`](#createchannel)
 * [`deleteChannel(...)`](#deletechannel)
 * [`listChannels()`](#listchannels)
+* [`addListener('registered', ...)`](#addlistenerregistered-)
+* [`addListener('unregistered', ...)`](#addlistenerunregistered-)
 * [`addListener('tokenReceived', ...)`](#addlistenertokenreceived-)
 * [`addListener('notificationReceived', ...)`](#addlistenernotificationreceived-)
 * [`addListener('notificationActionPerformed', ...)`](#addlistenernotificationactionperformed-)
@@ -401,6 +466,63 @@ Always returns `true` on iOS.
 --------------------
 
 
+### register(...)
+
+```typescript
+register(options?: RegisterOptions | undefined) => Promise<void>
+```
+
+Register the app instance with FCM using its Firebase Installation ID (FID).
+
+The FID is not returned by this method. It is delivered via the
+`registered` event instead. Once you receive an FID, upload it to
+your application server and remove any legacy FCM token previously
+associated with this app instance.
+
+The `registered` event is emitted after every successful call, also if
+the FID has not changed.
+
+This method does not change FCM auto-init. On Web, and on Android and iOS
+while auto-init is off, the app instance only registers when you call
+this method, so call it at every app start.
+
+On Android and iOS, Firebase Installation IDs must be enabled first.
+Otherwise, this method rejects.
+
+On Web, this method requests the notification permission if it has not
+been granted or denied yet, and rejects if the permission is denied.
+
+| Param         | Type                                                        |
+| ------------- | ----------------------------------------------------------- |
+| **`options`** | <code><a href="#registeroptions">RegisterOptions</a></code> |
+
+**Since:** 9.0.0
+
+--------------------
+
+
+### unregister()
+
+```typescript
+unregister() => Promise<void>
+```
+
+Unregister the app instance from FCM by deleting its FID-based registration.
+Can be called, for example, when a user signs out.
+
+On success, the `unregistered` event is emitted with the unregistered FID.
+
+If FCM auto-init is on, the SDK may register the app instance again,
+for example at the next app start.
+
+On Android and iOS, Firebase Installation IDs must be enabled first.
+Otherwise, this method rejects.
+
+**Since:** 9.0.0
+
+--------------------
+
+
 ### getToken(...)
 
 ```typescript
@@ -411,6 +533,8 @@ Register the app to receive push notifications.
 Returns a FCM token that can be used to send push messages to that Messaging instance.
 
 This method also re-enables FCM auto-init.
+
+On Android and iOS, this method rejects once Firebase Installation IDs are enabled.
 
 | Param         | Type                                                        |
 | ------------- | ----------------------------------------------------------- |
@@ -431,6 +555,8 @@ deleteToken() => Promise<void>
 
 Delete the FCM token and unregister the app to stop receiving push notifications.
 Can be called, for example, when a user signs out.
+
+On Android and iOS, this method rejects once Firebase Installation IDs are enabled.
 
 **Since:** 0.2.2
 
@@ -583,6 +709,54 @@ Only available for Android (SDK 26+).
 --------------------
 
 
+### addListener('registered', ...)
+
+```typescript
+addListener(eventName: 'registered', listenerFunc: RegisteredListener) => Promise<PluginListenerHandle>
+```
+
+Called when the app instance is registered with FCM via its Firebase Installation ID (FID).
+
+Use the FID to target this app instance from your application server.
+
+On Android and iOS, this event is only emitted when Firebase Installation IDs are enabled.
+
+| Param              | Type                                                              |
+| ------------------ | ----------------------------------------------------------------- |
+| **`eventName`**    | <code>'registered'</code>                                         |
+| **`listenerFunc`** | <code><a href="#registeredlistener">RegisteredListener</a></code> |
+
+**Returns:** <code>Promise&lt;<a href="#pluginlistenerhandle">PluginListenerHandle</a>&gt;</code>
+
+**Since:** 9.0.0
+
+--------------------
+
+
+### addListener('unregistered', ...)
+
+```typescript
+addListener(eventName: 'unregistered', listenerFunc: UnregisteredListener) => Promise<PluginListenerHandle>
+```
+
+Called when the app instance is unregistered from FCM (the FID is no longer active).
+
+Use this to remove the FID from your application server.
+
+On Android and iOS, this event is only emitted when Firebase Installation IDs are enabled.
+
+| Param              | Type                                                                  |
+| ------------------ | --------------------------------------------------------------------- |
+| **`eventName`**    | <code>'unregistered'</code>                                           |
+| **`listenerFunc`** | <code><a href="#unregisteredlistener">UnregisteredListener</a></code> |
+
+**Returns:** <code>Promise&lt;<a href="#pluginlistenerhandle">PluginListenerHandle</a>&gt;</code>
+
+**Since:** 9.0.0
+
+--------------------
+
+
 ### addListener('tokenReceived', ...)
 
 ```typescript
@@ -592,6 +766,8 @@ addListener(eventName: 'tokenReceived', listenerFunc: TokenReceivedListener) => 
 Called when a new FCM token is received.
 
 Only available for Android and iOS.
+
+This event is no longer emitted once Firebase Installation IDs are enabled.
 
 | Param              | Type                                                                    |
 | ------------------ | ----------------------------------------------------------------------- |
@@ -707,6 +883,14 @@ Remove all listeners for this plugin.
 | **`isSupported`** | <code>boolean</code> | 0.3.1 |
 
 
+#### RegisterOptions
+
+| Prop                            | Type                                   | Description                                                                                                                                                                                                | Since |
+| ------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`vapidKey`**                  | <code>string</code>                    | The public key of your Web Push certificate (VAPID key). Only available for Web.                                                                                                                           | 9.0.0 |
+| **`serviceWorkerRegistration`** | <code>ServiceWorkerRegistration</code> | The service worker registration for receiving push messaging. If the registration is not provided explicitly, you need to have a `firebase-messaging-sw.js` at your root location. Only available for Web. | 9.0.0 |
+
+
 #### GetTokenResult
 
 | Prop        | Type                | Since |
@@ -801,6 +985,20 @@ Remove all listeners for this plugin.
 | **`remove`** | <code>() =&gt; Promise&lt;void&gt;</code> |
 
 
+#### RegisteredEvent
+
+| Prop                 | Type                | Description                                              | Since |
+| -------------------- | ------------------- | -------------------------------------------------------- | ----- |
+| **`installationId`** | <code>string</code> | The Firebase Installation ID (FID) of this app instance. | 9.0.0 |
+
+
+#### UnregisteredEvent
+
+| Prop                 | Type                | Description                                               | Since |
+| -------------------- | ------------------- | --------------------------------------------------------- | ----- |
+| **`installationId`** | <code>string</code> | The Firebase Installation ID (FID) that was unregistered. | 9.0.0 |
+
+
 #### TokenReceivedEvent
 
 | Prop        | Type                | Since |
@@ -842,6 +1040,20 @@ Remove all listeners for this plugin.
 #### CreateChannelOptions
 
 <code><a href="#channel">Channel</a></code>
+
+
+#### RegisteredListener
+
+Callback to receive the registered event.
+
+<code>(event: <a href="#registeredevent">RegisteredEvent</a>): void</code>
+
+
+#### UnregisteredListener
+
+Callback to receive the unregistered event.
+
+<code>(event: <a href="#unregisteredevent">UnregisteredEvent</a>): void</code>
 
 
 #### TokenReceivedListener

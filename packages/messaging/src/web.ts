@@ -1,12 +1,16 @@
 import type { PermissionState } from '@capacitor/core';
 import { WebPlugin } from '@capacitor/core';
-import type { MessagePayload } from 'firebase/messaging';
+import type { MessagePayload, Messaging } from 'firebase/messaging';
 import {
   deleteToken,
   getMessaging,
   getToken,
   isSupported as isSupportedInWeb,
   onMessage,
+  onRegistered,
+  onUnregistered,
+  register,
+  unregister,
 } from 'firebase/messaging';
 
 import type {
@@ -20,8 +24,11 @@ import type {
   ListChannelsResult,
   NotificationReceivedEvent,
   PermissionStatus,
+  RegisteredEvent,
+  RegisterOptions,
   RemoveDeliveredNotificationsOptions,
   SubscribeToTopicOptions,
+  UnregisteredEvent,
   UnsubscribeFromTopicOptions,
 } from './definitions';
 import { Notification } from './definitions';
@@ -31,6 +38,8 @@ export class FirebaseMessagingWeb
   implements FirebaseMessagingPlugin
 {
   public static readonly notificationReceivedEvent = 'notificationReceived';
+  public static readonly registeredEvent = 'registered';
+  public static readonly unregisteredEvent = 'unregistered';
 
   constructor() {
     super();
@@ -79,6 +88,22 @@ export class FirebaseMessagingWeb
     return {
       isSupported,
     };
+  }
+
+  public async register(options?: RegisterOptions): Promise<void> {
+    const messaging = getMessaging();
+    // The SDK rejects `register()` if no `onRegistered` handler is set.
+    this.subscribeToRegistrationEvents(messaging);
+    await register(messaging, {
+      vapidKey: options?.vapidKey,
+      serviceWorkerRegistration: options?.serviceWorkerRegistration,
+    });
+  }
+
+  public async unregister(): Promise<void> {
+    const messaging = getMessaging();
+    this.subscribeToRegistrationEvents(messaging);
+    await unregister(messaging);
   }
 
   public async getToken(options: GetTokenOptions): Promise<GetTokenResult> {
@@ -143,6 +168,20 @@ export class FirebaseMessagingWeb
     this.notifyListeners(FirebaseMessagingWeb.notificationReceivedEvent, event);
   }
 
+  private handleRegistered(installationId: string): void {
+    const event: RegisteredEvent = {
+      installationId,
+    };
+    this.notifyListeners(FirebaseMessagingWeb.registeredEvent, event, true);
+  }
+
+  private handleUnregistered(installationId: string): void {
+    const event: UnregisteredEvent = {
+      installationId,
+    };
+    this.notifyListeners(FirebaseMessagingWeb.unregisteredEvent, event, true);
+  }
+
   private createNotificationResult(
     messagePayload: MessagePayload,
   ): Notification {
@@ -167,6 +206,15 @@ export class FirebaseMessagingWeb
       default:
         return 'prompt';
     }
+  }
+
+  private subscribeToRegistrationEvents(messaging: Messaging): void {
+    onRegistered(messaging, installationId =>
+      this.handleRegistered(installationId),
+    );
+    onUnregistered(messaging, installationId =>
+      this.handleUnregistered(installationId),
+    );
   }
 
   private throwUnimplementedError(): never {
