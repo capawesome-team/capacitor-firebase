@@ -417,7 +417,7 @@ import AppTrackingTransparency
     }
 
     @objc public func signInAnonymously(_ options: SignInAnonymouslyOptions, completion: @escaping (Result?, Error?) -> Void) throws {
-        let skipNativeAuth = config.skipNativeAuth
+        let skipNativeAuth = options.getSkipNativeAuth()
         if skipNativeAuth == true {
             completion(nil, CustomError.signInAnonymouslySkipNativeAuth)
             return
@@ -466,7 +466,7 @@ import AppTrackingTransparency
     }
 
     @objc public func signInWithEmailAndPassword(_ options: SignInWithEmailAndPasswordOptions, completion: @escaping (Result?, Error?) -> Void) throws {
-        let skipNativeAuth = config.skipNativeAuth
+        let skipNativeAuth = options.getSkipNativeAuth()
         if skipNativeAuth == true {
             completion(nil, CustomError.emailSignInSkipNativeAuth)
             return
@@ -488,7 +488,7 @@ import AppTrackingTransparency
     }
 
     @objc public func signInWithEmailLink(_ options: SignInWithEmailLinkOptions, completion: @escaping (Result?, Error?) -> Void) throws {
-        let skipNativeAuth = config.skipNativeAuth
+        let skipNativeAuth = options.getSkipNativeAuth()
         if skipNativeAuth == true {
             completion(nil, CustomError.emailLinkSignInSkipNativeAuth)
             return

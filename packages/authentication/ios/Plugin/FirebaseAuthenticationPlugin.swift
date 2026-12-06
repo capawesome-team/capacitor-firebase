@@ -625,7 +625,7 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func signInAnonymously(_ call: CAPPluginCall) {
         do {
-            let options = SignInAnonymouslyOptions(call)
+            let options = try SignInAnonymouslyOptions(call, config: config)
 
             try implementation?.signInAnonymously(options, completion: { result, error in
                 if let error = error {
@@ -673,7 +673,7 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func signInWithEmailAndPassword(_ call: CAPPluginCall) {
         do {
-            let options = SignInWithEmailAndPasswordOptions(call)
+            let options = try SignInWithEmailAndPasswordOptions(call, config: config)
 
             try implementation?.signInWithEmailAndPassword(options, completion: { result, error in
                 if let error = error {
@@ -689,7 +689,7 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func signInWithEmailLink(_ call: CAPPluginCall) {
         do {
-            let options = SignInWithEmailLinkOptions(call)
+            let options = try SignInWithEmailLinkOptions(call, config: config)
 
             try implementation?.signInWithEmailLink(options, completion: { result, error in
                 if let error = error {
