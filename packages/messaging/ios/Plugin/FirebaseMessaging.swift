@@ -198,15 +198,15 @@ extension FirebaseMessaging: MessagingDelegate {
         self.plugin.notifyRegisteredListeners(RegisteredEvent(installationId: installationId))
     }
 
-    public func messaging(_ messaging: Messaging, didUnregister installationId: String) {
-        self.plugin.notifyUnregisteredListeners(UnregisteredEvent(installationId: installationId))
-    }
-
     public func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
         guard let fcmToken = fcmToken else {
             return
         }
         self.plugin.notifyTokenReceivedListeners(TokenReceivedEvent(token: fcmToken))
+    }
+
+    public func messaging(_ messaging: Messaging, didUnregister installationId: String) {
+        self.plugin.notifyUnregisteredListeners(UnregisteredEvent(installationId: installationId))
     }
 
     public func willPresent(notification: UNNotification) -> UNNotificationPresentationOptions {

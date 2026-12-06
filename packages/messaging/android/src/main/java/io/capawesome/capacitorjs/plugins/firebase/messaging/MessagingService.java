@@ -7,15 +7,9 @@ import com.google.firebase.messaging.RemoteMessage;
 public class MessagingService extends FirebaseMessagingService {
 
     @Override
-    public void onRegistered(@NonNull String installationId) {
-        super.onRegistered(installationId);
-        FirebaseMessagingPlugin.onRegistered(installationId);
-    }
-
-    @Override
-    public void onUnregistered(@NonNull String installationId) {
-        super.onUnregistered(installationId);
-        FirebaseMessagingPlugin.onUnregistered(installationId);
+    public void onMessageReceived(@NonNull RemoteMessage remoteMessage) {
+        super.onMessageReceived(remoteMessage);
+        FirebaseMessagingPlugin.onMessageReceived(remoteMessage);
     }
 
     @Override
@@ -25,8 +19,14 @@ public class MessagingService extends FirebaseMessagingService {
     }
 
     @Override
-    public void onMessageReceived(@NonNull RemoteMessage remoteMessage) {
-        super.onMessageReceived(remoteMessage);
-        FirebaseMessagingPlugin.onMessageReceived(remoteMessage);
+    public void onRegistered(@NonNull String installationId) {
+        super.onRegistered(installationId);
+        FirebaseMessagingPlugin.onRegistered(installationId);
+    }
+
+    @Override
+    public void onUnregistered(@NonNull String installationId) {
+        super.onUnregistered(installationId);
+        FirebaseMessagingPlugin.onUnregistered(installationId);
     }
 }

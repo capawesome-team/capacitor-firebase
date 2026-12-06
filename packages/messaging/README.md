@@ -239,7 +239,7 @@ const requestPermissions = async () => {
 
 ### Register with a Firebase Installation ID
 
-Register the app instance with FCM using its Firebase Installation ID (FID). On Android and iOS, [enable Firebase Installation IDs](#enable-firebase-installation-ids) first.
+Register the app instance with FCM using its Firebase Installation ID (FID). On [Android](#enable-firebase-installation-ids) and [iOS](#enable-firebase-installation-ids-1), enable Firebase Installation IDs first.
 
 The FID is not returned by `register()`. It is delivered via the `registered` event. Upload it to your application server so it can be used as the target for push messages, and remove any legacy FCM token previously stored for this app instance. Unregister, for example when a user signs out, to stop receiving push notifications. The `unregistered` event is emitted with the FID that is no longer active:
 
@@ -263,7 +263,8 @@ const unregister = async () => {
 
 Things to know:
 
-- `register()` does not change FCM auto-init. If you [turned auto-init off](#prevent-auto-initialization), the app instance only registers when you call `register()`, so call it at every app start.
+- `register()` does not change FCM auto-init. On the Web, and on [Android](#prevent-auto-initialization) and [iOS](#prevent-auto-initialization-1) while auto-init is off, the app instance only registers when you call `register()`, so call it at every app start.
+- The `registered` event is emitted after every `register()` call, also if the FID has not changed.
 - While FCM auto-init is on, the SDK may register the app instance again after `unregister()`, for example at the next app start.
 - On your server, use the `fid` field of the FCM HTTP v1 API to send a message to the FID.
 - Subscribe to your topics again when the FID changes.
@@ -478,9 +479,12 @@ The FID is not returned by this method. It is delivered via the
 your application server and remove any legacy FCM token previously
 associated with this app instance.
 
-This method does not change FCM auto-init. If auto-init is off, the app
-instance only registers when you call this method, so call it at every
-app start.
+The `registered` event is emitted after every call, also if the FID has
+not changed.
+
+This method does not change FCM auto-init. On Web, and on Android and iOS
+while auto-init is off, the app instance only registers when you call
+this method, so call it at every app start.
 
 On Android and iOS, Firebase Installation IDs must be enabled first.
 Otherwise, this method rejects.
@@ -883,7 +887,7 @@ Remove all listeners for this plugin.
 
 | Prop                            | Type                                   | Description                                                                                                                                                                                                | Since |
 | ------------------------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **`vapidKey`**                  | <code>string</code>                    | Your VAPID public key, which is required to register with FCM on the web. Only available for Web.                                                                                                          | 9.0.0 |
+| **`vapidKey`**                  | <code>string</code>                    | The public key of your Web Push certificate (VAPID key). Only available for Web.                                                                                                                           | 9.0.0 |
 | **`serviceWorkerRegistration`** | <code>ServiceWorkerRegistration</code> | The service worker registration for receiving push messaging. If the registration is not provided explicitly, you need to have a `firebase-messaging-sw.js` at your root location. Only available for Web. | 9.0.0 |
 
 

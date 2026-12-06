@@ -64,9 +64,12 @@ export interface FirebaseMessagingPlugin {
    * your application server and remove any legacy FCM token previously
    * associated with this app instance.
    *
-   * This method does not change FCM auto-init. If auto-init is off, the app
-   * instance only registers when you call this method, so call it at every
-   * app start.
+   * The `registered` event is emitted after every call, also if the FID has
+   * not changed.
+   *
+   * This method does not change FCM auto-init. On Web, and on Android and iOS
+   * while auto-init is off, the app instance only registers when you call
+   * this method, so call it at every app start.
    *
    * On Android and iOS, Firebase Installation IDs must be enabled first.
    * Otherwise, this method rejects.
@@ -284,7 +287,7 @@ export interface PermissionStatus {
  */
 export interface RegisterOptions {
   /**
-   * Your VAPID public key, which is required to register with FCM on the web.
+   * The public key of your Web Push certificate (VAPID key).
    *
    * Only available for Web.
    *
