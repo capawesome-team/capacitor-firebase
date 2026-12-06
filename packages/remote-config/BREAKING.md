@@ -44,7 +44,7 @@ The `source` property of `GetBooleanResult`, `GetNumberResult`, `GetStringResult
 
 ### `setMinimumFetchInterval` method
 
-The deprecated `setMinimumFetchInterval(...)` method and its `SetMinimumFetchIntervalOptions` interface have been removed. The method only worked on the Web. Replace `setMinimumFetchInterval({ minimumFetchIntervalInSeconds })` with `setSettings({ minimumFetchIntervalInSeconds })`, which works on Android, iOS and Web.
+The deprecated `setMinimumFetchInterval(...)` method and its `SetMinimumFetchIntervalOptions` interface have been removed. The method only worked on the Web. Replace `setMinimumFetchInterval({ minimumFetchIntervalInSeconds })` with `setSettings({ minimumFetchIntervalInSeconds })`, which works on Android, iOS and Web. On Android and iOS, a setting that a `setSettings(...)` call leaves out goes back to its default, so pass `fetchTimeoutInSeconds` in the same call if your app sets it.
 
 ## Version 8.x.x
 
