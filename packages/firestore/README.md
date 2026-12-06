@@ -1106,7 +1106,7 @@ Execute multiple write operations as a single batch.
 
 | Prop                  | Type                 | Description                                                                                                                                                         | Default                         | Since |
 | --------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ----- |
-| **`cacheSizeBytes`**  | <code>number</code>  | The cache size in bytes.                                                                                                                                            | <code>104857600 (100 MB)</code> | 8.2.0 |
+| **`cacheSizeBytes`**  | <code>number</code>  | The cache size in bytes. Must be `-1` (no limit) or at least `1048576` (1 MB).                                                                                      | <code>104857600 (100 MB)</code> | 8.2.0 |
 | **`synchronizeTabs`** | <code>boolean</code> | Whether to synchronize persistence across multiple tabs. Only available for Web.                                                                                    | <code>false</code>              | 8.2.0 |
 | **`appName`**         | <code>string</code>  | The name of the Firebase app to use. Initialize the app with the `initializeApp(...)` method of the Firebase App plugin first. If not set, the default app is used. |                                 | 8.7.0 |
 

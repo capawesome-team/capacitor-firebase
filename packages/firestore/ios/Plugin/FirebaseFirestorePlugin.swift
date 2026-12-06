@@ -209,7 +209,7 @@ public class FirebaseFirestorePlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func enablePersistence(_ call: CAPPluginCall) {
         do {
-            let options = EnablePersistenceOptions(call)
+            let options = try EnablePersistenceOptions(call)
 
             try implementation?.enablePersistence(options, completion: { error in
                 if let error = error {

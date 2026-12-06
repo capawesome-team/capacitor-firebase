@@ -781,6 +781,8 @@ export interface EnablePersistenceOptions {
   /**
    * The cache size in bytes.
    *
+   * Must be `-1` (no limit) or at least `1048576` (1 MB).
+   *
    * @since 8.2.0
    * @default 104857600 (100 MB)
    */

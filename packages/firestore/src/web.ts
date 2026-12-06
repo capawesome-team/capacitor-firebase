@@ -12,6 +12,7 @@ import type {
 } from 'firebase/firestore';
 import {
   Bytes as FirebaseBytes,
+  CACHE_SIZE_UNLIMITED,
   DocumentReference as FirebaseDocumentReference,
   GeoPoint as FirebaseGeoPoint,
   Timestamp as FirebaseTimestamp,
@@ -115,6 +116,10 @@ export class FirebaseFirestoreWeb
   extends WebPlugin
   implements FirebaseFirestorePlugin
 {
+  private static errorCacheSizeBytesInvalid =
+    'cacheSizeBytes must be -1 or at least 1048576.';
+  private static minimumCacheSizeBytes = 1048576;
+
   private readonly unsubscribesMap: Map<string, Unsubscribe> = new Map();
   private lastListenerId = 0;
 
@@ -291,14 +296,19 @@ export class FirebaseFirestoreWeb
   public async enablePersistence(
     options?: EnablePersistenceOptions,
   ): Promise<void> {
+    const cacheSizeBytes = options?.cacheSizeBytes;
+    if (
+      typeof cacheSizeBytes === 'number' &&
+      cacheSizeBytes !== CACHE_SIZE_UNLIMITED &&
+      cacheSizeBytes < FirebaseFirestoreWeb.minimumCacheSizeBytes
+    ) {
+      throw new Error(FirebaseFirestoreWeb.errorCacheSizeBytesInvalid);
+    }
     const tabManager = options?.synchronizeTabs
       ? persistentMultipleTabManager()
       : persistentSingleTabManager(undefined);
     initializeFirestore(getApp(options?.appName), {
-      localCache: persistentLocalCache({
-        tabManager,
-        cacheSizeBytes: options?.cacheSizeBytes,
-      }),
+      localCache: persistentLocalCache({ tabManager, cacheSizeBytes }),
     });
   }
 

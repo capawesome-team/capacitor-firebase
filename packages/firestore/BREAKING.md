@@ -67,6 +67,14 @@ If your app uses one of these three operators on a number field, write the affec
 
 Security rules that check the number type are affected as well: `is int` is now true and `is float` is now false for a whole number that is written on iOS.
 
+### Cache size of `enablePersistence`
+
+This affects apps that pass `cacheSizeBytes` to `enablePersistence(...)`.
+
+On Android, a value under 2 GiB was ignored and the default cache size of 100 MB was used. The value is now applied, as on iOS and Web. If your app passes less than 100 MB, the cache on Android is now limited to that size.
+
+On all platforms, a value under `1048576` (1 MB) is now rejected with the message `cacheSizeBytes must be -1 or at least 1048576.`, unless it is `-1` (no limit). The Firebase SDKs do not accept such a value. Before, Android ignored it, the app crashed on iOS and Web accepted it.
+
 ## Version 8.x.x
 
 ### Capacitor 8

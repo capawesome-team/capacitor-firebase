@@ -2,6 +2,7 @@ import Foundation
 
 enum CustomError: Error {
     case appNotFound
+    case cacheSizeBytesInvalid
     case callbackIdMissing
     case cursorDocumentFieldMissing
     case cursorDocumentNotFound
@@ -22,6 +23,7 @@ enum CustomError: Error {
     var code: String? {
         switch self {
         case .appNotFound,
+             .cacheSizeBytesInvalid,
              .callbackIdMissing,
              .cursorDocumentFieldMissing,
              .cursorDocumentNotFound,
@@ -48,6 +50,8 @@ extension CustomError: LocalizedError {
         switch self {
         case .appNotFound:
             return NSLocalizedString("No app with the given appName has been initialized.", comment: "appNotFound")
+        case .cacheSizeBytesInvalid:
+            return NSLocalizedString("cacheSizeBytes must be -1 or at least 1048576.", comment: "cacheSizeBytesInvalid")
         case .callbackIdMissing:
             return NSLocalizedString("callbackId must be provided.", comment: "callbackIdMissing")
         case .cursorDocumentFieldMissing:
