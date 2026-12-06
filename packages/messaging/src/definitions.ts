@@ -64,8 +64,8 @@ export interface FirebaseMessagingPlugin {
    * your application server and remove any legacy FCM token previously
    * associated with this app instance.
    *
-   * The `registered` event is emitted after every call, also if the FID has
-   * not changed.
+   * The `registered` event is emitted after every successful call, also if
+   * the FID has not changed.
    *
    * This method does not change FCM auto-init. On Web, and on Android and iOS
    * while auto-init is off, the app instance only registers when you call

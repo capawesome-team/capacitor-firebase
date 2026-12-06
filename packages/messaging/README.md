@@ -264,7 +264,7 @@ const unregister = async () => {
 Things to know:
 
 - `register()` does not change FCM auto-init. On the Web, and on [Android](#prevent-auto-initialization) and [iOS](#prevent-auto-initialization-1) while auto-init is off, the app instance only registers when you call `register()`, so call it at every app start.
-- The `registered` event is emitted after every `register()` call, also if the FID has not changed.
+- The `registered` event is emitted after every successful `register()` call, also if the FID has not changed.
 - While FCM auto-init is on, the SDK may register the app instance again after `unregister()`, for example at the next app start.
 - On your server, use the `fid` field of the FCM HTTP v1 API to send a message to the FID.
 - Subscribe to your topics again when the FID changes.
@@ -479,8 +479,8 @@ The FID is not returned by this method. It is delivered via the
 your application server and remove any legacy FCM token previously
 associated with this app instance.
 
-The `registered` event is emitted after every call, also if the FID has
-not changed.
+The `registered` event is emitted after every successful call, also if
+the FID has not changed.
 
 This method does not change FCM auto-init. On Web, and on Android and iOS
 while auto-init is off, the app instance only registers when you call
