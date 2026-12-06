@@ -1033,7 +1033,7 @@ export enum ErrorCode {
    *
    * @since 9.0.0
    */
-  NoCredentialAvailable = 'NO_CREDENTIAL_AVAILABLE',
+  CredentialNotAvailable = 'CREDENTIAL_NOT_AVAILABLE',
   /**
    * The user canceled the sign-in or link flow.
    *

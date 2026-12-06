@@ -2636,7 +2636,7 @@ const signInWithGoogle = async () => {
 
 ### How can I detect that no credential is available for the Google sign-in on Android?
 
-On Android, `signInWithGoogle` and `linkWithGoogle` use Credential Manager by default. If Credential Manager reports that no credential is available, the call rejects with the error code `NO_CREDENTIAL_AVAILABLE`. Credential Manager can report other failures this way as well, for example a setup mistake. So the error message stays the one of Credential Manager, because it names the cause.
+On Android, `signInWithGoogle` and `linkWithGoogle` use Credential Manager by default. If Credential Manager reports that no credential is available, the call rejects with the error code `CREDENTIAL_NOT_AVAILABLE`. Credential Manager can report other failures this way as well, for example a setup mistake. So the error message stays the one of Credential Manager, because it names the cause.
 
 ```typescript
 import {
@@ -2648,7 +2648,7 @@ const signInWithGoogle = async () => {
   try {
     await FirebaseAuthentication.signInWithGoogle();
   } catch (error) {
-    if (error.code === ErrorCode.NoCredentialAvailable) {
+    if (error.code === ErrorCode.CredentialNotAvailable) {
       // Offer another sign-in method.
       return;
     }

@@ -314,7 +314,7 @@ public class GoogleAuthProviderHandler {
         }
         if (exception instanceof NoCredentialException) {
             // The message of Credential Manager stays, because it names the cause.
-            return new CustomException("NO_CREDENTIAL_AVAILABLE", exception.getMessage());
+            return new CustomException("CREDENTIAL_NOT_AVAILABLE", exception.getMessage());
         }
         return exception;
     }
