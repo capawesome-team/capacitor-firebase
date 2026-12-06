@@ -261,6 +261,14 @@ const unregister = async () => {
 };
 ```
 
+Things to know:
+
+- `register()` does not change FCM auto-init. If you [turned auto-init off](#prevent-auto-initialization), the app instance only registers when you call `register()`, so call it at every app start.
+- While FCM auto-init is on, the SDK may register the app instance again after `unregister()`, for example at the next app start.
+- On your server, use the `fid` field of the FCM HTTP v1 API to send a message to the FID.
+- Subscribe to your topics again when the FID changes.
+- On the Web, do not use `register()` together with `getToken()`.
+
 ### Retrieve or delete the FCM token (deprecated)
 
 > [!WARNING]
@@ -470,7 +478,9 @@ The FID is not returned by this method. It is delivered via the
 your application server and remove any legacy FCM token previously
 associated with this app instance.
 
-This method also re-enables FCM auto-init.
+This method does not change FCM auto-init. If auto-init is off, the app
+instance only registers when you call this method, so call it at every
+app start.
 
 On Android and iOS, Firebase Installation IDs must be enabled first.
 Otherwise, this method rejects.
@@ -497,6 +507,9 @@ Unregister the app instance from FCM by deleting its FID-based registration.
 Can be called, for example, when a user signs out.
 
 On success, the `unregistered` event is emitted with the unregistered FID.
+
+If FCM auto-init is on, the SDK may register the app instance again,
+for example at the next app start.
 
 On Android and iOS, Firebase Installation IDs must be enabled first.
 Otherwise, this method rejects.

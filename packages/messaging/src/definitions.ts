@@ -64,7 +64,9 @@ export interface FirebaseMessagingPlugin {
    * your application server and remove any legacy FCM token previously
    * associated with this app instance.
    *
-   * This method also re-enables FCM auto-init.
+   * This method does not change FCM auto-init. If auto-init is off, the app
+   * instance only registers when you call this method, so call it at every
+   * app start.
    *
    * On Android and iOS, Firebase Installation IDs must be enabled first.
    * Otherwise, this method rejects.
@@ -80,6 +82,9 @@ export interface FirebaseMessagingPlugin {
    * Can be called, for example, when a user signs out.
    *
    * On success, the `unregistered` event is emitted with the unregistered FID.
+   *
+   * If FCM auto-init is on, the SDK may register the app instance again,
+   * for example at the next app start.
    *
    * On Android and iOS, Firebase Installation IDs must be enabled first.
    * Otherwise, this method rejects.

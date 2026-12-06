@@ -100,7 +100,6 @@ public class FirebaseMessaging {
     }
 
     public void register(@NonNull EmptyResultCallback callback) {
-        getFirebaseMessagingInstance().setAutoInitEnabled(true);
         getFirebaseMessagingInstance()
             .register()
             .addOnCompleteListener(task -> {

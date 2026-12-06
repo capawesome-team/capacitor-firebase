@@ -98,7 +98,6 @@ import FirebaseCore
     }
 
     @objc public func register(completion: @escaping (_ error: Error?) -> Void) {
-        Messaging.messaging().isAutoInitEnabled = true
         Messaging.messaging().register(completion: { error in
             if let error = error {
                 completion(error)
