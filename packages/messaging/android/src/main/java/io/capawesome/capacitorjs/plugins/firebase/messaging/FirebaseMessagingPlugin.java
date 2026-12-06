@@ -20,7 +20,9 @@ import com.google.firebase.messaging.RemoteMessage;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.CustomException;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.events.NotificationActionPerformedEvent;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.events.NotificationReceivedEvent;
+import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.events.RegisteredEvent;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.events.TokenReceivedEvent;
+import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.events.UnregisteredEvent;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.options.CreateChannelOptions;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.options.DeleteChannelOptions;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.options.RemoveDeliveredNotificationsOptions;
@@ -45,9 +47,12 @@ public class FirebaseMessagingPlugin extends Plugin {
 
     public static final String EVENT_NOTIFICATION_ACTION_PERFORMED = "notificationActionPerformed";
     public static final String EVENT_NOTIFICATION_RECEIVED = "notificationReceived";
+    public static final String EVENT_REGISTERED = "registered";
     public static final String EVENT_TOKEN_RECEIVED = "tokenReceived";
+    public static final String EVENT_UNREGISTERED = "unregistered";
     public static final String PUSH_NOTIFICATIONS = "receive";
     public static final String TAG = "FirebaseMessaging";
+    public static String lastInstallationId = null;
     public static String lastToken = null;
     public static Bridge staticBridge = null;
     private FirebaseMessaging implementation;
@@ -234,6 +239,11 @@ public class FirebaseMessagingPlugin extends Plugin {
             pendingRemoteMessages.clear();
         }
 
+        if (lastInstallationId != null) {
+            notifyRegisteredListeners(new RegisteredEvent(lastInstallationId));
+            lastInstallationId = null;
+        }
+
         if (lastToken != null) {
             notifyTokenReceivedListeners(new TokenReceivedEvent(lastToken));
             lastToken = null;
@@ -248,8 +258,16 @@ public class FirebaseMessagingPlugin extends Plugin {
         notifyListeners(EVENT_NOTIFICATION_RECEIVED, event.toJSObject(), true);
     }
 
+    public void notifyRegisteredListeners(@NonNull RegisteredEvent event) {
+        notifyListeners(EVENT_REGISTERED, event.toJSObject(), true);
+    }
+
     public void notifyTokenReceivedListeners(@NonNull TokenReceivedEvent event) {
         notifyListeners(EVENT_TOKEN_RECEIVED, event.toJSObject(), true);
+    }
+
+    public void notifyUnregisteredListeners(@NonNull UnregisteredEvent event) {
+        notifyListeners(EVENT_UNREGISTERED, event.toJSObject(), true);
     }
 
     public static void onMessageReceived(@NonNull RemoteMessage remoteMessage) {
@@ -269,6 +287,45 @@ public class FirebaseMessagingPlugin extends Plugin {
             plugin.notifyTokenReceivedListeners(new TokenReceivedEvent(token));
         } else {
             lastToken = token;
+        }
+    }
+
+    public static void onRegistered(@NonNull String installationId) {
+        FirebaseMessagingPlugin plugin = FirebaseMessagingPlugin.getFirebaseMessagingPluginInstance();
+        if (plugin != null) {
+            plugin.notifyRegisteredListeners(new RegisteredEvent(installationId));
+        } else {
+            lastInstallationId = installationId;
+        }
+    }
+
+    public static void onUnregistered(@NonNull String installationId) {
+        FirebaseMessagingPlugin plugin = FirebaseMessagingPlugin.getFirebaseMessagingPluginInstance();
+        if (plugin != null) {
+            plugin.notifyUnregisteredListeners(new UnregisteredEvent(installationId));
+        } else if (installationId.equals(lastInstallationId)) {
+            lastInstallationId = null;
+        }
+    }
+
+    @PluginMethod
+    public void register(PluginCall call) {
+        try {
+            EmptyResultCallback callback = new EmptyResultCallback() {
+                @Override
+                public void success() {
+                    resolveCall(call);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.register(callback);
+        } catch (Exception exception) {
+            rejectCall(call, exception);
         }
     }
 
@@ -346,6 +403,27 @@ public class FirebaseMessagingPlugin extends Plugin {
             };
 
             implementation.subscribeToTopic(options, callback);
+        } catch (Exception exception) {
+            rejectCall(call, exception);
+        }
+    }
+
+    @PluginMethod
+    public void unregister(PluginCall call) {
+        try {
+            EmptyResultCallback callback = new EmptyResultCallback() {
+                @Override
+                public void success() {
+                    resolveCall(call);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.unregister(callback);
         } catch (Exception exception) {
             rejectCall(call, exception);
         }
