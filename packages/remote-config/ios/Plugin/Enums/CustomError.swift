@@ -7,7 +7,6 @@ enum CustomError: Error {
     case fetchAndActivateFailed
     case idMissing
     case keyMissing
-    case notAvailable
 
     var code: String? {
         switch self {
@@ -16,8 +15,7 @@ enum CustomError: Error {
              .defaultsMissing,
              .fetchAndActivateFailed,
              .idMissing,
-             .keyMissing,
-             .notAvailable:
+             .keyMissing:
             return nil
         }
     }
@@ -38,8 +36,6 @@ extension CustomError: LocalizedError {
             return NSLocalizedString("id must be provided.", comment: "idMissing")
         case .keyMissing:
             return NSLocalizedString("key must be provided.", comment: "keyMissing")
-        case .notAvailable:
-            return NSLocalizedString("Not available on iOS.", comment: "notAvailable")
         }
     }
 }

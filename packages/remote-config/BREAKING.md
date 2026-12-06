@@ -42,6 +42,10 @@ The Firebase iOS SDK has been updated to version `13.2.0`. See the [release note
 
 The `source` property of `GetBooleanResult`, `GetNumberResult`, `GetStringResult` and `GetAllResultValue` is no longer optional. The plugin returns it on every platform, so only the types change. If your code creates one of these objects itself, for example in a test mock, add the `source` property.
 
+### `setMinimumFetchInterval` method
+
+The deprecated `setMinimumFetchInterval(...)` method and its `SetMinimumFetchIntervalOptions` interface have been removed. The method only worked on the Web. Replace `setMinimumFetchInterval({ minimumFetchIntervalInSeconds })` with `setSettings({ minimumFetchIntervalInSeconds })`, which works on Android, iOS and Web.
+
 ## Version 8.x.x
 
 ### Capacitor 8

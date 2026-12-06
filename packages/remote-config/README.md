@@ -227,7 +227,6 @@ const removeAllListeners = async () => {
 * [`getString(...)`](#getstring)
 * [`getAll()`](#getall)
 * [`getInfo()`](#getinfo)
-* [`setMinimumFetchInterval(...)`](#setminimumfetchinterval)
 * [`setCustomSignals(...)`](#setcustomsignals)
 * [`setDefaults(...)`](#setdefaults)
 * [`setSettings(...)`](#setsettings)
@@ -369,25 +368,6 @@ Get information about the last fetch operation.
 **Returns:** <code>Promise&lt;<a href="#getinforesult">GetInfoResult</a>&gt;</code>
 
 **Since:** 7.5.0
-
---------------------
-
-
-### setMinimumFetchInterval(...)
-
-```typescript
-setMinimumFetchInterval(options: SetMinimumFetchIntervalOptions) => Promise<void>
-```
-
-Set the minimum fetch interval.
-
-Only available for Web.
-
-| Param         | Type                                                                                      |
-| ------------- | ----------------------------------------------------------------------------------------- |
-| **`options`** | <code><a href="#setminimumfetchintervaloptions">SetMinimumFetchIntervalOptions</a></code> |
-
-**Since:** 1.3.0
 
 --------------------
 
@@ -562,13 +542,6 @@ Remove all listeners for this plugin.
 | **`lastFetchStatus`** | <code><a href="#lastfetchstatus">LastFetchStatus</a></code> | The status of the last fetch attempt.                                                                                            | 7.5.0 |
 
 
-#### SetMinimumFetchIntervalOptions
-
-| Prop                                | Type                | Description                                                                                                                                                                           | Default            | Since |
-| ----------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----- |
-| **`minimumFetchIntervalInSeconds`** | <code>number</code> | Define the maximum age in seconds of an entry in the config cache before it is considered stale. During development, it's recommended to set a relatively low minimum fetch interval. | <code>43200</code> | 1.3.0 |
-
-
 #### SetCustomSignalsOptions
 
 | Prop                | Type                                                        | Description                                                                                  | Since |
@@ -664,7 +637,7 @@ Fetched configuration values must be activated before they are available to the 
 
 ### How often does the plugin fetch new configuration values?
 
-Fetched configuration values are cached. The minimum fetch interval defines the maximum age in seconds of an entry in the config cache before it is considered stale, with a default of 43200 seconds (12 hours). During development, it's recommended to set a relatively low minimum fetch interval using `setSettings(...)` on Android and iOS or `setMinimumFetchInterval(...)` on Web.
+Fetched configuration values are cached. The minimum fetch interval defines the maximum age in seconds of an entry in the config cache before it is considered stale, with a default of 43200 seconds (12 hours). During development, it's recommended to set a relatively low minimum fetch interval using `setSettings(...)`.
 
 ### How can I react to configuration changes in real time?
 

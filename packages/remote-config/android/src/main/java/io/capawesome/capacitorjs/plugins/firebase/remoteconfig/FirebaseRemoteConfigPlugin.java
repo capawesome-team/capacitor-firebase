@@ -343,11 +343,6 @@ public class FirebaseRemoteConfigPlugin extends Plugin {
     }
 
     @PluginMethod
-    public void setMinimumFetchInterval(PluginCall call) {
-        rejectCall(call, CustomExceptions.NOT_AVAILABLE);
-    }
-
-    @PluginMethod
     public void setSettings(PluginCall call) {
         try {
             SetSettingsOptions options = new SetSettingsOptions(call);

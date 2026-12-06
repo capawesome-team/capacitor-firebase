@@ -22,7 +22,6 @@ import type {
   GetStringResult,
   RemoveConfigUpdateListenerOptions,
   SetCustomSignalsOptions,
-  SetMinimumFetchIntervalOptions,
   SetDefaultsOptions,
   SetSettingsOptions,
 } from './definitions';
@@ -102,14 +101,6 @@ export class FirebaseRemoteConfigWeb
       lastFetchTime: remoteConfig.fetchTimeMillis,
       lastFetchStatus: status[remoteConfig.lastFetchStatus],
     };
-  }
-
-  public async setMinimumFetchInterval(
-    options: SetMinimumFetchIntervalOptions,
-  ): Promise<void> {
-    const remoteConfig = getRemoteConfig();
-    remoteConfig.settings.minimumFetchIntervalMillis =
-      options.minimumFetchIntervalInSeconds * 1000;
   }
 
   public async setCustomSignals(
