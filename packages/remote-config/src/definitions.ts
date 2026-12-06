@@ -117,10 +117,11 @@ export interface FetchConfigOptions {
    * Define the maximum age in seconds of an entry in the config cache before it is considered stale.
    * During development, it's recommended to set a relatively low minimum fetch interval.
    *
+   * If not set, the minimum fetch interval of `setSettings(...)` is used.
+   *
    * Only available for Android and iOS.
    *
    * @since 1.3.0
-   * @default 43200
    * @see https://firebase.google.com/docs/reference/js/firebase.remoteconfig.RemoteConfigSettings#minimumfetchintervalmillis
    */
   minimumFetchIntervalInSeconds?: number;

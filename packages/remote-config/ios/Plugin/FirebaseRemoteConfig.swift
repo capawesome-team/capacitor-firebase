@@ -58,7 +58,14 @@ import Capacitor
     }
 
     @objc public func fetchConfig(_ options: FetchConfigOptions, completion: @escaping (_ error: Error?) -> Void) {
-        RemoteConfig.remoteConfig().fetch(withExpirationDuration: options.minimumFetchIntervalInSeconds, completionHandler: { _, error in
+        guard let minimumFetchIntervalInSeconds = options.minimumFetchIntervalInSeconds else {
+            // Without an interval, the SDK uses the one of the settings.
+            RemoteConfig.remoteConfig().fetch(completionHandler: { _, error in
+                completion(error)
+            })
+            return
+        }
+        RemoteConfig.remoteConfig().fetch(withExpirationDuration: minimumFetchIntervalInSeconds, completionHandler: { _, error in
             completion(error)
         })
     }
