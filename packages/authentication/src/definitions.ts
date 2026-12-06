@@ -1026,6 +1026,15 @@ export interface SetPersistenceOptions {
  */
 export enum ErrorCode {
   /**
+   * Credential Manager reported that no credential is available for the Google sign-in.
+   * The error message names the cause.
+   *
+   * Only available on Android.
+   *
+   * @since 9.0.0
+   */
+  CredentialNotAvailable = 'CREDENTIAL_NOT_AVAILABLE',
+  /**
    * The user canceled the sign-in or link flow.
    *
    * @since 9.0.0
