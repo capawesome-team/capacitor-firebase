@@ -6,45 +6,30 @@ import AuthenticationServices
 import CryptoKit
 
 class AppleAuthProviderHandler: NSObject {
-    let errorCredentialInvalid = "The authorization credential is not an Apple ID credential."
-    let errorIdentityTokenInvalid = "Unable to serialize the identity token."
-    let errorIdentityTokenMissing = "Unable to fetch the identity token."
     var pluginImplementation: FirebaseAuthentication
-    fileprivate var currentCall: CAPPluginCall?
     fileprivate var currentNonce: String?
-    fileprivate var isLink = false
+    fileprivate var pendingCompletion: ((_ result: SignInResult?, _ error: Error?) -> Void)?
 
     init(_ pluginImplementation: FirebaseAuthentication) {
         self.pluginImplementation = pluginImplementation
     }
 
-    func signIn(call: CAPPluginCall) {
-        if #available(iOS 13, *) {
-            self.currentCall = call
-            self.isLink = false
+    func signIn(completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void) {
+        DispatchQueue.main.async {
+            self.takePendingCompletion()?(nil, CustomError.signInReplaced)
+            self.pendingCompletion = completion
             self.startSignInWithAppleFlow()
-        } else {
-            call.reject(self.pluginImplementation.getPlugin().errorDeviceUnsupported)
         }
     }
 
-    func link(call: CAPPluginCall) {
-        guard Auth.auth().currentUser != nil else {
-            pluginImplementation.handleFailedLink(call, message: nil, error: CustomError.noUserSignedIn)
-            return
-        }
-        if #available(iOS 13, *) {
-            self.currentCall = call
-            self.isLink = true
-            self.startSignInWithAppleFlow()
-        } else {
-            call.reject(self.pluginImplementation.getPlugin().errorDeviceUnsupported)
-        }
+    fileprivate func takePendingCompletion() -> ((_ result: SignInResult?, _ error: Error?) -> Void)? {
+        let completion = pendingCompletion
+        pendingCompletion = nil
+        return completion
     }
 }
 
 // Source: https://firebase.google.com/docs/auth/ios/apple
-@available(iOS 13.0, *)
 extension AppleAuthProviderHandler: ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
     func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
         return (self.pluginImplementation.getPlugin().bridge?.webView?.window)!
@@ -83,7 +68,6 @@ extension AppleAuthProviderHandler: ASAuthorizationControllerDelegate, ASAuthori
         return result
     }
 
-    @available(iOS 13, *)
     func startSignInWithAppleFlow() {
         let nonce = randomNonceString()
         currentNonce = nonce
@@ -98,7 +82,6 @@ extension AppleAuthProviderHandler: ASAuthorizationControllerDelegate, ASAuthori
         authorizationController.performRequests()
     }
 
-    @available(iOS 13, *)
     private func sha256(_ input: String) -> String {
         let inputData = Data(input.utf8)
         let hashedData = SHA256.hash(data: inputData)
@@ -111,14 +94,14 @@ extension AppleAuthProviderHandler: ASAuthorizationControllerDelegate, ASAuthori
 
     func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
         guard let appleIDCredential = authorization.credential as? ASAuthorizationAppleIDCredential else {
-            handleFailed(message: errorCredentialInvalid, error: nil)
+            takePendingCompletion()?(nil, CustomError.appleCredentialInvalid)
             return
         }
         guard let nonce = currentNonce else {
             fatalError("Invalid state: A login callback was received, but no login request was sent.")
         }
         guard let appleIDToken = appleIDCredential.identityToken else {
-            handleFailed(message: errorIdentityTokenMissing, error: nil)
+            takePendingCompletion()?(nil, CustomError.appleIdentityTokenMissing)
             return
         }
         var authorizationCode: String?
@@ -126,7 +109,7 @@ extension AppleAuthProviderHandler: ASAuthorizationControllerDelegate, ASAuthori
             authorizationCode = String(data: authorizationCodeData, encoding: .utf8)
         }
         guard let idTokenString = String(data: appleIDToken, encoding: .utf8) else {
-            handleFailed(message: errorIdentityTokenInvalid, error: nil)
+            takePendingCompletion()?(nil, CustomError.appleIdentityTokenInvalid)
             return
         }
         var displayName: String?
@@ -138,31 +121,16 @@ extension AppleAuthProviderHandler: ASAuthorizationControllerDelegate, ASAuthori
         let credential = OAuthProvider.appleCredential(withIDToken: idTokenString,
                                                        rawNonce: nonce,
                                                        fullName: appleIDCredential.fullName)
-        guard let call = currentCall else {
-            return
-        }
-        if isLink {
-            self.pluginImplementation.handleSuccessfulLink(call, credential: credential, idToken: idTokenString, nonce: nonce,
-                                                           accessToken: nil, serverAuthCode: nil, displayName: displayName, authorizationCode: authorizationCode)
-        } else {
-            self.pluginImplementation.handleSuccessfulSignIn(call, credential: credential, idToken: idTokenString, nonce: nonce,
-                                                             accessToken: nil, displayName: displayName, authorizationCode: authorizationCode, serverAuthCode: nil)
-        }
+        let result = SignInResult(credential: credential)
+        result.idToken = idTokenString
+        result.nonce = nonce
+        result.authorizationCode = authorizationCode
+        result.displayName = displayName
+        takePendingCompletion()?(result, nil)
     }
 
     func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
         let convertedError = (error as? ASAuthorizationError)?.code == .canceled ? CustomError.signInCanceled : error
-        handleFailed(message: nil, error: convertedError)
-    }
-
-    private func handleFailed(message: String?, error: Error?) {
-        guard let call = currentCall else {
-            return
-        }
-        if isLink {
-            pluginImplementation.handleFailedLink(call, message: message, error: error)
-        } else {
-            pluginImplementation.handleFailedSignIn(call, message: message, error: error)
-        }
+        takePendingCompletion()?(nil, convertedError)
     }
 }

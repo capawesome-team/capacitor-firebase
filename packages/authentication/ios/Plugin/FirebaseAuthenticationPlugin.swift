@@ -7,12 +7,9 @@ import FirebaseAuth
  * Please read the Capacitor iOS Plugin Development Guide
  * here: https://capacitorjs.com/docs/plugins/ios
  */
-// swiftlint:disable type_body_length
+// swiftlint:disable type_body_length file_length
 @objc(FirebaseAuthenticationPlugin)
 public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
-    public let errorDeviceUnsupported = "Device is not supported. At least iOS 13 is required."
-    public let errorNoUserSignedIn = "No user is signed in."
-    public let errorProviderIdMissing = "providerId must be provided."
     public let identifier = "FirebaseAuthenticationPlugin"
     public let jsName = "FirebaseAuthentication"
     public let pluginMethods: [CAPPluginMethod] = [
@@ -305,7 +302,19 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func linkWithApple(_ call: CAPPluginCall) {
-        implementation?.linkWithApple(call)
+        do {
+            let options = try SignInWithOAuthOptions(call, config: config)
+
+            implementation?.linkWithApple(options, completion: { result, error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call, result)
+                }
+            })
+        } catch {
+            rejectCall(call, error)
+        }
     }
 
     @objc func linkWithEmailAndPassword(_ call: CAPPluginCall) {
@@ -341,32 +350,99 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func linkWithFacebook(_ call: CAPPluginCall) {
-        implementation?.linkWithFacebook(call)
+        do {
+            let options = try SignInWithFacebookOptions(call, config: config)
+
+            implementation?.linkWithFacebook(options, completion: { result, error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call, result)
+                }
+            })
+        } catch {
+            rejectCall(call, error)
+        }
     }
 
     @objc func linkWithGameCenter(_ call: CAPPluginCall) {
-        implementation?.linkWithGameCenter(call)
+        do {
+            let options = try SignInOptions(call, config: config)
+
+            implementation?.linkWithGameCenter(options, completion: { result, error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call, result)
+                }
+            })
+        } catch {
+            rejectCall(call, error)
+        }
     }
 
     @objc func linkWithGithub(_ call: CAPPluginCall) {
-        implementation?.linkWithGithub(call)
+        do {
+            let options = try SignInWithOAuthOptions(call, config: config)
+
+            implementation?.linkWithGithub(options, completion: { result, error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call, result)
+                }
+            })
+        } catch {
+            rejectCall(call, error)
+        }
     }
 
     @objc func linkWithGoogle(_ call: CAPPluginCall) {
-        implementation?.linkWithGoogle(call)
+        do {
+            let options = try SignInWithOAuthOptions(call, config: config)
+
+            implementation?.linkWithGoogle(options, completion: { result, error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call, result)
+                }
+            })
+        } catch {
+            rejectCall(call, error)
+        }
     }
 
     @objc func linkWithMicrosoft(_ call: CAPPluginCall) {
-        implementation?.linkWithMicrosoft(call)
+        do {
+            let options = try SignInWithOAuthOptions(call, config: config)
+
+            implementation?.linkWithMicrosoft(options, completion: { result, error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call, result)
+                }
+            })
+        } catch {
+            rejectCall(call, error)
+        }
     }
 
     @objc func linkWithOpenIdConnect(_ call: CAPPluginCall) {
-        guard let providerId = call.getString("providerId") else {
-            call.reject(errorProviderIdMissing)
-            return
-        }
+        do {
+            let options = try SignInWithOpenIdConnectOptions(call, config: config)
 
-        implementation?.linkWithOpenIdConnect(call, providerId: providerId)
+            implementation?.linkWithOpenIdConnect(options, completion: { result, error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call, result)
+                }
+            })
+        } catch {
+            rejectCall(call, error)
+        }
     }
 
     @objc func linkWithPhoneNumber(_ call: CAPPluginCall) {
@@ -390,11 +466,35 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func linkWithTwitter(_ call: CAPPluginCall) {
-        implementation?.linkWithTwitter(call)
+        do {
+            let options = try SignInWithOAuthOptions(call, config: config)
+
+            implementation?.linkWithTwitter(options, completion: { result, error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call, result)
+                }
+            })
+        } catch {
+            rejectCall(call, error)
+        }
     }
 
     @objc func linkWithYahoo(_ call: CAPPluginCall) {
-        implementation?.linkWithYahoo(call)
+        do {
+            let options = try SignInWithOAuthOptions(call, config: config)
+
+            implementation?.linkWithYahoo(options, completion: { result, error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call, result)
+                }
+            })
+        } catch {
+            rejectCall(call, error)
+        }
     }
 
     @objc func reload(_ call: CAPPluginCall) {
@@ -540,7 +640,19 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func signInWithApple(_ call: CAPPluginCall) {
-        implementation?.signInWithApple(call)
+        do {
+            let options = try SignInWithOAuthOptions(call, config: config)
+
+            implementation?.signInWithApple(options, completion: { result, error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call, result)
+                }
+            })
+        } catch {
+            rejectCall(call, error)
+        }
     }
 
     @objc func signInWithCustomToken(_ call: CAPPluginCall) {
@@ -592,32 +704,99 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func signInWithFacebook(_ call: CAPPluginCall) {
-        implementation?.signInWithFacebook(call)
+        do {
+            let options = try SignInWithFacebookOptions(call, config: config)
+
+            implementation?.signInWithFacebook(options, completion: { result, error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call, result)
+                }
+            })
+        } catch {
+            rejectCall(call, error)
+        }
     }
 
     @objc func signInWithGameCenter(_ call: CAPPluginCall) {
-        implementation?.signInWithGameCenter(call)
+        do {
+            let options = try SignInOptions(call, config: config)
+
+            implementation?.signInWithGameCenter(options, completion: { result, error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call, result)
+                }
+            })
+        } catch {
+            rejectCall(call, error)
+        }
     }
 
     @objc func signInWithGithub(_ call: CAPPluginCall) {
-        implementation?.signInWithGithub(call)
+        do {
+            let options = try SignInWithOAuthOptions(call, config: config)
+
+            implementation?.signInWithGithub(options, completion: { result, error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call, result)
+                }
+            })
+        } catch {
+            rejectCall(call, error)
+        }
     }
 
     @objc func signInWithGoogle(_ call: CAPPluginCall) {
-        implementation?.signInWithGoogle(call)
+        do {
+            let options = try SignInWithOAuthOptions(call, config: config)
+
+            implementation?.signInWithGoogle(options, completion: { result, error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call, result)
+                }
+            })
+        } catch {
+            rejectCall(call, error)
+        }
     }
 
     @objc func signInWithMicrosoft(_ call: CAPPluginCall) {
-        implementation?.signInWithMicrosoft(call)
+        do {
+            let options = try SignInWithOAuthOptions(call, config: config)
+
+            implementation?.signInWithMicrosoft(options, completion: { result, error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call, result)
+                }
+            })
+        } catch {
+            rejectCall(call, error)
+        }
     }
 
     @objc func signInWithOpenIdConnect(_ call: CAPPluginCall) {
-        guard let providerId = call.getString("providerId") else {
-            call.reject(errorProviderIdMissing)
-            return
-        }
+        do {
+            let options = try SignInWithOpenIdConnectOptions(call, config: config)
 
-        implementation?.signInWithOpenIdConnect(call, providerId: providerId)
+            implementation?.signInWithOpenIdConnect(options, completion: { result, error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call, result)
+                }
+            })
+        } catch {
+            rejectCall(call, error)
+        }
     }
 
     @objc func signInWithPhoneNumber(_ call: CAPPluginCall) {
@@ -641,11 +820,35 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func signInWithTwitter(_ call: CAPPluginCall) {
-        implementation?.signInWithTwitter(call)
+        do {
+            let options = try SignInWithOAuthOptions(call, config: config)
+
+            implementation?.signInWithTwitter(options, completion: { result, error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call, result)
+                }
+            })
+        } catch {
+            rejectCall(call, error)
+        }
     }
 
     @objc func signInWithYahoo(_ call: CAPPluginCall) {
-        implementation?.signInWithYahoo(call)
+        do {
+            let options = try SignInWithOAuthOptions(call, config: config)
+
+            implementation?.signInWithYahoo(options, completion: { result, error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call, result)
+                }
+            })
+        } catch {
+            rejectCall(call, error)
+        }
     }
 
     @objc func signOut(_ call: CAPPluginCall) {
@@ -797,8 +1000,9 @@ public class FirebaseAuthenticationPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     private func rejectCall(_ call: CAPPluginCall, _ error: Error) {
-        CAPLog.print("[", self.tag, "] ", error)
-        call.reject(error.localizedDescription, FirebaseAuthenticationHelper.createErrorCode(error: error))
+        let convertedError = FirebaseAuthenticationHelper.convertCanceledError(error)
+        CAPLog.print("[", self.tag, "] ", convertedError)
+        call.reject(convertedError.localizedDescription, FirebaseAuthenticationHelper.createErrorCode(error: convertedError))
     }
 
     private func rejectCallAsUnimplemented(_ call: CAPPluginCall) {

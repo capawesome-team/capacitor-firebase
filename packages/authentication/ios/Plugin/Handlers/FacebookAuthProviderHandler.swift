@@ -7,8 +7,6 @@ import FBSDKLoginKit
 #endif
 
 class FacebookAuthProviderHandler: NSObject {
-    let errorTokenMissing = "Facebook did not return a token."
-    let errorSdkNotIncluded = "The Facebook SDK is not included in this build. Add the required Swift package trait."
     private var pluginImplementation: FirebaseAuthentication
     #if RGCFA_INCLUDE_FACEBOOK
     private var loginManager: LoginManager
@@ -22,34 +20,13 @@ class FacebookAuthProviderHandler: NSObject {
         super.init()
     }
 
-    func signIn(call: CAPPluginCall) {
-        startSignInWithFacebookFlow(call, isLink: false)
-    }
-
-    func link(call: CAPPluginCall) {
-        guard Auth.auth().currentUser != nil else {
-            pluginImplementation.handleFailedLink(call, message: nil, error: CustomError.noUserSignedIn)
-            return
-        }
-        startSignInWithFacebookFlow(call, isLink: true)
-    }
-
-    func signOut() {
-        #if RGCFA_INCLUDE_FACEBOOK
-        loginManager.logOut()
-        #endif
-    }
-
-    private func startSignInWithFacebookFlow(_ call: CAPPluginCall, isLink: Bool) {
-        #if RGCFA_INCLUDE_FACEBOOK
-        let scopes = call.getArray("scopes", String.self) ?? []
-        let useLimitedLogin = call.getBool("useLimitedLogin") ?? false
-
+    func signIn(_ options: SignInWithFacebookOptions, completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void) {
         DispatchQueue.main.async {
+            #if RGCFA_INCLUDE_FACEBOOK
             let viewController = self.pluginImplementation.getPlugin().bridge?.viewController
-            let permissions = ["email", "public_profile"] + scopes
+            let permissions = ["email", "public_profile"] + options.scopes
 
-            if useLimitedLogin {
+            if options.useLimitedLogin {
                 let nonce = self.randomNonceString()
                 let configuration = LoginConfiguration(
                     permissions: permissions,
@@ -59,83 +36,54 @@ class FacebookAuthProviderHandler: NSObject {
                 self.loginManager.logIn(viewController: viewController, configuration: configuration) { result in
                     switch result {
                     case .cancelled:
-                        if isLink == true {
-                            self.pluginImplementation.handleFailedLink(call, message: nil, error: CustomError.signInCanceled)
-                        } else {
-                            self.pluginImplementation.handleFailedSignIn(call, message: nil, error: CustomError.signInCanceled)
-                        }
-                        return
+                        completion(nil, CustomError.signInCanceled)
                     case .failed(let error):
-                        if isLink == true {
-                            self.pluginImplementation.handleFailedLink(call, message: nil, error: error)
-                        } else {
-                            self.pluginImplementation.handleFailedSignIn(call, message: nil, error: error)
-                        }
-                        return
+                        completion(nil, error)
                     case .success:
                         guard let idTokenString = AuthenticationToken.current?.tokenString else {
-                            if isLink == true {
-                                self.pluginImplementation.handleFailedLink(call, message: self.errorTokenMissing, error: nil)
-                            } else {
-                                self.pluginImplementation.handleFailedSignIn(call, message: self.errorTokenMissing, error: nil)
-                            }
+                            completion(nil, CustomError.facebookTokenMissing)
                             return
                         }
 
                         let credential = OAuthProvider.credential(providerID: .facebook, idToken: idTokenString, rawNonce: nonce)
-                        if isLink == true {
-                            self.pluginImplementation.handleSuccessfulLink(call, credential: credential, idToken: idTokenString, nonce: nonce, accessToken: nil, serverAuthCode: nil, displayName: nil, authorizationCode: nil)
-                        } else {
-                            self.pluginImplementation.handleSuccessfulSignIn(call, credential: credential, idToken: idTokenString, nonce: nonce, accessToken: nil, displayName: nil, authorizationCode: nil, serverAuthCode: nil)
-                        }
+                        let signInResult = SignInResult(credential: credential)
+                        signInResult.idToken = idTokenString
+                        signInResult.nonce = nonce
+                        completion(signInResult, nil)
                     }
                 }
             } else {
                 self.loginManager.logIn(permissions: permissions, from: viewController) { result, error in
                     if let error = error {
-                        if isLink == true {
-                            self.pluginImplementation.handleFailedLink(call, message: nil, error: error)
-                        } else {
-                            self.pluginImplementation.handleFailedSignIn(call, message: nil, error: error)
-                        }
+                        completion(nil, error)
                         return
                     }
 
                     if result?.isCancelled == true {
-                        if isLink == true {
-                            self.pluginImplementation.handleFailedLink(call, message: nil, error: CustomError.signInCanceled)
-                        } else {
-                            self.pluginImplementation.handleFailedSignIn(call, message: nil, error: CustomError.signInCanceled)
-                        }
+                        completion(nil, CustomError.signInCanceled)
                         return
                     }
                     guard let accessToken = result?.token else {
-                        if isLink == true {
-                            self.pluginImplementation.handleFailedLink(call, message: self.errorTokenMissing, error: nil)
-                        } else {
-                            self.pluginImplementation.handleFailedSignIn(call, message: self.errorTokenMissing, error: nil)
-                        }
+                        completion(nil, CustomError.facebookTokenMissing)
                         return
                     }
 
                     let accessTokenString = accessToken.tokenString
                     let credential = FacebookAuthProvider.credential(withAccessToken: accessTokenString)
-                    if isLink == true {
-                        self.pluginImplementation.handleSuccessfulLink(call, credential: credential, idToken: nil, nonce: nil,
-                                                                       accessToken: accessTokenString, serverAuthCode: nil, displayName: nil, authorizationCode: nil)
-                    } else {
-                        self.pluginImplementation.handleSuccessfulSignIn(call, credential: credential, idToken: nil, nonce: nil,
-                                                                         accessToken: accessTokenString, displayName: nil, authorizationCode: nil, serverAuthCode: nil)
-                    }
+                    let signInResult = SignInResult(credential: credential)
+                    signInResult.accessToken = accessTokenString
+                    completion(signInResult, nil)
                 }
             }
+            #else
+            completion(nil, CustomError.facebookSdkNotIncluded)
+            #endif
         }
-        #else
-        if isLink == true {
-            pluginImplementation.handleFailedLink(call, message: errorSdkNotIncluded, error: nil)
-        } else {
-            pluginImplementation.handleFailedSignIn(call, message: errorSdkNotIncluded, error: nil)
-        }
+    }
+
+    func signOut() {
+        #if RGCFA_INCLUDE_FACEBOOK
+        loginManager.logOut()
         #endif
     }
 

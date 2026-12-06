@@ -5,7 +5,6 @@ import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.IntentSender;
 import android.os.Bundle;
-import android.util.Log;
 import androidx.activity.result.ActivityResult;
 import androidx.activity.result.IntentSenderRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -22,9 +21,6 @@ import androidx.credentials.exceptions.ClearCredentialException;
 import androidx.credentials.exceptions.GetCredentialCancellationException;
 import androidx.credentials.exceptions.GetCredentialException;
 import androidx.credentials.exceptions.NoCredentialException;
-import com.getcapacitor.JSArray;
-import com.getcapacitor.Logger;
-import com.getcapacitor.PluginCall;
 import com.google.android.gms.auth.GoogleAuthException;
 import com.google.android.gms.auth.GoogleAuthUtil;
 import com.google.android.gms.auth.api.identity.AuthorizationRequest;
@@ -43,17 +39,18 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.GoogleAuthProvider;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthentication;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthenticationPlugin;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.R;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.CustomException;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.CustomExceptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithGoogleOptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results.SignInResult;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.interfaces.NonEmptyCallback;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.interfaces.NonEmptyResultCallback;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
-import org.json.JSONException;
 
 public class GoogleAuthProviderHandler {
 
@@ -64,41 +61,51 @@ public class GoogleAuthProviderHandler {
     private GoogleSignInClient mGoogleSignInClient;
 
     @Nullable
-    private AuthCredential lastAuthCredential;
+    private NonEmptyCallback<AuthorizationResult> pendingAuthorizationCallback;
 
     @Nullable
-    private PluginCall lastCall;
+    private NonEmptyResultCallback<SignInResult> pendingSignInCallback;
 
     @Nullable
-    private String lastIdToken;
-
-    private boolean wasLink = false;
+    private List<String> pendingSignInScopes;
 
     public GoogleAuthProviderHandler(FirebaseAuthentication pluginImplementation) {
         this.pluginImplementation = pluginImplementation;
         this.mGoogleSignInClient = buildGoogleSignInClient();
     }
 
-    public void handleActivityResult(@NonNull ActivityResult result) {
-        if (result.getResultCode() == Activity.RESULT_OK) {
-            Intent intent = result.getData();
-            try {
+    public void handleAuthorizationActivityResult(@NonNull ActivityResult result) {
+        NonEmptyCallback<AuthorizationResult> callback = pendingAuthorizationCallback;
+        pendingAuthorizationCallback = null;
+        if (callback == null) {
+            return;
+        }
+        try {
+            if (result.getResultCode() == Activity.RESULT_OK) {
+                Intent intent = result.getData();
                 AuthorizationResult authorizationResult = Identity.getAuthorizationClient(
                     pluginImplementation.getPlugin().getActivity()
                 ).getAuthorizationResultFromIntent(intent);
-                handleAuthorizationResult(authorizationResult);
-            } catch (ApiException exception) {
-                handleAuthorizationResultError(exception);
+                callback.success(authorizationResult);
+            } else {
+                callback.error(createCanceledResultException(result.getData()));
             }
-        } else {
-            handleAuthorizationResultError(createCanceledResultException(result.getData()));
+        } catch (Exception exception) {
+            callback.error(exception);
         }
     }
 
-    public void handleOnActivityResult(@NonNull final PluginCall call, @NonNull ActivityResult result, boolean isLink) {
-        Intent data = result.getData();
-        Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
+    public void handleSignInActivityResult(@NonNull ActivityResult result) {
+        NonEmptyResultCallback<SignInResult> callback = pendingSignInCallback;
+        List<String> scopes = pendingSignInScopes;
+        pendingSignInCallback = null;
+        pendingSignInScopes = null;
+        if (callback == null) {
+            return;
+        }
         try {
+            Intent data = result.getData();
+            Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
             GoogleSignInAccount account = task.getResult(ApiException.class);
             String idToken = account.getIdToken();
             String serverAuthCode = account.getServerAuthCode();
@@ -106,104 +113,79 @@ public class GoogleAuthProviderHandler {
 
             new Thread(() -> {
                 String accessToken = null;
-                List<String> scopes = new ArrayList<>();
-                scopes.add("oauth2:email");
-                scopes.addAll(getScopesAsList(call));
+                List<String> tokenScopes = new ArrayList<>();
+                tokenScopes.add("oauth2:email");
+                if (scopes != null) {
+                    tokenScopes.addAll(scopes);
+                }
 
                 try {
                     accessToken = GoogleAuthUtil.getToken(
                         mGoogleSignInClient.getApplicationContext(),
                         account.getAccount(),
-                        String.join(" ", scopes)
+                        String.join(" ", tokenScopes)
                     );
                     // Clears local cache after every login attempt
                     // to ensure permissions changes elsewhere are reflected in future tokens
                     GoogleAuthUtil.clearToken(mGoogleSignInClient.getApplicationContext(), accessToken);
                 } catch (IOException | GoogleAuthException exception) {
-                    if (isLink) {
-                        pluginImplementation.handleFailedLink(call, null, exception);
-                    } else {
-                        pluginImplementation.handleFailedSignIn(call, null, exception);
-                    }
+                    callback.error(exception);
                     return;
                 }
-                if (isLink) {
-                    pluginImplementation.handleSuccessfulLink(call, credential, idToken, null, accessToken, serverAuthCode);
-                } else {
-                    pluginImplementation.handleSuccessfulSignIn(call, credential, idToken, null, accessToken, serverAuthCode, null);
-                }
+                SignInResult signInResult = new SignInResult(credential);
+                signInResult.setIdToken(idToken);
+                signInResult.setAccessToken(accessToken);
+                signInResult.setServerAuthCode(serverAuthCode);
+                callback.success(signInResult);
             }).start();
         } catch (ApiException exception) {
             Exception convertedException =
                 exception.getStatusCode() == GoogleSignInStatusCodes.SIGN_IN_CANCELLED ? CustomExceptions.SIGN_IN_CANCELED : exception;
-            if (isLink) {
-                pluginImplementation.handleFailedLink(call, null, convertedException);
-            } else {
-                pluginImplementation.handleFailedSignIn(call, null, convertedException);
-            }
+            callback.error(convertedException);
+        } catch (Exception exception) {
+            callback.error(exception);
         }
     }
 
-    public void handleAuthorizationResult(@NonNull AuthorizationResult authorizationResult) {
-        if (lastCall == null) {
-            return;
-        }
-        String accessToken = authorizationResult.getAccessToken();
-        String serverAuthCode = authorizationResult.getServerAuthCode();
-        if (wasLink) {
-            pluginImplementation.handleSuccessfulLink(lastCall, lastAuthCredential, lastIdToken, null, accessToken, serverAuthCode);
+    public void signIn(@NonNull SignInWithGoogleOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
+        if (options.getUseCredentialManager()) {
+            Executor executor = Executors.newSingleThreadExecutor();
+            GetSignInWithGoogleOption googleSignInOption = createSignInWithGoogleOptionBuilder(
+                // Your server's client ID, not your Android client ID
+                pluginImplementation
+                    .getPlugin()
+                    .getContext()
+                    .getString(R.string.default_web_client_id)
+            ).build();
+            GetCredentialRequest request = new GetCredentialRequest.Builder().addCredentialOption(googleSignInOption).build();
+            CredentialManager credentialManager = CredentialManager.create(pluginImplementation.getPlugin().getActivity());
+            credentialManager.getCredentialAsync(
+                pluginImplementation.getPlugin().getContext(),
+                request,
+                null,
+                executor,
+                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                    @Override
+                    public void onResult(GetCredentialResponse response) {
+                        handleGetCredentialResult(response, options, callback);
+                    }
+
+                    @Override
+                    public void onError(@NonNull GetCredentialException exception) {
+                        callback.error(convertGetCredentialException(exception));
+                    }
+                }
+            );
         } else {
-            pluginImplementation.handleSuccessfulSignIn(lastCall, lastAuthCredential, lastIdToken, null, accessToken, serverAuthCode, null);
-        }
-        lastAuthCredential = null;
-        lastCall = null;
-        lastIdToken = null;
-    }
-
-    public void handleAuthorizationResultError(@NonNull Exception exception) {
-        if (lastCall == null) {
-            return;
-        }
-        if (wasLink) {
-            pluginImplementation.handleFailedLink(lastCall, null, exception);
-        } else {
-            pluginImplementation.handleFailedSignIn(lastCall, null, exception);
-        }
-        lastAuthCredential = null;
-        lastCall = null;
-        lastIdToken = null;
-    }
-
-    public void signIn(final PluginCall call) {
-        signInOrLink(call, false);
-    }
-
-    public void link(final PluginCall call) {
-        if (pluginImplementation.getFirebaseAuthInstance().getCurrentUser() == null) {
-            pluginImplementation.handleFailedLink(call, null, CustomExceptions.NO_USER_SIGNED_IN);
-            return;
-        }
-        signInOrLink(call, true);
-    }
-
-    private GoogleSignInClient buildGoogleSignInClient() {
-        return buildGoogleSignInClient(null);
-    }
-
-    private GoogleSignInClient buildGoogleSignInClient(@Nullable PluginCall call) {
-        GoogleSignInOptions.Builder googleSignInOptionsBuilder = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestIdToken(pluginImplementation.getPlugin().getContext().getString(R.string.default_web_client_id))
-            .requestServerAuthCode(pluginImplementation.getPlugin().getContext().getString(R.string.default_web_client_id))
-            .requestEmail();
-
-        if (call != null) {
-            List<String> scopeList = getScopesAsList(call);
-            for (String scope : scopeList) {
-                googleSignInOptionsBuilder = googleSignInOptionsBuilder.requestScopes(new Scope(scope));
+            mGoogleSignInClient = buildGoogleSignInClient(options.getScopes());
+            Intent signInIntent = mGoogleSignInClient.getSignInIntent();
+            if (pendingSignInCallback != null) {
+                pendingSignInCallback.error(CustomExceptions.SIGN_IN_REPLACED);
             }
+            pendingSignInCallback = callback;
+            pendingSignInScopes = options.getScopes();
+            pluginImplementation.googleSignInResultLauncher.launch(signInIntent);
         }
-
-        return GoogleSignIn.getClient(pluginImplementation.getPlugin().getActivity(), googleSignInOptionsBuilder.build());
     }
 
     public void signOut() {
@@ -228,87 +210,37 @@ public class GoogleAuthProviderHandler {
         );
     }
 
-    private List<Scope> buildScopeList(@NonNull PluginCall call) {
+    static GetSignInWithGoogleOption.Builder createSignInWithGoogleOptionBuilder(@NonNull String serverClientId) {
+        return new GetSignInWithGoogleOption.Builder(serverClientId);
+    }
+
+    private GoogleSignInClient buildGoogleSignInClient() {
+        return buildGoogleSignInClient(null);
+    }
+
+    private GoogleSignInClient buildGoogleSignInClient(@Nullable List<String> scopes) {
+        GoogleSignInOptions.Builder googleSignInOptionsBuilder = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestIdToken(pluginImplementation.getPlugin().getContext().getString(R.string.default_web_client_id))
+            .requestServerAuthCode(pluginImplementation.getPlugin().getContext().getString(R.string.default_web_client_id))
+            .requestEmail();
+
+        if (scopes != null) {
+            for (String scope : scopes) {
+                googleSignInOptionsBuilder = googleSignInOptionsBuilder.requestScopes(new Scope(scope));
+            }
+        }
+
+        return GoogleSignIn.getClient(pluginImplementation.getPlugin().getActivity(), googleSignInOptionsBuilder.build());
+    }
+
+    private List<Scope> buildScopeList(@Nullable List<String> scopes) {
         List<Scope> scopeList = new ArrayList<>();
-        JSArray scopes = call.getArray("scopes");
         if (scopes != null) {
-            try {
-                List<String> optionArrayElements = scopes.toList();
-                for (String optionArrayElement : optionArrayElements) {
-                    scopeList.add(new Scope(optionArrayElement));
-                }
-            } catch (JSONException exception) {
-                Log.e(FirebaseAuthenticationPlugin.TAG, "Error parsing scopes.", exception);
+            for (String scope : scopes) {
+                scopeList.add(new Scope(scope));
             }
         }
         return scopeList;
-    }
-
-    private List<String> getScopesAsList(@NonNull PluginCall call) {
-        List<String> scopeList = new ArrayList<>();
-        JSArray scopes = call.getArray("scopes");
-        if (scopes != null) {
-            try {
-                scopeList = scopes.toList();
-            } catch (JSONException exception) {
-                Log.e(FirebaseAuthenticationPlugin.TAG, "getScopesAsList failed.", exception);
-            }
-        }
-        return scopeList;
-    }
-
-    private void handleGetCredentialError(final PluginCall call, final boolean isLink, final GetCredentialException exception) {
-        Exception convertedException = convertGetCredentialException(exception);
-        if (isLink) {
-            pluginImplementation.handleFailedLink(call, null, convertedException);
-        } else {
-            pluginImplementation.handleFailedSignIn(call, null, convertedException);
-        }
-    }
-
-    private void handleGetCredentialResult(final PluginCall call, final boolean isLink, final GetCredentialResponse response) {
-        Credential credential = response.getCredential();
-        if (credential.getType().equals(GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL)) {
-            Bundle data = credential.getData();
-            GoogleIdTokenCredential googleIdTokenCredential = GoogleIdTokenCredential.createFrom(data);
-            String idToken = googleIdTokenCredential.getIdToken();
-            AuthCredential authCredential = GoogleAuthProvider.getCredential(idToken, null);
-            List<Scope> scopes = buildScopeList(call);
-            if (scopes.isEmpty()) {
-                if (isLink) {
-                    pluginImplementation.handleSuccessfulLink(call, authCredential, idToken, null, null, null);
-                } else {
-                    pluginImplementation.handleSuccessfulSignIn(call, authCredential, idToken, null, null, null, null);
-                }
-            } else {
-                lastAuthCredential = authCredential;
-                lastCall = call;
-                lastIdToken = idToken;
-                wasLink = isLink;
-                requestAuthorizationResult(
-                    scopes,
-                    new NonEmptyCallback<AuthorizationResult>() {
-                        @Override
-                        public void success(@NonNull AuthorizationResult result) {
-                            if (isLink) {
-                                pluginImplementation.handleSuccessfulLink(call, authCredential, idToken, null, null, null);
-                            } else {
-                                pluginImplementation.handleSuccessfulSignIn(call, authCredential, idToken, null, null, null, null);
-                            }
-                        }
-
-                        @Override
-                        public void error(Exception exception) {
-                            if (isLink) {
-                                pluginImplementation.handleFailedLink(call, null, exception);
-                            } else {
-                                pluginImplementation.handleFailedSignIn(call, null, exception);
-                            }
-                        }
-                    }
-                );
-            }
-        }
     }
 
     @NonNull
@@ -339,6 +271,45 @@ public class GoogleAuthProviderHandler {
         return CustomExceptions.SIGN_IN_CANCELED;
     }
 
+    private void handleGetCredentialResult(
+        @NonNull GetCredentialResponse response,
+        @NonNull SignInWithGoogleOptions options,
+        @NonNull NonEmptyResultCallback<SignInResult> callback
+    ) {
+        Credential credential = response.getCredential();
+        if (!credential.getType().equals(GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL)) {
+            callback.error(CustomExceptions.CREDENTIAL_NOT_GOOGLE_ID_TOKEN);
+            return;
+        }
+        Bundle data = credential.getData();
+        GoogleIdTokenCredential googleIdTokenCredential = GoogleIdTokenCredential.createFrom(data);
+        String idToken = googleIdTokenCredential.getIdToken();
+        AuthCredential authCredential = GoogleAuthProvider.getCredential(idToken, null);
+        SignInResult signInResult = new SignInResult(authCredential);
+        signInResult.setIdToken(idToken);
+        List<Scope> scopes = buildScopeList(options.getScopes());
+        if (scopes.isEmpty()) {
+            callback.success(signInResult);
+            return;
+        }
+        requestAuthorizationResult(
+            scopes,
+            new NonEmptyCallback<AuthorizationResult>() {
+                @Override
+                public void success(@NonNull AuthorizationResult result) {
+                    signInResult.setAccessToken(result.getAccessToken());
+                    signInResult.setServerAuthCode(result.getServerAuthCode());
+                    callback.success(signInResult);
+                }
+
+                @Override
+                public void error(Exception exception) {
+                    callback.error(exception);
+                }
+            }
+        );
+    }
+
     /** Credential Manager also reports failures such as "[16] Account reauth failed." (wrong SHA-1) as a cancellation. */
     private boolean isCanceledByUser(@NonNull GetCredentialException exception) {
         String message = exception.getMessage();
@@ -353,60 +324,7 @@ public class GoogleAuthProviderHandler {
         return false;
     }
 
-    static GetSignInWithGoogleOption.Builder createSignInWithGoogleOptionBuilder(@NonNull String serverClientId) {
-        return new GetSignInWithGoogleOption.Builder(serverClientId);
-    }
-
-    private void signInOrLink(final PluginCall call, final boolean isLink) {
-        Boolean useCredentialManagerRaw = call.getBoolean("useCredentialManager");
-        boolean useCredentialManager = (useCredentialManagerRaw != null) ? useCredentialManagerRaw : true;
-
-        if (useCredentialManager) {
-            Executor executor = Executors.newSingleThreadExecutor();
-            GetSignInWithGoogleOption googleSignInOption = createSignInWithGoogleOptionBuilder(
-                // Your server's client ID, not your Android client ID
-                pluginImplementation
-                    .getPlugin()
-                    .getContext()
-                    .getString(R.string.default_web_client_id)
-            ).build();
-            GetCredentialRequest request = new GetCredentialRequest.Builder().addCredentialOption(googleSignInOption).build();
-            CredentialManager credentialManager = CredentialManager.create(pluginImplementation.getPlugin().getActivity());
-            credentialManager.getCredentialAsync(
-                pluginImplementation.getPlugin().getContext(),
-                request,
-                null,
-                executor,
-                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
-                    @Override
-                    public void onResult(GetCredentialResponse response) {
-                        handleGetCredentialResult(call, isLink, response);
-                    }
-
-                    @Override
-                    public void onError(@NonNull GetCredentialException exception) {
-                        handleGetCredentialError(call, isLink, exception);
-                    }
-                }
-            );
-        } else {
-            mGoogleSignInClient = buildGoogleSignInClient(call);
-            Intent signInIntent = mGoogleSignInClient.getSignInIntent();
-
-            if (isLink) {
-                pluginImplementation.startActivityForResult(call, signInIntent, "handleGoogleAuthProviderLinkActivityResult");
-            } else {
-                pluginImplementation.startActivityForResult(call, signInIntent, "handleGoogleAuthProviderSignInActivityResult");
-            }
-        }
-    }
-
-    /**
-     * Request access token and server auth code.
-     *
-     * @param scopes    The scopes to request.
-     * @param callback  The callback to call with the result. This callback is NOT called if an intent is launched.
-     */
+    /** Request access token and server auth code. */
     private void requestAuthorizationResult(@NonNull final List<Scope> scopes, @NonNull NonEmptyCallback<AuthorizationResult> callback) {
         AuthorizationRequest authorizationRequest = AuthorizationRequest.builder()
             .requestOfflineAccess(pluginImplementation.getPlugin().getContext().getString(R.string.default_web_client_id), true)
@@ -419,10 +337,15 @@ public class GoogleAuthProviderHandler {
                     // Access needs to be granted by the user
                     PendingIntent pendingIntent = authorizationResult.getPendingIntent();
                     if (pendingIntent == null) {
+                        callback.error(CustomExceptions.CONSENT_SCREEN_LAUNCH_FAILED);
                         return;
                     }
                     IntentSender intentSender = pendingIntent.getIntentSender();
                     IntentSenderRequest intentSenderRequest = new IntentSenderRequest.Builder(intentSender).build();
+                    if (pendingAuthorizationCallback != null) {
+                        pendingAuthorizationCallback.error(CustomExceptions.SIGN_IN_REPLACED);
+                    }
+                    pendingAuthorizationCallback = callback;
                     pluginImplementation.googleAuthorizationResultLauncher.launch(intentSenderRequest);
                 } else {
                     // Access already granted, continue with user action

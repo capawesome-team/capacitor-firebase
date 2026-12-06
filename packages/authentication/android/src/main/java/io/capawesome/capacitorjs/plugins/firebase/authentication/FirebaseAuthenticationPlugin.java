@@ -1,14 +1,11 @@
 package io.capawesome.capacitorjs.plugins.firebase.authentication;
 
-import android.content.Intent;
-import androidx.activity.result.ActivityResult;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import com.getcapacitor.Logger;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
-import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.events.AuthStateChangeEvent;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.events.IdTokenChangeEvent;
@@ -40,6 +37,7 @@ import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithCustomTokenOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithEmailAndPasswordOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithEmailLinkOptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithGoogleOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithOAuthOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithOpenIdConnectOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithPhoneNumberOptions;
@@ -67,7 +65,6 @@ import io.capawesome.capacitorjs.plugins.firebase.authentication.interfaces.Resu
 public class FirebaseAuthenticationPlugin extends Plugin {
 
     public static final String ERROR_CODE_PREFIX = "auth";
-    public static final String ERROR_NO_USER_SIGNED_IN = "No user is signed in.";
     public static final String EVENT_AUTH_STATE_CHANGE = "authStateChange";
     public static final String EVENT_ID_TOKEN_CHANGE = "idTokenChange";
     public static final String EVENT_PHONE_CODE_SENT = "phoneCodeSent";
@@ -420,11 +417,22 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void linkWithFacebook(PluginCall call) {
         try {
-            implementation.linkWithFacebook(call);
+            SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
+            NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
+                @Override
+                public void success(@NonNull SignInResult result) {
+                    resolveCall(call, result);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.linkWithFacebook(options, callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
@@ -453,11 +461,22 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void linkWithGoogle(PluginCall call) {
         try {
-            implementation.linkWithGoogle(call);
+            SignInWithGoogleOptions options = new SignInWithGoogleOptions(call, config);
+            NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
+                @Override
+                public void success(@NonNull SignInResult result) {
+                    resolveCall(call, result);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.linkWithGoogle(options, callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
@@ -530,11 +549,22 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void linkWithPlayGames(PluginCall call) {
         try {
-            implementation.linkWithPlayGames(call);
+            SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
+            NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
+                @Override
+                public void success(@NonNull SignInResult result) {
+                    resolveCall(call, result);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.linkWithPlayGames(options, callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
@@ -884,11 +914,22 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void signInWithFacebook(PluginCall call) {
         try {
-            implementation.signInWithFacebook(call);
+            SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
+            NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
+                @Override
+                public void success(@NonNull SignInResult result) {
+                    resolveCall(call, result);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.signInWithFacebook(options, callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
@@ -922,11 +963,22 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void signInWithGoogle(PluginCall call) {
         try {
-            implementation.signInWithGoogle(call);
+            SignInWithGoogleOptions options = new SignInWithGoogleOptions(call, config);
+            NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
+                @Override
+                public void success(@NonNull SignInResult result) {
+                    resolveCall(call, result);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.signInWithGoogle(options, callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
@@ -999,11 +1051,22 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void signInWithPlayGames(PluginCall call) {
         try {
-            implementation.signInWithPlayGames(call);
+            SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
+            NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
+                @Override
+                public void success(@NonNull SignInResult result) {
+                    resolveCall(call, result);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.signInWithPlayGames(options, callback);
         } catch (Exception exception) {
-            Logger.error(TAG, exception.getMessage(), exception);
-            String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-            call.reject(exception.getMessage(), code);
+            rejectCall(call, exception);
         }
     }
 
@@ -1071,11 +1134,6 @@ public class FirebaseAuthenticationPlugin extends Plugin {
         } catch (Exception exception) {
             rejectCall(call, exception);
         }
-    }
-
-    @Override
-    public void startActivityForResult(PluginCall call, Intent intent, String callbackName) {
-        super.startActivityForResult(call, intent, callbackName);
     }
 
     @PluginMethod
@@ -1251,38 +1309,6 @@ public class FirebaseAuthenticationPlugin extends Plugin {
         config.setAuthDomain(authDomain);
 
         return config;
-    }
-
-    @ActivityCallback
-    private void handleGoogleAuthProviderLinkActivityResult(@Nullable PluginCall call, @Nullable ActivityResult result) {
-        if (call == null || result == null) {
-            return;
-        }
-        implementation.handleGoogleAuthProviderLinkActivityResult(call, result);
-    }
-
-    @ActivityCallback
-    private void handleGoogleAuthProviderSignInActivityResult(@Nullable PluginCall call, @Nullable ActivityResult result) {
-        if (call == null || result == null) {
-            return;
-        }
-        implementation.handleGoogleAuthProviderSignInActivityResult(call, result);
-    }
-
-    @ActivityCallback
-    private void handlePlayGamesAuthProviderLinkActivityResult(@Nullable PluginCall call, @Nullable ActivityResult result) {
-        if (call == null || result == null) {
-            return;
-        }
-        implementation.handlePlayGamesAuthProviderLinkActivityResult(call, result);
-    }
-
-    @ActivityCallback
-    private void handlePlayGamesAuthProviderSignInActivityResult(@Nullable PluginCall call, @Nullable ActivityResult result) {
-        if (call == null || result == null) {
-            return;
-        }
-        implementation.handlePlayGamesAuthProviderSignInActivityResult(call, result);
     }
 
     private void rejectCall(@NonNull PluginCall call, @NonNull Exception exception) {

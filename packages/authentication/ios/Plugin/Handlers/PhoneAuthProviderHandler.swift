@@ -27,11 +27,11 @@ class PhoneAuthProviderHandler: NSObject {
         DispatchQueue.main.async {
             let phoneNumberOptions = self.phoneNumberOptionsByVerificationId[options.verificationId]
             if phoneNumberOptions is LinkWithPhoneNumberOptions {
-                self.pluginImplementation.linkWithCredential(credential: credential, completion: completion)
+                self.pluginImplementation.link(with: SignInResult(credential: credential), completion: completion)
             } else {
                 // An unknown verification, for example after an app restart, signs in with the `skipNativeAuth` configuration option.
                 let signInOptions = phoneNumberOptions ?? SignInOptions(skipNativeAuth: self.config.skipNativeAuth)
-                self.pluginImplementation.signInWithCredential(signInOptions, credential: credential, completion: completion)
+                self.pluginImplementation.completeSignIn(signInOptions, result: SignInResult(credential: credential), completion: completion)
             }
         }
     }

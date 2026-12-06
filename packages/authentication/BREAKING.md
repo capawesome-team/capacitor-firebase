@@ -82,6 +82,14 @@ Now, such a call signs the user in on the native layer and returns the `user`. T
 
 The option still works with `signInWithApple`, `signInWithFacebook`, `signInWithGoogle` and `signInWithPhoneNumber`.
 
+### Play Games and Google sign-in after an app restart on Android
+
+On Android, `signInWithPlayGames` and `linkWithPlayGames` no longer return a result if Android ends your app while the sign-in screen is open. The same applies to `signInWithGoogle` and `linkWithGoogle` with `useCredentialManager` set to `false`.
+
+Before, the plugin opened these screens with a saved plugin call. So the result could still reach your app after the restart, through the `appRestoredResult` listener of the `@capacitor/app` plugin.
+
+Now, the result is lost in this case. Start the sign-in again.
+
 ### Error code for the password reset limit on iOS
 
 On iOS, `sendPasswordResetEmail` now rejects with the error code `auth/too-many-requests` when the limit for password reset emails is reached, as on Android and Web.
