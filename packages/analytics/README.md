@@ -293,7 +293,8 @@ A consent type that is not set keeps its status.
 By default, every consent type is granted.
 
 On Android and iOS, the status is kept across app starts.
-On Web, it must be set again after every page load.
+On Web, it must be set again after every page load, with one call for all consent types.
+Until the first other call of this plugin, a call replaces the call before it.
 
 | Param         | Type                                                            |
 | ------------- | --------------------------------------------------------------- |

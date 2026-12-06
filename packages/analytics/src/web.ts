@@ -124,7 +124,7 @@ export class FirebaseAnalyticsWeb
   }
 
   private createConsentSettings(options: SetConsentOptions): ConsentSettings {
-    const consentStatuses = {
+    const consentStatusesBySdkKey = {
       ad_personalization: options.adPersonalization,
       ad_storage: options.adStorage,
       ad_user_data: options.adUserData,
@@ -133,12 +133,16 @@ export class FirebaseAnalyticsWeb
       personalization_storage: options.personalizationStorage,
       security_storage: options.securityStorage,
     };
-    if (Object.values(consentStatuses).every(status => status === undefined)) {
+    if (
+      Object.values(consentStatusesBySdkKey).every(
+        status => status === undefined,
+      )
+    ) {
       throw new Error(FirebaseAnalyticsWeb.errorConsentTypeMissing);
     }
     const consentSettings: ConsentSettings = {};
     for (const [consentType, consentStatus] of Object.entries(
-      consentStatuses,
+      consentStatusesBySdkKey,
     )) {
       if (consentStatus === undefined) {
         continue;

@@ -10,7 +10,7 @@ import FirebaseAnalytics
     }
 
     private static func getConsentSettingsFromCall(_ call: CAPPluginCall) throws -> [ConsentType: ConsentStatus] {
-        let consentTypesByKey: [String: ConsentType?] = [
+        let consentTypesByOptionName: [String: ConsentType?] = [
             "adPersonalization": ConsentType.adPersonalization,
             "adStorage": ConsentType.adStorage,
             "adUserData": ConsentType.adUserData,
@@ -20,11 +20,11 @@ import FirebaseAnalytics
             "personalizationStorage": nil,
             "securityStorage": nil
         ]
-        guard consentTypesByKey.keys.contains(where: { call.getValue($0) != nil }) else {
+        guard consentTypesByOptionName.keys.contains(where: { call.getValue($0) != nil }) else {
             throw CustomError.consentTypeMissing
         }
         var consentSettings = [ConsentType: ConsentStatus]()
-        for (key, consentType) in consentTypesByKey where call.getValue(key) != nil {
+        for (key, consentType) in consentTypesByOptionName where call.getValue(key) != nil {
             guard let consentStatus = FirebaseAnalyticsHelper.mapStringToConsentStatus(call.getString(key)) else {
                 throw CustomError.consentStatusInvalid
             }

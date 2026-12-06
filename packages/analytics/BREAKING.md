@@ -66,7 +66,11 @@ This affects every app that calls `setConsent(...)`. The method now takes one op
 
 A consent type that is not set keeps its status, as before. A call without any consent type is rejected. This includes a call with the old options, so an old call is never ignored without notice.
 
-The consent types `functionalityStorage`, `personalizationStorage` and `securityStorage` only exist on Web. On Android and iOS, they are ignored. Before, a call with `ConsentType.FunctionalityStorage` or `ConsentType.PersonalizationStorage` was rejected on Android and iOS.
+A consent status other than `ConsentStatus.Granted` or `ConsentStatus.Denied` is rejected on all platforms. Before, Web treated such a value as denied.
+
+The consent types `functionalityStorage`, `personalizationStorage` and `securityStorage` only exist on Web. On Android and iOS, setting them has no effect. Before, a call with `ConsentType.FunctionalityStorage` or `ConsentType.PersonalizationStorage` was rejected on Android and iOS.
+
+On Web, set all consent types with one call at the start of the page. Until the first other call of this plugin, a `setConsent` call replaces the call before it. This was already so, but one call per consent type could then only set the last one.
 
 ## Version 8.x.x
 

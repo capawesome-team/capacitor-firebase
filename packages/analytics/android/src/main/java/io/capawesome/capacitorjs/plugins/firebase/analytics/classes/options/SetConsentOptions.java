@@ -25,20 +25,20 @@ public class SetConsentOptions {
 
     @NonNull
     private static Map<ConsentType, ConsentStatus> getConsentSettingsFromCall(@NonNull PluginCall call) throws Exception {
-        Map<String, ConsentType> consentTypesByKey = new HashMap<>();
-        consentTypesByKey.put("adPersonalization", ConsentType.AD_PERSONALIZATION);
-        consentTypesByKey.put("adStorage", ConsentType.AD_STORAGE);
-        consentTypesByKey.put("adUserData", ConsentType.AD_USER_DATA);
-        consentTypesByKey.put("analyticsStorage", ConsentType.ANALYTICS_STORAGE);
+        Map<String, ConsentType> consentTypesByOptionName = new HashMap<>();
+        consentTypesByOptionName.put("adPersonalization", ConsentType.AD_PERSONALIZATION);
+        consentTypesByOptionName.put("adStorage", ConsentType.AD_STORAGE);
+        consentTypesByOptionName.put("adUserData", ConsentType.AD_USER_DATA);
+        consentTypesByOptionName.put("analyticsStorage", ConsentType.ANALYTICS_STORAGE);
         // The Android SDK has no such consent types. They are checked, but not passed on.
-        consentTypesByKey.put("functionalityStorage", null);
-        consentTypesByKey.put("personalizationStorage", null);
-        consentTypesByKey.put("securityStorage", null);
-        if (consentTypesByKey.keySet().stream().noneMatch(call.getData()::has)) {
+        consentTypesByOptionName.put("functionalityStorage", null);
+        consentTypesByOptionName.put("personalizationStorage", null);
+        consentTypesByOptionName.put("securityStorage", null);
+        if (consentTypesByOptionName.keySet().stream().noneMatch(call.getData()::has)) {
             throw CustomExceptions.CONSENT_TYPE_MISSING;
         }
         Map<ConsentType, ConsentStatus> consentSettings = new HashMap<>();
-        for (Map.Entry<String, ConsentType> entry : consentTypesByKey.entrySet()) {
+        for (Map.Entry<String, ConsentType> entry : consentTypesByOptionName.entrySet()) {
             String key = entry.getKey();
             if (!call.getData().has(key)) {
                 continue;
