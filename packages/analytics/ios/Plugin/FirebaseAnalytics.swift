@@ -96,9 +96,7 @@ import FirebaseAnalytics
     }
 
     @objc public func setConsent(_ options: SetConsentOptions, completion: @escaping (Error?) -> Void) {
-        var map = [ConsentType: ConsentStatus]()
-        map[options.type] = options.status
-        Analytics.setConsent(map)
+        Analytics.setConsent(options.consentSettings)
         completion(nil)
     }
 

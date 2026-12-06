@@ -117,25 +117,6 @@ public class FirebaseAnalyticsHelper {
     }
 
     @Nullable
-    public static com.google.firebase.analytics.FirebaseAnalytics.ConsentType mapStringToConsentType(@Nullable String consentType) {
-        if (consentType == null) {
-            return null;
-        }
-        switch (consentType) {
-            case "AD_PERSONALIZATION":
-                return com.google.firebase.analytics.FirebaseAnalytics.ConsentType.AD_PERSONALIZATION;
-            case "AD_STORAGE":
-                return com.google.firebase.analytics.FirebaseAnalytics.ConsentType.AD_STORAGE;
-            case "AD_USER_DATA":
-                return com.google.firebase.analytics.FirebaseAnalytics.ConsentType.AD_USER_DATA;
-            case "ANALYTICS_STORAGE":
-                return com.google.firebase.analytics.FirebaseAnalytics.ConsentType.ANALYTICS_STORAGE;
-            default:
-                return null;
-        }
-    }
-
-    @Nullable
     public static com.google.firebase.analytics.FirebaseAnalytics.ConsentStatus mapStringToConsentStatus(@Nullable String consentStatus) {
         if (consentStatus == null) {
             return null;

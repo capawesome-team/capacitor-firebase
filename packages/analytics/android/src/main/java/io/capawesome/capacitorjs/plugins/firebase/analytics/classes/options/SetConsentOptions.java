@@ -6,46 +6,52 @@ import com.google.firebase.analytics.FirebaseAnalytics.ConsentStatus;
 import com.google.firebase.analytics.FirebaseAnalytics.ConsentType;
 import io.capawesome.capacitorjs.plugins.firebase.analytics.FirebaseAnalyticsHelper;
 import io.capawesome.capacitorjs.plugins.firebase.analytics.classes.CustomExceptions;
+import java.util.HashMap;
+import java.util.Map;
 
 public class SetConsentOptions {
 
     @NonNull
-    private final ConsentStatus status;
-
-    @NonNull
-    private final ConsentType type;
+    private final Map<ConsentType, ConsentStatus> consentSettings;
 
     public SetConsentOptions(@NonNull PluginCall call) throws Exception {
-        // ALWAYS read the type before the status, so a missing type is reported first.
-        this.type = SetConsentOptions.getTypeFromCall(call);
-        this.status = SetConsentOptions.getStatusFromCall(call);
+        this.consentSettings = SetConsentOptions.getConsentSettingsFromCall(call);
     }
 
     @NonNull
-    public ConsentStatus getStatus() {
-        return status;
+    public Map<ConsentType, ConsentStatus> getConsentSettings() {
+        return consentSettings;
     }
 
     @NonNull
-    public ConsentType getType() {
-        return type;
-    }
-
-    @NonNull
-    private static ConsentStatus getStatusFromCall(@NonNull PluginCall call) throws Exception {
-        ConsentStatus status = FirebaseAnalyticsHelper.mapStringToConsentStatus(call.getString("status", null));
-        if (status == null) {
-            throw CustomExceptions.CONSENT_STATUS_MISSING;
-        }
-        return status;
-    }
-
-    @NonNull
-    private static ConsentType getTypeFromCall(@NonNull PluginCall call) throws Exception {
-        ConsentType type = FirebaseAnalyticsHelper.mapStringToConsentType(call.getString("type", null));
-        if (type == null) {
+    private static Map<ConsentType, ConsentStatus> getConsentSettingsFromCall(@NonNull PluginCall call) throws Exception {
+        Map<String, ConsentType> consentTypesByKey = new HashMap<>();
+        consentTypesByKey.put("adPersonalization", ConsentType.AD_PERSONALIZATION);
+        consentTypesByKey.put("adStorage", ConsentType.AD_STORAGE);
+        consentTypesByKey.put("adUserData", ConsentType.AD_USER_DATA);
+        consentTypesByKey.put("analyticsStorage", ConsentType.ANALYTICS_STORAGE);
+        // The Android SDK has no such consent types. They are checked, but not passed on.
+        consentTypesByKey.put("functionalityStorage", null);
+        consentTypesByKey.put("personalizationStorage", null);
+        consentTypesByKey.put("securityStorage", null);
+        if (consentTypesByKey.keySet().stream().noneMatch(call.getData()::has)) {
             throw CustomExceptions.CONSENT_TYPE_MISSING;
         }
-        return type;
+        Map<ConsentType, ConsentStatus> consentSettings = new HashMap<>();
+        for (Map.Entry<String, ConsentType> entry : consentTypesByKey.entrySet()) {
+            String key = entry.getKey();
+            if (!call.getData().has(key)) {
+                continue;
+            }
+            ConsentStatus consentStatus = FirebaseAnalyticsHelper.mapStringToConsentStatus(call.getString(key));
+            if (consentStatus == null) {
+                throw CustomExceptions.CONSENT_STATUS_INVALID;
+            }
+            ConsentType consentType = entry.getValue();
+            if (consentType != null) {
+                consentSettings.put(consentType, consentStatus);
+            }
+        }
+        return consentSettings;
     }
 }

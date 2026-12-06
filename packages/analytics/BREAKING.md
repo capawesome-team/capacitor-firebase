@@ -45,6 +45,29 @@ The Firebase iOS SDK has been updated to version `13.2.0`. See the [release note
 
 In a Capacitor 9 app, the Firebase SDK records a new screen class for the screen of the app on iOS. Before, it was `CAPBridgeViewController`. Now it is the name of the SwiftUI hosting controller of the app, which starts with `_TtGC7SwiftUI19UIHostingController`. This comes from the new entry point of Capacitor 9. You see it in `screen_view` events, unless you set the `screenClassOverride` option of `setCurrentScreen(...)`.
 
+### `setConsent`
+
+This affects every app that calls `setConsent(...)`. The method now takes one optional property for each consent type, so that one call sets several consent types. This is how the Firebase SDKs work. The `type` and `status` options and the `ConsentType` enum have been removed.
+
+```diff
+- await FirebaseAnalytics.setConsent({
+-   type: ConsentType.AdStorage,
+-   status: ConsentStatus.Granted,
+- });
+- await FirebaseAnalytics.setConsent({
+-   type: ConsentType.AnalyticsStorage,
+-   status: ConsentStatus.Denied,
+- });
++ await FirebaseAnalytics.setConsent({
++   adStorage: ConsentStatus.Granted,
++   analyticsStorage: ConsentStatus.Denied,
++ });
+```
+
+A consent type that is not set keeps its status, as before. A call without any consent type is rejected. This includes a call with the old options, so an old call is never ignored without notice.
+
+The consent types `functionalityStorage`, `personalizationStorage` and `securityStorage` only exist on Web. On Android and iOS, they are ignored. Before, a call with `ConsentType.FunctionalityStorage` or `ConsentType.PersonalizationStorage` was rejected on Android and iOS.
+
 ## Version 8.x.x
 
 ### Capacitor 8
