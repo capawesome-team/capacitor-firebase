@@ -52,6 +52,12 @@ On the Web, `setSettings(...)` now sets a setting that the call leaves out to it
 
 Before, the Web kept the value of an earlier call. If your app sets the two settings in separate calls, pass both in one call.
 
+### `fetchConfig` on Android and iOS
+
+On Android and iOS, `fetchConfig(...)` now uses the minimum fetch interval of `setSettings(...)` if the call does not set `minimumFetchIntervalInSeconds`, as on the Web.
+
+Before, such a call always used 43200 seconds (12 hours) on Android and iOS, also if `setSettings(...)` had set another interval. If your app relies on that, pass `minimumFetchIntervalInSeconds: 43200` to `fetchConfig(...)`.
+
 ## Version 8.x.x
 
 ### Capacitor 8

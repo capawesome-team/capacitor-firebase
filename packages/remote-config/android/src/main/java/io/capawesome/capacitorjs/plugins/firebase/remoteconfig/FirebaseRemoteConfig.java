@@ -1,6 +1,7 @@
 package io.capawesome.capacitorjs.plugins.firebase.remoteconfig;
 
 import androidx.annotation.NonNull;
+import com.google.android.gms.tasks.Task;
 import com.google.firebase.remoteconfig.ConfigUpdate;
 import com.google.firebase.remoteconfig.ConfigUpdateListener;
 import com.google.firebase.remoteconfig.ConfigUpdateListenerRegistration;
@@ -76,10 +77,13 @@ public class FirebaseRemoteConfig {
     }
 
     public void fetchConfig(@NonNull FetchConfigOptions options, @NonNull EmptyResultCallback callback) {
-        getFirebaseRemoteConfigInstance()
-            .fetch(options.getMinimumFetchIntervalInSeconds())
-            .addOnSuccessListener(result -> callback.success())
-            .addOnFailureListener(exception -> callback.error(exception));
+        Long minimumFetchIntervalInSeconds = options.getMinimumFetchIntervalInSeconds();
+        // Without an interval, the SDK uses the one of the settings.
+        Task<Void> task =
+            minimumFetchIntervalInSeconds == null
+                ? getFirebaseRemoteConfigInstance().fetch()
+                : getFirebaseRemoteConfigInstance().fetch(minimumFetchIntervalInSeconds);
+        task.addOnSuccessListener(result -> callback.success()).addOnFailureListener(exception -> callback.error(exception));
     }
 
     public void getAll(@NonNull NonEmptyResultCallback<GetAllResult> callback) {

@@ -1,21 +1,29 @@
 package io.capawesome.capacitorjs.plugins.firebase.remoteconfig.classes.options;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import com.getcapacitor.PluginCall;
 
 public class FetchConfigOptions {
 
-    private final long minimumFetchIntervalInSeconds;
+    @Nullable
+    private final Long minimumFetchIntervalInSeconds;
 
     public FetchConfigOptions(@NonNull PluginCall call) {
         this.minimumFetchIntervalInSeconds = FetchConfigOptions.getMinimumFetchIntervalInSecondsFromCall(call);
     }
 
-    public long getMinimumFetchIntervalInSeconds() {
+    @Nullable
+    public Long getMinimumFetchIntervalInSeconds() {
         return minimumFetchIntervalInSeconds;
     }
 
-    private static long getMinimumFetchIntervalInSecondsFromCall(@NonNull PluginCall call) {
-        return call.getInt("minimumFetchIntervalInSeconds", 43200);
+    @Nullable
+    private static Long getMinimumFetchIntervalInSecondsFromCall(@NonNull PluginCall call) {
+        Integer minimumFetchIntervalInSeconds = call.getInt("minimumFetchIntervalInSeconds");
+        if (minimumFetchIntervalInSeconds == null) {
+            return null;
+        }
+        return minimumFetchIntervalInSeconds.longValue();
     }
 }

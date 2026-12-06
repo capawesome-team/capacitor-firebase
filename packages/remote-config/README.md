@@ -485,9 +485,9 @@ Remove all listeners for this plugin.
 
 #### FetchConfigOptions
 
-| Prop                                | Type                | Description                                                                                                                                                                                                               | Default            | Since |
-| ----------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | ----- |
-| **`minimumFetchIntervalInSeconds`** | <code>number</code> | Define the maximum age in seconds of an entry in the config cache before it is considered stale. During development, it's recommended to set a relatively low minimum fetch interval. Only available for Android and iOS. | <code>43200</code> | 1.3.0 |
+| Prop                                | Type                | Description                                                                                                                                                                                                                                                                                     | Since |
+| ----------------------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`minimumFetchIntervalInSeconds`** | <code>number</code> | Define the maximum age in seconds of an entry in the config cache before it is considered stale. During development, it's recommended to set a relatively low minimum fetch interval. If not set, the minimum fetch interval of `setSettings(...)` is used. Only available for Android and iOS. | 1.3.0 |
 
 
 #### GetBooleanResult
