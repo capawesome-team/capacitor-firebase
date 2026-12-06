@@ -22,7 +22,6 @@ public class FirebaseRemoteConfigPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "removeConfigUpdateListener", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setCustomSignals", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setDefaults", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "setMinimumFetchInterval", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setSettings", returnType: CAPPluginReturnPromise)
     ]
     public let tag = "FirebaseRemoteConfig"
@@ -220,10 +219,6 @@ public class FirebaseRemoteConfigPlugin: CAPPlugin, CAPBridgedPlugin {
         } catch {
             rejectCall(call, error)
         }
-    }
-
-    @objc func setMinimumFetchInterval(_ call: CAPPluginCall) {
-        rejectCall(call, CustomError.notAvailable)
     }
 
     @objc func setSettings(_ call: CAPPluginCall) {

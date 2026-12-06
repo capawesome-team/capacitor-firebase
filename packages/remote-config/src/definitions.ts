@@ -48,17 +48,6 @@ export interface FirebaseRemoteConfigPlugin {
    */
   getInfo(): Promise<GetInfoResult>;
   /**
-   * Set the minimum fetch interval.
-   *
-   * Only available for Web.
-   *
-   * @since 1.3.0
-   * @deprecated Use `setSettings(...)` instead.
-   */
-  setMinimumFetchInterval(
-    options: SetMinimumFetchIntervalOptions,
-  ): Promise<void>;
-  /**
    * Set custom signals for the app instance that can be used for targeting in Remote Config conditions.
    *
    * @since 8.4.0
@@ -72,6 +61,8 @@ export interface FirebaseRemoteConfigPlugin {
   setDefaults(options: SetDefaultsOptions): Promise<void>;
   /**
    * Set the remote config settings.
+   *
+   * A setting that the call leaves out is set to its default value.
    *
    * On Android, the settings values are persisted in SharedPreferences.
    *
@@ -235,21 +226,6 @@ export interface GetAllResultValue {
 }
 
 /**
- * @since 1.3.0
- */
-export interface SetMinimumFetchIntervalOptions {
-  /**
-   * Define the maximum age in seconds of an entry in the config cache before it is considered stale.
-   * During development, it's recommended to set a relatively low minimum fetch interval.
-   *
-   * @since 1.3.0
-   * @default 43200
-   * @see https://firebase.google.com/docs/reference/js/remote-config.remoteconfigsettings#remoteconfigsettingsminimumfetchintervalmillis
-   */
-  minimumFetchIntervalInSeconds: number;
-}
-
-/**
  * @since 8.4.0
  */
 export interface SetCustomSignalsOptions {
@@ -280,7 +256,7 @@ export interface SetDefaultsOptions {
  */
 export interface SetSettingsOptions {
   /**
-   * Defines the maximum amount of milliseconds to wait for a response when fetching configuration from the Remote Config server.
+   * Defines the maximum amount of seconds to wait for a response when fetching configuration from the Remote Config server.
    *
    * @since 6.2.0
    * @default 60
