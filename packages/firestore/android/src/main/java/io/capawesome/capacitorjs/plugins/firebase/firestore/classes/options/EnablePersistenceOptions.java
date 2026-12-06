@@ -34,6 +34,11 @@ public class EnablePersistenceOptions {
 
     @Nullable
     private static Long getCacheSizeBytesFromCall(@NonNull PluginCall call) {
+        // A number in the int range is an Integer, which getLong does not return.
+        Integer cacheSizeBytes = call.getInt("cacheSizeBytes");
+        if (cacheSizeBytes != null) {
+            return cacheSizeBytes.longValue();
+        }
         return call.getLong("cacheSizeBytes");
     }
 }
