@@ -296,9 +296,11 @@ export class FirebaseFirestoreWeb
   public async enablePersistence(
     options?: EnablePersistenceOptions,
   ): Promise<void> {
-    const cacheSizeBytes = options?.cacheSizeBytes;
+    const cacheSizeBytes = Number.isInteger(options?.cacheSizeBytes)
+      ? options?.cacheSizeBytes
+      : undefined;
     if (
-      typeof cacheSizeBytes === 'number' &&
+      cacheSizeBytes !== undefined &&
       cacheSizeBytes !== CACHE_SIZE_UNLIMITED &&
       cacheSizeBytes < FirebaseFirestoreWeb.minimumCacheSizeBytes
     ) {

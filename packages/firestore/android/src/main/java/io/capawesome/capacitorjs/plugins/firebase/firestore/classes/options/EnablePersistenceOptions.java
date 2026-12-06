@@ -40,7 +40,7 @@ public class EnablePersistenceOptions {
     private static Long getCacheSizeBytesFromCall(@NonNull PluginCall call) throws Exception {
         // NEVER use call.getLong here. It drops a whole number in the int range, which arrives as an Integer.
         Object value = call.getData().opt("cacheSizeBytes");
-        if (!(value instanceof Number)) {
+        if (!(value instanceof Integer || value instanceof Long)) {
             return null;
         }
         long cacheSizeBytes = ((Number) value).longValue();
