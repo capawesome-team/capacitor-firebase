@@ -58,6 +58,8 @@ On Android and iOS, `fetchConfig(...)` now uses the minimum fetch interval of `s
 
 Before, such a call always used 43200 seconds (12 hours) on Android and iOS, also if `setSettings(...)` had set another interval. If your app relies on that, pass `minimumFetchIntervalInSeconds: 43200` to `fetchConfig(...)`.
 
+On Android, `setSettings(...)` keeps its values across app starts. So `fetchConfig(...)` also uses an interval that your app has set in an earlier app start.
+
 ## Version 8.x.x
 
 ### Capacitor 8

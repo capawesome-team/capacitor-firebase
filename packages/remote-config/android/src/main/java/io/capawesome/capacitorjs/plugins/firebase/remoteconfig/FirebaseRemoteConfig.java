@@ -77,7 +77,7 @@ public class FirebaseRemoteConfig {
     }
 
     public void fetchConfig(@NonNull FetchConfigOptions options, @NonNull EmptyResultCallback callback) {
-        Long minimumFetchIntervalInSeconds = options.getMinimumFetchIntervalInSeconds();
+        Integer minimumFetchIntervalInSeconds = options.getMinimumFetchIntervalInSeconds();
         // Without an interval, the SDK uses the one of the settings.
         Task<Void> task =
             minimumFetchIntervalInSeconds == null

@@ -7,23 +7,19 @@ import com.getcapacitor.PluginCall;
 public class FetchConfigOptions {
 
     @Nullable
-    private final Long minimumFetchIntervalInSeconds;
+    private final Integer minimumFetchIntervalInSeconds;
 
     public FetchConfigOptions(@NonNull PluginCall call) {
         this.minimumFetchIntervalInSeconds = FetchConfigOptions.getMinimumFetchIntervalInSecondsFromCall(call);
     }
 
     @Nullable
-    public Long getMinimumFetchIntervalInSeconds() {
+    public Integer getMinimumFetchIntervalInSeconds() {
         return minimumFetchIntervalInSeconds;
     }
 
     @Nullable
-    private static Long getMinimumFetchIntervalInSecondsFromCall(@NonNull PluginCall call) {
-        Integer minimumFetchIntervalInSeconds = call.getInt("minimumFetchIntervalInSeconds");
-        if (minimumFetchIntervalInSeconds == null) {
-            return null;
-        }
-        return minimumFetchIntervalInSeconds.longValue();
+    private static Integer getMinimumFetchIntervalInSecondsFromCall(@NonNull PluginCall call) {
+        return call.getInt("minimumFetchIntervalInSeconds");
     }
 }
