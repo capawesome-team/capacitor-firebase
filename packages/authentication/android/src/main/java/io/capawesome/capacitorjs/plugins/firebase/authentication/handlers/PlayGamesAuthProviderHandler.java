@@ -41,6 +41,10 @@ public class PlayGamesAuthProviderHandler {
     }
 
     public void link(PluginCall call) {
+        if (pluginImplementation.getFirebaseAuthInstance().getCurrentUser() == null) {
+            pluginImplementation.handleFailedLink(call, null, CustomExceptions.NO_USER_SIGNED_IN);
+            return;
+        }
         this.mGoogleSignInClient = buildGoogleSignInClient(call);
         Intent signInIntent = mGoogleSignInClient.getSignInIntent();
         pluginImplementation.startActivityForResult(call, signInIntent, "handlePlayGamesAuthProviderLinkActivityResult");

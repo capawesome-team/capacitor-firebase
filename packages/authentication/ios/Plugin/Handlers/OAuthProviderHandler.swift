@@ -19,6 +19,10 @@ class OAuthProviderHandler: NSObject {
     }
 
     func link(call: CAPPluginCall, providerId: String) {
+        guard Auth.auth().currentUser != nil else {
+            pluginImplementation.handleFailedLink(call, message: nil, error: CustomError.noUserSignedIn)
+            return
+        }
         let provider = OAuthProvider(providerID: providerId)
         self.applySignInOptions(call: call, provider: provider)
         DispatchQueue.main.async {

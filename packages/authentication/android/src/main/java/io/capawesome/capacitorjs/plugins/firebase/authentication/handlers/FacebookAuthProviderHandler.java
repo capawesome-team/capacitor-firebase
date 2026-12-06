@@ -41,6 +41,10 @@ public class FacebookAuthProviderHandler {
     }
 
     public void link(PluginCall call) {
+        if (pluginImplementation.getFirebaseAuthInstance().getCurrentUser() == null) {
+            pluginImplementation.handleFailedLink(call, null, CustomExceptions.NO_USER_SIGNED_IN);
+            return;
+        }
         logIn(call, true);
     }
 

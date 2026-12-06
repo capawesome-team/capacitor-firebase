@@ -50,6 +50,14 @@ Before, the call resolved and the code was sent. The error only came later, from
 
 If your app uses the `skipNativeAuth` configuration option, no user is signed in on the native layer. Start the verification with `signInWithPhoneNumber` instead.
 
+### Provider link methods without a signed in user
+
+A provider link method such as `linkWithGoogle` or `linkWithGithub` now rejects with `No user is signed in.` before the provider flow opens if no user is signed in on the native layer. This applies to all provider link methods on iOS and to `linkWithFacebook`, `linkWithGoogle` and `linkWithPlayGames` on Android. The other provider link methods on Android already did this, and so did the Web.
+
+Before, the sign-in page or sheet of the provider opened first, and the call only rejected with this error after the user had finished the flow.
+
+A link call that starts while a sign-in is still running is now rejected as well. Wait until the sign-in has finished before you call a link method.
+
 ### `confirmVerificationCode` with more than one verification
 
 On Android and iOS, `confirmVerificationCode` now does what the call that started the verification asked for. A code from `signInWithPhoneNumber` signs in with the `skipNativeAuth` option of that call, and a code from `linkWithPhoneNumber` links. The plugin finds the verification by its `verificationId`.
