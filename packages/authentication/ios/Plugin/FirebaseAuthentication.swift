@@ -66,6 +66,17 @@ import AppTrackingTransparency
         })
     }
 
+    @objc public func confirmVerificationCode(
+        _ options: ConfirmVerificationCodeOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        guard let phoneAuthProviderHandler = self.phoneAuthProviderHandler else {
+            completion(nil, CustomError.phoneProviderNotEnabled)
+            return
+        }
+        phoneAuthProviderHandler.confirmVerificationCode(options, completion: completion)
+    }
+
     @objc public func createUserWithEmailAndPassword(_ options: CreateUserWithEmailAndPasswordOptions, completion: @escaping (Result?, Error?) -> Void) throws {
         let email = options.email
         let password = options.password
@@ -164,6 +175,21 @@ import AppTrackingTransparency
         completion(result, nil)
     }
 
+    @objc public func linkWithApple(
+        _ options: SignInWithOAuthOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        guard let appleAuthProviderHandler = self.appleAuthProviderHandler else {
+            completion(nil, CustomError.appleProviderNotEnabled)
+            return
+        }
+        guard Auth.auth().currentUser != nil else {
+            completion(nil, CustomError.noUserSignedIn)
+            return
+        }
+        appleAuthProviderHandler.signIn(completion: createLinkCompletion(completion))
+    }
+
     @objc public func linkWithEmailAndPassword(_ options: LinkWithEmailAndPasswordOptions, completion: @escaping (Result?, Error?) -> Void) throws {
         let auth = try getAuthInstance(appName: options.appName)
         guard let user = auth.currentUser else {
@@ -206,6 +232,99 @@ import AppTrackingTransparency
             let result = SignInResult(user: authResult?.user, credential: authResult?.credential, additionalUserInfo: authResult?.additionalUserInfo)
             completion(result, nil)
         }
+    }
+
+    @objc public func linkWithFacebook(
+        _ options: SignInWithFacebookOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        guard let facebookAuthProviderHandler = self.facebookAuthProviderHandler else {
+            completion(nil, CustomError.facebookProviderNotEnabled)
+            return
+        }
+        guard Auth.auth().currentUser != nil else {
+            completion(nil, CustomError.noUserSignedIn)
+            return
+        }
+        facebookAuthProviderHandler.signIn(options, completion: createLinkCompletion(completion))
+    }
+
+    @objc public func linkWithGameCenter(
+        _ options: SignInOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        guard let gameCenterAuthProviderHandler = self.gameCenterAuthProviderHandler else {
+            completion(nil, CustomError.gameCenterProviderNotEnabled)
+            return
+        }
+        guard Auth.auth().currentUser != nil else {
+            completion(nil, CustomError.noUserSignedIn)
+            return
+        }
+        gameCenterAuthProviderHandler.signIn(completion: createLinkCompletion(completion))
+    }
+
+    @objc public func linkWithGithub(
+        _ options: SignInWithOAuthOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        linkWithOAuthProvider(ProviderId.gitHub, options: options, completion: completion)
+    }
+
+    @objc public func linkWithGoogle(
+        _ options: SignInWithOAuthOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        guard let googleAuthProviderHandler = self.googleAuthProviderHandler else {
+            completion(nil, CustomError.googleProviderNotEnabled)
+            return
+        }
+        guard Auth.auth().currentUser != nil else {
+            completion(nil, CustomError.noUserSignedIn)
+            return
+        }
+        googleAuthProviderHandler.signIn(options, completion: createLinkCompletion(completion))
+    }
+
+    @objc public func linkWithMicrosoft(
+        _ options: SignInWithOAuthOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        linkWithOAuthProvider(ProviderId.microsoft, options: options, completion: completion)
+    }
+
+    @objc public func linkWithOpenIdConnect(
+        _ options: SignInWithOpenIdConnectOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        linkWithOAuthProvider(options.providerId, options: options, completion: completion)
+    }
+
+    @objc public func linkWithPhoneNumber(_ options: LinkWithPhoneNumberOptions, completion: @escaping (_ error: Error?) -> Void) {
+        guard let phoneAuthProviderHandler = self.phoneAuthProviderHandler else {
+            completion(CustomError.phoneProviderNotEnabled)
+            return
+        }
+        guard Auth.auth().currentUser != nil else {
+            completion(CustomError.noUserSignedIn)
+            return
+        }
+        phoneAuthProviderHandler.link(options)
+        completion(nil)
+    }
+
+    @objc public func linkWithTwitter(
+        _ options: SignInWithOAuthOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        linkWithOAuthProvider(ProviderId.twitter, options: options, completion: completion)
+    }
+
+    @objc public func linkWithYahoo(
+        _ options: SignInWithOAuthOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        linkWithOAuthProvider(ProviderId.yahoo, options: options, completion: completion)
     }
 
     @objc public func reload(_ options: ReloadOptions, completion: @escaping (Error?) -> Void) throws {
@@ -314,6 +433,17 @@ import AppTrackingTransparency
         }
     }
 
+    @objc public func signInWithApple(
+        _ options: SignInWithOAuthOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        guard let appleAuthProviderHandler = self.appleAuthProviderHandler else {
+            completion(nil, CustomError.appleProviderNotEnabled)
+            return
+        }
+        appleAuthProviderHandler.signIn(completion: createCompleteSignInCompletion(options, completion: completion))
+    }
+
     @objc public func signInWithCustomToken(_ options: SignInWithCustomTokenOptions, completion: @escaping (Result?, Error?) -> Void) throws {
         let skipNativeAuth = options.getSkipNativeAuth()
         if skipNativeAuth == true {
@@ -376,6 +506,84 @@ import AppTrackingTransparency
             let result = SignInResult(user: authResult?.user, credential: authResult?.credential, additionalUserInfo: authResult?.additionalUserInfo)
             completion(result, nil)
         }
+    }
+
+    @objc public func signInWithFacebook(
+        _ options: SignInWithFacebookOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        guard let facebookAuthProviderHandler = self.facebookAuthProviderHandler else {
+            completion(nil, CustomError.facebookProviderNotEnabled)
+            return
+        }
+        facebookAuthProviderHandler.signIn(options, completion: createCompleteSignInCompletion(options, completion: completion))
+    }
+
+    @objc public func signInWithGameCenter(
+        _ options: SignInOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        guard let gameCenterAuthProviderHandler = self.gameCenterAuthProviderHandler else {
+            completion(nil, CustomError.gameCenterProviderNotEnabled)
+            return
+        }
+        // This credential has no tokens an app could use, so `skipNativeAuth` does not apply.
+        gameCenterAuthProviderHandler.signIn(completion: createSignInCompletion(completion))
+    }
+
+    @objc public func signInWithGithub(
+        _ options: SignInWithOAuthOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        signInWithOAuthProvider(ProviderId.gitHub, options: options, completion: completion)
+    }
+
+    @objc public func signInWithGoogle(
+        _ options: SignInWithOAuthOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        guard let googleAuthProviderHandler = self.googleAuthProviderHandler else {
+            completion(nil, CustomError.googleProviderNotEnabled)
+            return
+        }
+        googleAuthProviderHandler.signIn(options, completion: createCompleteSignInCompletion(options, completion: completion))
+    }
+
+    @objc public func signInWithMicrosoft(
+        _ options: SignInWithOAuthOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        signInWithOAuthProvider(ProviderId.microsoft, options: options, completion: completion)
+    }
+
+    @objc public func signInWithOpenIdConnect(
+        _ options: SignInWithOpenIdConnectOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        signInWithOAuthProvider(options.providerId, options: options, completion: completion)
+    }
+
+    @objc public func signInWithPhoneNumber(_ options: SignInWithPhoneNumberOptions, completion: @escaping (_ error: Error?) -> Void) {
+        guard let phoneAuthProviderHandler = self.phoneAuthProviderHandler else {
+            completion(CustomError.phoneProviderNotEnabled)
+            return
+        }
+        phoneAuthProviderHandler.signIn(options)
+        completion(nil)
+    }
+
+    @objc public func signInWithTwitter(
+        _ options: SignInWithOAuthOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        signInWithOAuthProvider(ProviderId.twitter, options: options, completion: completion)
+    }
+
+    @objc public func signInWithYahoo(
+        _ options: SignInWithOAuthOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        signInWithOAuthProvider(ProviderId.yahoo, options: options, completion: completion)
     }
 
     @objc public func signOut(_ options: SignOutOptions, completion: @escaping (Error?) -> Void) throws {
@@ -496,177 +704,52 @@ import AppTrackingTransparency
         }
     }
 
-    @objc public func confirmVerificationCode(
-        _ options: ConfirmVerificationCodeOptions,
+    func completeSignIn(
+        _ options: SignInOptions,
+        result: SignInResult,
         completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
     ) {
-        guard let phoneAuthProviderHandler = self.phoneAuthProviderHandler else {
-            completion(nil, CustomError.phoneProviderNotEnabled)
+        if options.getSkipNativeAuth() {
+            completion(result, nil)
             return
         }
-        phoneAuthProviderHandler.confirmVerificationCode(options, completion: completion)
+        signIn(with: result, completion: completion)
     }
 
     func getPlugin() -> FirebaseAuthenticationPlugin {
         return self.plugin
     }
 
-    func handleFailedLink(_ call: CAPPluginCall, message: String?, error: Error?) {
-        rejectCall(call, message: message, error: error)
-    }
-
-    func handleFailedSignIn(_ call: CAPPluginCall, message: String?, error: Error?) {
-        rejectCall(call, message: message, error: error)
-    }
-
-    func handleSuccessfulLink(_ call: CAPPluginCall, credential: AuthCredential, idToken: String?, nonce: String?, accessToken: String?, serverAuthCode: String?, displayName: String?, authorizationCode: String?) {
-        guard let user = Auth.auth().currentUser else {
-            self.handleFailedLink(call, message: plugin.errorNoUserSignedIn, error: nil)
-            return
-        }
-        user.link(with: credential) { (authResult, error) in
-            if let error = error {
-                self.handleFailedLink(call, message: nil, error: error)
-                return
-            }
-            let result = FirebaseAuthenticationHelper.createSignInResult(credential: authResult?.credential, user: authResult?.user, idToken: idToken,
-                                                                         nonce: nonce, accessToken: accessToken,
-                                                                         serverAuthCode: serverAuthCode, additionalUserInfo: authResult?.additionalUserInfo,
-                                                                         displayName: displayName, authorizationCode: authorizationCode)
-            call.resolve(result)
-        }
-    }
-
-    func handleSuccessfulSignIn(_ call: CAPPluginCall, credential: AuthCredential, idToken: String?, nonce: String?, accessToken: String?, displayName: String?, authorizationCode: String?, serverAuthCode: String?) {
-        let skipNativeAuth = call.getBool("skipNativeAuth", config.skipNativeAuth)
-        if skipNativeAuth == true {
-            let result = FirebaseAuthenticationHelper.createSignInResult(credential: credential, user: nil, idToken: idToken,
-                                                                         nonce: nonce, accessToken: accessToken, serverAuthCode: serverAuthCode,
-                                                                         additionalUserInfo: nil, displayName: displayName,
-                                                                         authorizationCode: authorizationCode)
-            call.resolve(result)
-            return
-        }
-        signInOnNativeLayer(call, credential: credential, idToken: idToken, nonce: nonce, accessToken: accessToken,
-                            displayName: displayName, authorizationCode: authorizationCode, serverAuthCode: serverAuthCode)
-    }
-
-    @objc func linkWithApple(_ call: CAPPluginCall) {
-        guard let appleAuthProviderHandler = self.appleAuthProviderHandler else {
-            call.reject(createProviderNotEnabledErrorMessage("Apple"))
-            return
-        }
-        appleAuthProviderHandler.link(call: call)
-    }
-
-    @objc func linkWithCredential(
-        credential: AuthCredential,
+    func link(
+        with result: SignInResult,
         completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
     ) {
         guard let user = Auth.auth().currentUser else {
             completion(nil, CustomError.noUserSignedIn)
             return
         }
+        guard let credential = result.credential else {
+            completion(nil, CustomError.getCredentialFailed)
+            return
+        }
         user.link(with: credential) { (authResult, error) in
             if let error = error {
                 completion(nil, error)
                 return
             }
             if let authResult = authResult {
-                let result = SignInResult(authResult)
-                completion(result, nil)
+                result.setAuthResult(authResult)
             }
+            completion(result, nil)
         }
     }
 
-    @objc func linkWithFacebook(_ call: CAPPluginCall) {
-        guard let facebookAuthProviderHandler = self.facebookAuthProviderHandler else {
-            call.reject(createProviderNotEnabledErrorMessage("Facebook"))
-            return
-        }
-        facebookAuthProviderHandler.link(call: call)
-    }
-
-    @objc func linkWithGameCenter(_ call: CAPPluginCall) {
-        guard let gameCenterAuthProviderHandler = self.gameCenterAuthProviderHandler else {
-            call.reject(createProviderNotEnabledErrorMessage("Game Center"))
-            return
-        }
-        gameCenterAuthProviderHandler.link(call: call)
-    }
-
-    @objc func linkWithGithub(_ call: CAPPluginCall) {
-        self.oAuthProviderHandler?.link(call: call, providerId: ProviderId.gitHub)
-    }
-
-    @objc func linkWithGoogle(_ call: CAPPluginCall) {
-        guard let googleAuthProviderHandler = self.googleAuthProviderHandler else {
-            call.reject(createProviderNotEnabledErrorMessage("Google"))
-            return
-        }
-        googleAuthProviderHandler.link(call: call)
-    }
-
-    @objc func linkWithMicrosoft(_ call: CAPPluginCall) {
-        self.oAuthProviderHandler?.link(call: call, providerId: ProviderId.microsoft)
-    }
-
-    @objc func linkWithOpenIdConnect(_ call: CAPPluginCall, providerId: String) {
-        self.oAuthProviderHandler?.link(call: call, providerId: providerId)
-    }
-
-    @objc public func linkWithPhoneNumber(_ options: LinkWithPhoneNumberOptions, completion: @escaping (_ error: Error?) -> Void) {
-        guard let phoneAuthProviderHandler = self.phoneAuthProviderHandler else {
-            completion(CustomError.phoneProviderNotEnabled)
-            return
-        }
-        guard Auth.auth().currentUser != nil else {
-            completion(CustomError.noUserSignedIn)
-            return
-        }
-        phoneAuthProviderHandler.link(options)
-        completion(nil)
-    }
-
-    @objc func linkWithTwitter(_ call: CAPPluginCall) {
-        self.oAuthProviderHandler?.link(call: call, providerId: ProviderId.twitter)
-    }
-
-    @objc func linkWithYahoo(_ call: CAPPluginCall) {
-        self.oAuthProviderHandler?.link(call: call, providerId: ProviderId.yahoo)
-    }
-
-    func signInOnNativeLayer(_ call: CAPPluginCall, credential: AuthCredential, idToken: String?, nonce: String?, accessToken: String?, displayName: String?, authorizationCode: String?, serverAuthCode: String?) {
-        Auth.auth().signIn(with: credential) { (authResult, error) in
-            if let error = error {
-                self.handleFailedSignIn(call, message: nil, error: error)
-                return
-            }
-            let result = FirebaseAuthenticationHelper.createSignInResult(credential: authResult?.credential, user: authResult?.user, idToken: idToken,
-                                                                         nonce: nonce, accessToken: accessToken, serverAuthCode: serverAuthCode,
-                                                                         additionalUserInfo: authResult?.additionalUserInfo, displayName: displayName,
-                                                                         authorizationCode: authorizationCode)
-            call.resolve(result)
-        }
-    }
-
-    @objc func signInWithApple(_ call: CAPPluginCall) {
-        guard let appleAuthProviderHandler = self.appleAuthProviderHandler else {
-            call.reject(createProviderNotEnabledErrorMessage("Apple"))
-            return
-        }
-        appleAuthProviderHandler.signIn(call: call)
-    }
-
-    @objc func signInWithCredential(
-        _ options: SignInOptions,
-        credential: AuthCredential,
+    func signIn(
+        with result: SignInResult,
         completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
     ) {
-        let skipNativeAuth = options.getSkipNativeAuth()
-        if skipNativeAuth == true {
-            let result = SignInResult(user: nil, credential: credential, additionalUserInfo: nil)
-            completion(result, nil)
+        guard let credential = result.credential else {
+            completion(nil, CustomError.getCredentialFailed)
             return
         }
         Auth.auth().signIn(with: credential) { (authResult, error) in
@@ -675,67 +758,47 @@ import AppTrackingTransparency
                 return
             }
             if let authResult = authResult {
-                let result = SignInResult(authResult)
-                completion(result, nil)
+                result.setAuthResult(authResult)
             }
+            completion(result, nil)
         }
     }
 
-    @objc func signInWithFacebook(_ call: CAPPluginCall) {
-        guard let facebookAuthProviderHandler = self.facebookAuthProviderHandler else {
-            call.reject(createProviderNotEnabledErrorMessage("Facebook"))
-            return
+    private func createCompleteSignInCompletion(
+        _ options: SignInOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) -> (_ result: SignInResult?, _ error: Error?) -> Void {
+        return { result, error in
+            guard let result = result else {
+                completion(nil, error)
+                return
+            }
+            self.completeSignIn(options, result: result, completion: completion)
         }
-        facebookAuthProviderHandler.signIn(call: call)
     }
 
-    @objc func signInWithGameCenter(_ call: CAPPluginCall) {
-        guard let gameCenterAuthProviderHandler = self.gameCenterAuthProviderHandler else {
-            call.reject(createProviderNotEnabledErrorMessage("Game Center"))
-            return
+    private func createLinkCompletion(
+        _ completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) -> (_ result: SignInResult?, _ error: Error?) -> Void {
+        return { result, error in
+            guard let result = result else {
+                completion(nil, error)
+                return
+            }
+            self.link(with: result, completion: completion)
         }
-        gameCenterAuthProviderHandler.signIn(call: call)
     }
 
-    @objc func signInWithGithub(_ call: CAPPluginCall) {
-        self.oAuthProviderHandler?.signIn(call: call, providerId: ProviderId.gitHub)
-    }
-
-    @objc func signInWithGoogle(_ call: CAPPluginCall) {
-        guard let googleAuthProviderHandler = self.googleAuthProviderHandler else {
-            call.reject(createProviderNotEnabledErrorMessage("Google"))
-            return
+    private func createSignInCompletion(
+        _ completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) -> (_ result: SignInResult?, _ error: Error?) -> Void {
+        return { result, error in
+            guard let result = result else {
+                completion(nil, error)
+                return
+            }
+            self.signIn(with: result, completion: completion)
         }
-        googleAuthProviderHandler.signIn(call: call)
-    }
-
-    @objc func signInWithMicrosoft(_ call: CAPPluginCall) {
-        self.oAuthProviderHandler?.signIn(call: call, providerId: ProviderId.microsoft)
-    }
-
-    @objc func signInWithOpenIdConnect(_ call: CAPPluginCall, providerId: String) {
-        self.oAuthProviderHandler?.signIn(call: call, providerId: providerId)
-    }
-
-    @objc public func signInWithPhoneNumber(_ options: SignInWithPhoneNumberOptions, completion: @escaping (_ error: Error?) -> Void) {
-        guard let phoneAuthProviderHandler = self.phoneAuthProviderHandler else {
-            completion(CustomError.phoneProviderNotEnabled)
-            return
-        }
-        phoneAuthProviderHandler.signIn(options)
-        completion(nil)
-    }
-
-    @objc func signInWithTwitter(_ call: CAPPluginCall) {
-        self.oAuthProviderHandler?.signIn(call: call, providerId: ProviderId.twitter)
-    }
-
-    @objc func signInWithYahoo(_ call: CAPPluginCall) {
-        self.oAuthProviderHandler?.signIn(call: call, providerId: ProviderId.yahoo)
-    }
-
-    private func createProviderNotEnabledErrorMessage(_ providerName: String) -> String {
-        return "\(providerName) sign-in provider is not enabled. Make sure to add the provider to the 'providers' list in the Capacitor configuration."
     }
 
     private func getAuthInstance(appName: String?) throws -> Auth {
@@ -801,14 +864,36 @@ import AppTrackingTransparency
         if config.providers.contains(ProviderId.phone) {
             self.phoneAuthProviderHandler = PhoneAuthProviderHandler(self, config: config)
         }
-        self.oAuthProviderHandler = OAuthProviderHandler(self)
+        self.oAuthProviderHandler = OAuthProviderHandler()
     }
 
-    private func rejectCall(_ call: CAPPluginCall, message: String?, error: Error?) {
-        let convertedError = error.map(FirebaseAuthenticationHelper.convertCanceledError)
-        let errorMessage = message ?? convertedError?.localizedDescription ?? ""
-        CAPLog.print("[", self.plugin.tag, "] ", errorMessage)
-        let code = FirebaseAuthenticationHelper.createErrorCode(error: convertedError)
-        call.reject(errorMessage, code)
+    private func linkWithOAuthProvider(
+        _ providerId: String,
+        options: SignInWithOAuthOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        // ALWAYS before the user check. `Auth.auth()` crashes when Firebase is not configured.
+        guard let oAuthProviderHandler = self.oAuthProviderHandler else {
+            completion(nil, CustomError.firebaseNotConfigured)
+            return
+        }
+        guard Auth.auth().currentUser != nil else {
+            completion(nil, CustomError.noUserSignedIn)
+            return
+        }
+        oAuthProviderHandler.signIn(providerId, options: options, completion: createLinkCompletion(completion))
+    }
+
+    private func signInWithOAuthProvider(
+        _ providerId: String,
+        options: SignInWithOAuthOptions,
+        completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void
+    ) {
+        guard let oAuthProviderHandler = self.oAuthProviderHandler else {
+            completion(nil, CustomError.firebaseNotConfigured)
+            return
+        }
+        // This credential has no tokens an app could use, so `skipNativeAuth` does not apply.
+        oAuthProviderHandler.signIn(providerId, options: options, completion: createSignInCompletion(completion))
     }
 }

@@ -1,27 +1,19 @@
 package io.capawesome.capacitorjs.plugins.firebase.authentication;
 
-import static io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthenticationPlugin.ERROR_NO_USER_SIGNED_IN;
 import static io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthenticationPlugin.TAG;
 
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
-import androidx.activity.result.ActivityResult;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.IntentSenderRequest;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import com.getcapacitor.JSObject;
 import com.getcapacitor.Logger;
-import com.getcapacitor.PluginCall;
-import com.google.android.gms.auth.api.identity.AuthorizationResult;
-import com.google.android.gms.auth.api.identity.Identity;
-import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.FirebaseApp;
 import com.google.firebase.auth.ActionCodeSettings;
-import com.google.firebase.auth.AdditionalUserInfo;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.AuthResult;
 import com.google.firebase.auth.EmailAuthProvider;
@@ -59,6 +51,7 @@ import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithCustomTokenOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithEmailAndPasswordOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithEmailLinkOptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithGoogleOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithOAuthOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithOpenIdConnectOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithPhoneNumberOptions;
@@ -92,11 +85,11 @@ import java.util.List;
 public class FirebaseAuthentication {
 
     public ActivityResultLauncher<IntentSenderRequest> googleAuthorizationResultLauncher;
+    public ActivityResultLauncher<Intent> googleSignInResultLauncher;
+    public ActivityResultLauncher<Intent> playGamesSignInResultLauncher;
 
     @Nullable
     private AppleAuthProviderHandler appleAuthProviderHandler;
-
-    private FirebaseAuthenticationConfig config;
 
     @Nullable
     private FacebookAuthProviderHandler facebookAuthProviderHandler;
@@ -119,7 +112,6 @@ public class FirebaseAuthentication {
 
     public FirebaseAuthentication(FirebaseAuthenticationPlugin plugin, FirebaseAuthenticationConfig config) {
         this.plugin = plugin;
-        this.config = config;
         this.initAuthProviderHandlers(config);
         this.firebaseAuthStateListener = firebaseAuth -> {
             this.handleAuthStateChange();
@@ -141,6 +133,18 @@ public class FirebaseAuthentication {
             .applyActionCode(oobCode)
             .addOnSuccessListener(unused -> callback.success())
             .addOnFailureListener(exception -> callback.error(exception));
+    }
+
+    public void completeSignIn(
+        @NonNull SignInOptions options,
+        @NonNull SignInResult result,
+        @NonNull NonEmptyResultCallback<SignInResult> callback
+    ) {
+        if (options.getSkipNativeAuth()) {
+            callback.success(result);
+            return;
+        }
+        signIn(result, callback);
     }
 
     public void confirmPasswordReset(@NonNull ConfirmPasswordResetOptions options, @NonNull EmptyResultCallback callback) {
@@ -278,186 +282,6 @@ public class FirebaseAuthentication {
         callback.success(result);
     }
 
-    public void handleFailedLink(final PluginCall call, @Nullable String message, Exception exception) {
-        if (message == null && exception != null) {
-            message = exception.getMessage();
-        }
-        Logger.error(TAG, message, exception);
-        String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-        call.reject(message, code);
-    }
-
-    public void handleFailedSignIn(@NonNull final PluginCall call, @Nullable String message, @Nullable Exception exception) {
-        if (message == null && exception != null) {
-            message = exception.getMessage();
-        }
-        Logger.error(TAG, message, exception);
-        String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-        call.reject(message, code);
-    }
-
-    public void handleGoogleAuthProviderLinkActivityResult(@NonNull final PluginCall call, @NonNull ActivityResult result) {
-        if (googleAuthProviderHandler == null) {
-            call.reject(createProviderNotEnabledErrorMessage("Google"));
-            return;
-        }
-        googleAuthProviderHandler.handleOnActivityResult(call, result, true);
-    }
-
-    public void handleGoogleAuthProviderSignInActivityResult(@NonNull final PluginCall call, @NonNull ActivityResult result) {
-        if (googleAuthProviderHandler == null) {
-            call.reject(createProviderNotEnabledErrorMessage("Google"));
-            return;
-        }
-        googleAuthProviderHandler.handleOnActivityResult(call, result, false);
-    }
-
-    public void handlePlayGamesAuthProviderLinkActivityResult(@NonNull final PluginCall call, @NonNull ActivityResult result) {
-        if (playGamesAuthProviderHandler == null) {
-            call.reject(createProviderNotEnabledErrorMessage("Play Games"));
-            return;
-        }
-        playGamesAuthProviderHandler.handleOnActivityResult(call, result, true);
-    }
-
-    public void handlePlayGamesAuthProviderSignInActivityResult(@NonNull final PluginCall call, @NonNull ActivityResult result) {
-        if (playGamesAuthProviderHandler == null) {
-            call.reject(createProviderNotEnabledErrorMessage("Play Games"));
-            return;
-        }
-        playGamesAuthProviderHandler.handleOnActivityResult(call, result, false);
-    }
-
-    public void handleSuccessfulLink(
-        final PluginCall call,
-        @Nullable AuthCredential credential,
-        @Nullable String idToken,
-        @Nullable String nonce,
-        @Nullable String accessToken,
-        @Nullable String serverAuthCode
-    ) {
-        FirebaseUser user = getFirebaseAuthInstance().getCurrentUser();
-        if (user == null) {
-            call.reject(ERROR_NO_USER_SIGNED_IN);
-            return;
-        }
-        if (credential == null) {
-            handleSuccessfulLink(call);
-        } else {
-            user.linkWithCredential(credential).addOnCompleteListener(plugin.getActivity(), task -> {
-                if (task.isSuccessful()) {
-                    final AuthResult authResult = task.getResult();
-                    handleSuccessfulLink(call, authResult, idToken, nonce, accessToken, serverAuthCode);
-                } else {
-                    Exception exception = task.getException();
-                    Logger.error(TAG, exception.getMessage(), exception);
-                    String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-                    call.reject(exception.getMessage(), code);
-                }
-            });
-        }
-    }
-
-    public void handleSuccessfulLink(
-        final PluginCall call,
-        @Nullable AuthResult authResult,
-        @Nullable String idToken,
-        @Nullable String nonce,
-        @Nullable String accessToken,
-        @Nullable String serverAuthCode
-    ) {
-        if (authResult == null) {
-            handleSuccessfulLink(call);
-        } else {
-            JSObject linkResult = FirebaseAuthenticationHelper.createSignInResult(
-                authResult.getUser(),
-                authResult.getCredential(),
-                idToken,
-                nonce,
-                accessToken,
-                serverAuthCode,
-                authResult.getAdditionalUserInfo()
-            );
-            call.resolve(linkResult);
-        }
-    }
-
-    public void handleSuccessfulLink(final PluginCall call) {
-        JSObject linkResult = FirebaseAuthenticationHelper.createSignInResult(null, null, null, null, null, null);
-        call.resolve(linkResult);
-    }
-
-    public void handleSuccessfulSignIn(
-        final PluginCall call,
-        @Nullable AuthCredential credential,
-        @Nullable String idToken,
-        @Nullable String nonce,
-        @Nullable String accessToken,
-        @Nullable String serverAuthCode,
-        @Nullable AdditionalUserInfo additionalUserInfo
-    ) {
-        boolean skipNativeAuth = call.getBoolean("skipNativeAuth", this.config.getSkipNativeAuth());
-        if (skipNativeAuth) {
-            JSObject signInResult = FirebaseAuthenticationHelper.createSignInResult(
-                null,
-                credential,
-                idToken,
-                nonce,
-                accessToken,
-                serverAuthCode,
-                additionalUserInfo
-            );
-            call.resolve(signInResult);
-            return;
-        }
-        if (credential == null) {
-            handleSuccessfulSignIn(call);
-        } else {
-            getFirebaseAuthInstance()
-                .signInWithCredential(credential)
-                .addOnCompleteListener(plugin.getActivity(), task -> {
-                    if (task.isSuccessful()) {
-                        final AuthResult authResult = task.getResult();
-                        handleSuccessfulSignIn(call, authResult, idToken, nonce, accessToken, serverAuthCode);
-                    } else {
-                        Exception exception = task.getException();
-                        Logger.error(TAG, exception.getMessage(), exception);
-                        String code = FirebaseAuthenticationHelper.createErrorCode(exception);
-                        call.reject(exception.getMessage(), code);
-                    }
-                });
-        }
-    }
-
-    public void handleSuccessfulSignIn(
-        final PluginCall call,
-        @Nullable AuthResult authResult,
-        @Nullable String idToken,
-        @Nullable String nonce,
-        @Nullable String accessToken,
-        @Nullable String serverAuthCode
-    ) {
-        if (authResult == null) {
-            handleSuccessfulSignIn(call);
-        } else {
-            JSObject signInResult = FirebaseAuthenticationHelper.createSignInResult(
-                authResult.getUser(),
-                authResult.getCredential(),
-                idToken,
-                nonce,
-                accessToken,
-                serverAuthCode,
-                authResult.getAdditionalUserInfo()
-            );
-            call.resolve(signInResult);
-        }
-    }
-
-    public void handleSuccessfulSignIn(@NonNull final PluginCall call) {
-        JSObject signInResult = FirebaseAuthenticationHelper.createSignInResult(null, null, null, null, null, null);
-        call.resolve(signInResult);
-    }
-
     // Firebase's GenericIdpActivity crashes with an ActivityNotFoundException instead of failing the task when no browser is installed.
     public boolean isBrowserAvailable() {
         // A scheme-only URI is resolved by general-purpose browsers only, not by apps registered for specific hosts.
@@ -477,30 +301,32 @@ public class FirebaseAuthentication {
         callback.success(result);
     }
 
+    public void link(@NonNull SignInResult result, @NonNull NonEmptyResultCallback<SignInResult> callback) {
+        FirebaseUser user = getFirebaseAuthInstance().getCurrentUser();
+        if (user == null) {
+            callback.error(CustomExceptions.NO_USER_SIGNED_IN);
+            return;
+        }
+        user.linkWithCredential(result.getCredential()).addOnCompleteListener(plugin.getActivity(), task -> {
+            if (task.isSuccessful()) {
+                Logger.debug(TAG, "linkWithCredential succeeded.");
+                final AuthResult authResult = task.getResult();
+                if (authResult != null) {
+                    result.setAuthResult(authResult);
+                }
+                callback.success(result);
+            } else {
+                callback.error(task.getException());
+            }
+        });
+    }
+
     public void linkWithApple(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
         if (appleAuthProviderHandler == null) {
             callback.error(CustomExceptions.APPLE_PROVIDER_NOT_ENABLED);
             return;
         }
         appleAuthProviderHandler.link(options, callback);
-    }
-
-    public void linkWithCredential(@NonNull AuthCredential credential, @NonNull NonEmptyResultCallback<SignInResult> callback) {
-        FirebaseUser user = getFirebaseAuthInstance().getCurrentUser();
-        if (user == null) {
-            callback.error(CustomExceptions.NO_USER_SIGNED_IN);
-            return;
-        }
-        user.linkWithCredential(credential).addOnCompleteListener(plugin.getActivity(), task -> {
-            if (task.isSuccessful()) {
-                Logger.debug(TAG, "linkWithCredential succeeded.");
-                final AuthResult authResult = task.getResult();
-                SignInResult result = new SignInResult(authResult);
-                callback.success(result);
-            } else {
-                callback.error(task.getException());
-            }
-        });
     }
 
     public void linkWithEmailAndPassword(
@@ -552,24 +378,32 @@ public class FirebaseAuthentication {
         });
     }
 
-    public void linkWithFacebook(final PluginCall call) {
+    public void linkWithFacebook(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
         if (facebookAuthProviderHandler == null) {
-            call.reject(createProviderNotEnabledErrorMessage("Facebook"));
+            callback.error(CustomExceptions.FACEBOOK_PROVIDER_NOT_ENABLED);
             return;
         }
-        facebookAuthProviderHandler.link(call);
+        if (getFirebaseAuthInstance().getCurrentUser() == null) {
+            callback.error(CustomExceptions.NO_USER_SIGNED_IN);
+            return;
+        }
+        facebookAuthProviderHandler.signIn(options, createLinkCallback(callback));
     }
 
     public void linkWithGithub(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
         oAuthProviderHandler.link(ProviderId.GITHUB, options, callback);
     }
 
-    public void linkWithGoogle(final PluginCall call) {
+    public void linkWithGoogle(@NonNull SignInWithGoogleOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
         if (googleAuthProviderHandler == null) {
-            call.reject(createProviderNotEnabledErrorMessage("Google"));
+            callback.error(CustomExceptions.GOOGLE_PROVIDER_NOT_ENABLED);
             return;
         }
-        googleAuthProviderHandler.link(call);
+        if (getFirebaseAuthInstance().getCurrentUser() == null) {
+            callback.error(CustomExceptions.NO_USER_SIGNED_IN);
+            return;
+        }
+        googleAuthProviderHandler.signIn(options, createLinkCallback(callback));
     }
 
     public void linkWithMicrosoft(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
@@ -596,12 +430,16 @@ public class FirebaseAuthentication {
         callback.success();
     }
 
-    public void linkWithPlayGames(final PluginCall call) {
+    public void linkWithPlayGames(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
         if (playGamesAuthProviderHandler == null) {
-            call.reject(createProviderNotEnabledErrorMessage("Play Games"));
+            callback.error(CustomExceptions.PLAY_GAMES_PROVIDER_NOT_ENABLED);
             return;
         }
-        playGamesAuthProviderHandler.link(call);
+        if (getFirebaseAuthInstance().getCurrentUser() == null) {
+            callback.error(CustomExceptions.NO_USER_SIGNED_IN);
+            return;
+        }
+        playGamesAuthProviderHandler.signIn(options, createLinkCallback(callback));
     }
 
     public void linkWithTwitter(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
@@ -687,6 +525,23 @@ public class FirebaseAuthentication {
         callback.success();
     }
 
+    public void signIn(@NonNull SignInResult result, @NonNull NonEmptyResultCallback<SignInResult> callback) {
+        getFirebaseAuthInstance()
+            .signInWithCredential(result.getCredential())
+            .addOnCompleteListener(plugin.getActivity(), task -> {
+                if (task.isSuccessful()) {
+                    Logger.debug(TAG, "signInWithCredential succeeded.");
+                    final AuthResult authResult = task.getResult();
+                    if (authResult != null) {
+                        result.setAuthResult(authResult);
+                    }
+                    callback.success(result);
+                } else {
+                    callback.error(task.getException());
+                }
+            });
+    }
+
     public void signInAnonymously(@NonNull SignInAnonymouslyOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
         boolean skipNativeAuth = options.getSkipNativeAuth();
         if (skipNativeAuth) {
@@ -713,31 +568,6 @@ public class FirebaseAuthentication {
             return;
         }
         appleAuthProviderHandler.signIn(options, callback);
-    }
-
-    public void signInWithCredential(
-        @NonNull SignInOptions options,
-        @NonNull AuthCredential credential,
-        @NonNull NonEmptyResultCallback<SignInResult> callback
-    ) {
-        boolean skipNativeAuth = options.getSkipNativeAuth();
-        if (skipNativeAuth) {
-            SignInResult result = new SignInResult(null, credential, null);
-            callback.success(result);
-            return;
-        }
-        getFirebaseAuthInstance()
-            .signInWithCredential(credential)
-            .addOnCompleteListener(plugin.getActivity(), task -> {
-                if (task.isSuccessful()) {
-                    Logger.debug(TAG, "signInWithCredential succeeded.");
-                    final AuthResult authResult = task.getResult();
-                    SignInResult result = new SignInResult(authResult);
-                    callback.success(result);
-                } else {
-                    callback.error(task.getException());
-                }
-            });
     }
 
     public void signInWithCustomToken(
@@ -815,24 +645,24 @@ public class FirebaseAuthentication {
             });
     }
 
-    public void signInWithFacebook(final PluginCall call) {
+    public void signInWithFacebook(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
         if (facebookAuthProviderHandler == null) {
-            call.reject(createProviderNotEnabledErrorMessage("Facebook"));
+            callback.error(CustomExceptions.FACEBOOK_PROVIDER_NOT_ENABLED);
             return;
         }
-        facebookAuthProviderHandler.signIn(call);
+        facebookAuthProviderHandler.signIn(options, createCompleteSignInCallback(options, callback));
     }
 
     public void signInWithGithub(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
         oAuthProviderHandler.signIn(ProviderId.GITHUB, options, callback);
     }
 
-    public void signInWithGoogle(final PluginCall call) {
+    public void signInWithGoogle(@NonNull SignInWithGoogleOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
         if (googleAuthProviderHandler == null) {
-            call.reject(createProviderNotEnabledErrorMessage("Google"));
+            callback.error(CustomExceptions.GOOGLE_PROVIDER_NOT_ENABLED);
             return;
         }
-        googleAuthProviderHandler.signIn(call);
+        googleAuthProviderHandler.signIn(options, createCompleteSignInCallback(options, callback));
     }
 
     public void signInWithMicrosoft(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
@@ -856,12 +686,12 @@ public class FirebaseAuthentication {
         callback.success();
     }
 
-    public void signInWithPlayGames(final PluginCall call) {
+    public void signInWithPlayGames(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
         if (playGamesAuthProviderHandler == null) {
-            call.reject(createProviderNotEnabledErrorMessage("Play Games"));
+            callback.error(CustomExceptions.PLAY_GAMES_PROVIDER_NOT_ENABLED);
             return;
         }
-        playGamesAuthProviderHandler.signIn(call);
+        playGamesAuthProviderHandler.signIn(options, createCompleteSignInCallback(options, callback));
     }
 
     public void signInWithTwitter(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
@@ -887,10 +717,6 @@ public class FirebaseAuthentication {
             }
         }
         callback.success();
-    }
-
-    public void startActivityForResult(final PluginCall call, Intent intent, String callbackName) {
-        plugin.startActivityForResult(call, intent, callbackName);
     }
 
     public void unlink(@NonNull UnlinkOptions options, @NonNull NonEmptyResultCallback<UnlinkResult> callback) {
@@ -997,11 +823,36 @@ public class FirebaseAuthentication {
     }
 
     @NonNull
-    private static String createProviderNotEnabledErrorMessage(@NonNull String providerName) {
-        return (
-            providerName +
-            " sign-in provider is not enabled. Make sure to add the provider to the 'providers' list in the Capacitor configuration."
-        );
+    private NonEmptyResultCallback<SignInResult> createCompleteSignInCallback(
+        @NonNull SignInOptions options,
+        @NonNull NonEmptyResultCallback<SignInResult> callback
+    ) {
+        return new NonEmptyResultCallback<>() {
+            @Override
+            public void success(@NonNull SignInResult result) {
+                completeSignIn(options, result, callback);
+            }
+
+            @Override
+            public void error(@NonNull Exception exception) {
+                callback.error(exception);
+            }
+        };
+    }
+
+    @NonNull
+    private NonEmptyResultCallback<SignInResult> createLinkCallback(@NonNull NonEmptyResultCallback<SignInResult> callback) {
+        return new NonEmptyResultCallback<>() {
+            @Override
+            public void success(@NonNull SignInResult result) {
+                link(result, callback);
+            }
+
+            @Override
+            public void error(@NonNull Exception exception) {
+                callback.error(exception);
+            }
+        };
     }
 
     @NonNull
@@ -1067,10 +918,16 @@ public class FirebaseAuthentication {
         }
         if (providerList.contains(ProviderId.GOOGLE)) {
             googleAuthProviderHandler = new GoogleAuthProviderHandler(this);
+            // The bridge registers on the fragment when Capacitor runs in one.
             googleAuthorizationResultLauncher = getPlugin()
-                .getActivity()
+                .getBridge()
                 .registerForActivityResult(new ActivityResultContracts.StartIntentSenderForResult(), result ->
-                    googleAuthProviderHandler.handleActivityResult(result)
+                    googleAuthProviderHandler.handleAuthorizationActivityResult(result)
+                );
+            googleSignInResultLauncher = getPlugin()
+                .getBridge()
+                .registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result ->
+                    googleAuthProviderHandler.handleSignInActivityResult(result)
                 );
         }
         if (providerList.contains(ProviderId.PHONE)) {
@@ -1078,6 +935,11 @@ public class FirebaseAuthentication {
         }
         if (providerList.contains(ProviderId.PLAY_GAMES)) {
             playGamesAuthProviderHandler = new PlayGamesAuthProviderHandler(this);
+            playGamesSignInResultLauncher = getPlugin()
+                .getBridge()
+                .registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result ->
+                    playGamesAuthProviderHandler.handleSignInActivityResult(result)
+                );
         }
         oAuthProviderHandler = new OAuthProviderHandler(this);
     }

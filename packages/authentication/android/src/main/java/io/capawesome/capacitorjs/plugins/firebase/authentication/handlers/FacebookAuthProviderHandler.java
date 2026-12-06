@@ -1,6 +1,5 @@
 package io.capawesome.capacitorjs.plugins.firebase.authentication.handlers;
 
-import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import com.facebook.CallbackManager;
@@ -8,16 +7,15 @@ import com.facebook.FacebookCallback;
 import com.facebook.FacebookException;
 import com.facebook.login.LoginManager;
 import com.facebook.login.LoginResult;
-import com.getcapacitor.JSArray;
-import com.getcapacitor.PluginCall;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.FacebookAuthProvider;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthentication;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthenticationPlugin;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.CustomExceptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithOAuthOptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results.SignInResult;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.interfaces.NonEmptyResultCallback;
 import java.util.ArrayList;
 import java.util.List;
-import org.json.JSONException;
 
 public class FacebookAuthProviderHandler {
 
@@ -28,24 +26,18 @@ public class FacebookAuthProviderHandler {
     private LoginManager loginManager;
 
     @Nullable
-    private PluginCall savedCall;
-
-    private boolean isLink;
+    private NonEmptyResultCallback<SignInResult> pendingCallback;
 
     public FacebookAuthProviderHandler(FirebaseAuthentication pluginImplementation) {
         this.pluginImplementation = pluginImplementation;
     }
 
-    public void signIn(PluginCall call) {
-        logIn(call, false);
-    }
-
-    public void link(PluginCall call) {
-        if (pluginImplementation.getFirebaseAuthInstance().getCurrentUser() == null) {
-            pluginImplementation.handleFailedLink(call, null, CustomExceptions.NO_USER_SIGNED_IN);
-            return;
+    public void signIn(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
+        if (pendingCallback != null) {
+            pendingCallback.error(CustomExceptions.SIGN_IN_REPLACED);
         }
-        logIn(call, true);
+        pendingCallback = callback;
+        getLoginManager().logIn(pluginImplementation.getPlugin().getActivity(), callbackManager, getPermissions(options), null);
     }
 
     public void signOut() {
@@ -80,69 +72,49 @@ public class FacebookAuthProviderHandler {
     }
 
     @NonNull
-    private List<String> getPermissions(PluginCall call) {
+    private List<String> getPermissions(@NonNull SignInWithOAuthOptions options) {
         List<String> permissions = new ArrayList<>();
         permissions.add("email");
         permissions.add("public_profile");
-        JSArray scopes = call.getArray("scopes");
+        List<String> scopes = options.getScopes();
         if (scopes != null) {
-            try {
-                permissions.addAll(scopes.toList());
-            } catch (JSONException exception) {
-                Log.e(FirebaseAuthenticationPlugin.TAG, "getPermissions failed.", exception);
-            }
+            permissions.addAll(scopes);
         }
         return permissions;
     }
 
     private void handleCancelCallback() {
-        PluginCall call = takeSavedCall();
-        if (call == null) {
+        NonEmptyResultCallback<SignInResult> callback = takePendingCallback();
+        if (callback == null) {
             return;
         }
-        if (isLink) {
-            pluginImplementation.handleFailedLink(call, null, CustomExceptions.SIGN_IN_CANCELED);
-        } else {
-            pluginImplementation.handleFailedSignIn(call, null, CustomExceptions.SIGN_IN_CANCELED);
-        }
+        callback.error(CustomExceptions.SIGN_IN_CANCELED);
     }
 
     private void handleErrorCallback(FacebookException exception) {
-        PluginCall call = takeSavedCall();
-        if (call == null) {
+        NonEmptyResultCallback<SignInResult> callback = takePendingCallback();
+        if (callback == null) {
             return;
         }
-        if (isLink) {
-            pluginImplementation.handleFailedLink(call, null, exception);
-        } else {
-            pluginImplementation.handleFailedSignIn(call, null, exception);
-        }
+        callback.error(exception);
     }
 
     private void handleSuccessCallback(LoginResult loginResult) {
-        PluginCall call = takeSavedCall();
-        if (call == null) {
+        NonEmptyResultCallback<SignInResult> callback = takePendingCallback();
+        if (callback == null) {
             return;
         }
         String accessToken = loginResult.getAccessToken().getToken();
         AuthCredential credential = FacebookAuthProvider.getCredential(accessToken);
-        if (isLink) {
-            pluginImplementation.handleSuccessfulLink(call, credential, null, null, accessToken, null);
-        } else {
-            pluginImplementation.handleSuccessfulSignIn(call, credential, null, null, accessToken, null, null);
-        }
-    }
-
-    private void logIn(PluginCall call, boolean isLink) {
-        this.savedCall = call;
-        this.isLink = isLink;
-        getLoginManager().logIn(pluginImplementation.getPlugin().getActivity(), callbackManager, getPermissions(call), null);
+        SignInResult result = new SignInResult(credential);
+        result.setAccessToken(accessToken);
+        callback.success(result);
     }
 
     @Nullable
-    private PluginCall takeSavedCall() {
-        PluginCall call = savedCall;
-        savedCall = null;
-        return call;
+    private NonEmptyResultCallback<SignInResult> takePendingCallback() {
+        NonEmptyResultCallback<SignInResult> callback = pendingCallback;
+        pendingCallback = null;
+        return callback;
     }
 }

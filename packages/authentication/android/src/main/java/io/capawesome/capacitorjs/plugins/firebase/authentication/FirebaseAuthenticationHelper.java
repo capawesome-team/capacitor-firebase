@@ -110,17 +110,6 @@ public class FirebaseAuthenticationHelper {
         @Nullable String idToken,
         @Nullable String nonce,
         @Nullable String accessToken,
-        @Nullable AdditionalUserInfo additionalUserInfo
-    ) {
-        return FirebaseAuthenticationHelper.createSignInResult(user, credential, idToken, nonce, accessToken, null, additionalUserInfo);
-    }
-
-    public static JSObject createSignInResult(
-        @Nullable FirebaseUser user,
-        @Nullable AuthCredential credential,
-        @Nullable String idToken,
-        @Nullable String nonce,
-        @Nullable String accessToken,
         @Nullable String serverAuthCode,
         @Nullable AdditionalUserInfo additionalUserInfo
     ) {

@@ -52,11 +52,11 @@ public class PhoneAuthProviderHandler {
         PhoneAuthCredential credential = PhoneAuthProvider.getCredential(options.getVerificationId(), options.getVerificationCode());
         SignInWithPhoneNumberOptions phoneNumberOptions = phoneNumberOptionsByVerificationId.get(options.getVerificationId());
         if (phoneNumberOptions instanceof LinkWithPhoneNumberOptions) {
-            pluginImplementation.linkWithCredential(credential, callback);
+            pluginImplementation.link(new SignInResult(credential), callback);
         } else {
             // An unknown verification, for example after an app restart, signs in with the `skipNativeAuth` configuration option.
             SignInOptions signInOptions = phoneNumberOptions == null ? new SignInOptions(config.getSkipNativeAuth()) : phoneNumberOptions;
-            pluginImplementation.signInWithCredential(signInOptions, credential, callback);
+            pluginImplementation.completeSignIn(signInOptions, new SignInResult(credential), callback);
         }
     }
 
@@ -88,9 +88,9 @@ public class PhoneAuthProviderHandler {
                     }
                 };
                 if (isLink) {
-                    pluginImplementation.linkWithCredential(credential, callback);
+                    pluginImplementation.link(new SignInResult(credential), callback);
                 } else {
-                    pluginImplementation.signInWithCredential(options, credential, callback);
+                    pluginImplementation.completeSignIn(options, new SignInResult(credential), callback);
                 }
             }
 

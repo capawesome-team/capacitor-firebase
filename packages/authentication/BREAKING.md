@@ -82,6 +82,16 @@ Now, such a call signs the user in on the native layer and returns the `user`. T
 
 The option still works with `signInWithApple`, `signInWithFacebook`, `signInWithGoogle` and `signInWithPhoneNumber`.
 
+### Play Games and Google sign-in when Android ends the app
+
+This entry only concerns `signInWithPlayGames` and `linkWithPlayGames`, and `signInWithGoogle` and `linkWithGoogle` with `useCredentialManager` set to `false`.
+
+The plugin now handles the result of these sign-in screens itself. So a Play Games call and a Google call that are open at the same time can no longer receive each other's result.
+
+One rare case changes with it. If Android ends your app while the sign-in screen is open, the sign-in is no longer finished after the restart, and the user starts it again. `signInWithFacebook` and `signInWithGoogle` with Credential Manager have always behaved this way.
+
+Before, the result could still arrive after the restart, through the `appRestoredResult` listener of the `@capacitor/app` plugin.
+
 ### Error code for the password reset limit on iOS
 
 On iOS, `sendPasswordResetEmail` now rejects with the error code `auth/too-many-requests` when the limit for password reset emails is reached, as on Android and Web.

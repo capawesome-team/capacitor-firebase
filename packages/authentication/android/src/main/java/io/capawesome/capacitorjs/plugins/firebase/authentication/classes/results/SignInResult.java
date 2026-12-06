@@ -24,10 +24,21 @@ public class SignInResult implements Result {
     @Nullable
     private String nonce;
 
+    @Nullable
+    private String idToken;
+
+    @Nullable
+    private String accessToken;
+
+    @Nullable
+    private String serverAuthCode;
+
+    public SignInResult(@NonNull AuthCredential credential) {
+        this.credential = credential;
+    }
+
     public SignInResult(@NonNull AuthResult authResult) {
-        this.user = authResult.getUser();
-        this.credential = authResult.getCredential();
-        this.additionalUserInfo = authResult.getAdditionalUserInfo();
+        setAuthResult(authResult);
     }
 
     public SignInResult(@NonNull AuthResult authResult, @Nullable String nonce) {
@@ -56,9 +67,35 @@ public class SignInResult implements Result {
         return additionalUserInfo;
     }
 
+    public void setAccessToken(@Nullable String accessToken) {
+        this.accessToken = accessToken;
+    }
+
+    public void setAuthResult(@NonNull AuthResult authResult) {
+        this.user = authResult.getUser();
+        this.credential = authResult.getCredential();
+        this.additionalUserInfo = authResult.getAdditionalUserInfo();
+    }
+
+    public void setIdToken(@Nullable String idToken) {
+        this.idToken = idToken;
+    }
+
+    public void setServerAuthCode(@Nullable String serverAuthCode) {
+        this.serverAuthCode = serverAuthCode;
+    }
+
     @Override
     @NonNull
     public JSObject toJSObject() {
-        return FirebaseAuthenticationHelper.createSignInResult(this.user, this.credential, null, this.nonce, null, this.additionalUserInfo);
+        return FirebaseAuthenticationHelper.createSignInResult(
+            this.user,
+            this.credential,
+            this.idToken,
+            this.nonce,
+            this.accessToken,
+            this.serverAuthCode,
+            this.additionalUserInfo
+        );
     }
 }

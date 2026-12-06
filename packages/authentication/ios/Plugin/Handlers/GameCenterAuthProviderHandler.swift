@@ -6,7 +6,7 @@ import AuthenticationServices
 import GameKit
 
 class GameCenterAuthProviderHandler: NSObject {
-    let errorGetCredentialFailed = "getCredential failed."
+    private var pendingCompletion: ((_ result: SignInResult?, _ error: Error?) -> Void)?
     private var pluginImplementation: FirebaseAuthentication
 
     init(_ pluginImplementation: FirebaseAuthentication) {
@@ -14,61 +14,48 @@ class GameCenterAuthProviderHandler: NSObject {
         super.init()
     }
 
-    func signIn(call: CAPPluginCall) {
-        startSignInWithGameCenterFlow(call, isLink: false)
-    }
-
-    func link(call: CAPPluginCall) {
-        guard Auth.auth().currentUser != nil else {
-            pluginImplementation.handleFailedLink(call, message: nil, error: CustomError.noUserSignedIn)
-            return
+    func signIn(completion: @escaping (_ result: SignInResult?, _ error: Error?) -> Void) {
+        DispatchQueue.main.async {
+            self.takePendingCompletion()?(nil, CustomError.signInReplaced)
+            self.pendingCompletion = completion
+            self.startSignInWithGameCenterFlow()
         }
-        startSignInWithGameCenterFlow(call, isLink: true)
     }
 
-    func startSignInWithGameCenterFlow(_ call: CAPPluginCall, isLink: Bool) {
+    private func startSignInWithGameCenterFlow() {
         GKLocalPlayer.local.authenticateHandler = { viewController, error in
-            if let viewController = viewController {
-                DispatchQueue.main.async {
+            // ALWAYS on the main queue, where `pendingCompletion` is read and written.
+            DispatchQueue.main.async {
+                if let viewController = viewController {
                     self.pluginImplementation.getPlugin().bridge?.viewController?.present(viewController, animated: true, completion: nil)
-                }
-                return
-            }
-            if let error = error {
-                let convertedError = (error as? GKError)?.code == .cancelled ? CustomError.signInCanceled : error
-                if isLink {
-                    self.pluginImplementation.handleFailedLink(call, message: nil, error: convertedError)
-                } else {
-                    self.pluginImplementation.handleFailedSignIn(call, message: nil, error: convertedError)
-                }
-                return
-            }
-            GameCenterAuthProvider.getCredential { (credential, error) in
-                if error != nil {
-                    if isLink {
-                        self.pluginImplementation.handleFailedLink(call, message: nil, error: error)
-                    } else {
-                        self.pluginImplementation.handleFailedSignIn(call, message: nil, error: error)
-                    }
                     return
                 }
-                guard let credential = credential else {
-                    if isLink {
-                        self.pluginImplementation.handleFailedLink(call, message: self.errorGetCredentialFailed, error: nil)
-                    } else {
-                        self.pluginImplementation.handleFailedSignIn(call, message: self.errorGetCredentialFailed, error: nil)
-                    }
+                if let error = error {
+                    let convertedError = (error as? GKError)?.code == .cancelled ? CustomError.signInCanceled : error
+                    self.takePendingCompletion()?(nil, convertedError)
                     return
                 }
-                if isLink == true {
-                    self.pluginImplementation.handleSuccessfulLink(call, credential: credential, idToken: nil, nonce: nil,
-                                                                   accessToken: nil, serverAuthCode: nil, displayName: nil, authorizationCode: nil)
-                } else {
-                    // This credential has no tokens an app could use, so `skipNativeAuth` does not apply.
-                    self.pluginImplementation.signInOnNativeLayer(call, credential: credential, idToken: nil, nonce: nil,
-                                                                  accessToken: nil, displayName: nil, authorizationCode: nil, serverAuthCode: nil)
+                GameCenterAuthProvider.getCredential { (credential, error) in
+                    // ALWAYS on the main queue again. The SDK calls this from a GameKit callback.
+                    DispatchQueue.main.async {
+                        if let error = error {
+                            self.takePendingCompletion()?(nil, error)
+                            return
+                        }
+                        guard let credential = credential else {
+                            self.takePendingCompletion()?(nil, CustomError.getCredentialFailed)
+                            return
+                        }
+                        self.takePendingCompletion()?(SignInResult(credential: credential), nil)
+                    }
                 }
             }
         }
+    }
+
+    private func takePendingCompletion() -> ((_ result: SignInResult?, _ error: Error?) -> Void)? {
+        let completion = pendingCompletion
+        pendingCompletion = nil
+        return completion
     }
 }

@@ -43,6 +43,9 @@ public class SignInWithOAuthOptions extends SignInOptions {
             return customParameters;
         }
         for (Object item : items.toList()) {
+            if (!(item instanceof JSONObject)) {
+                continue;
+            }
             JSObject customParameter = JSObject.fromJSONObject((JSONObject) item);
             String key = customParameter.getString("key");
             String value = customParameter.getString("value");
