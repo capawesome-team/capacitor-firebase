@@ -34,11 +34,11 @@ public class EnablePersistenceOptions {
 
     @Nullable
     private static Long getCacheSizeBytesFromCall(@NonNull PluginCall call) {
-        // A number in the int range is an Integer, which getLong does not return.
-        Integer cacheSizeBytes = call.getInt("cacheSizeBytes");
-        if (cacheSizeBytes != null) {
-            return cacheSizeBytes.longValue();
+        // NEVER use call.getLong here. It drops a whole number in the int range, which arrives as an Integer.
+        Object cacheSizeBytes = call.getData().opt("cacheSizeBytes");
+        if (!(cacheSizeBytes instanceof Number)) {
+            return null;
         }
-        return call.getLong("cacheSizeBytes");
+        return ((Number) cacheSizeBytes).longValue();
     }
 }

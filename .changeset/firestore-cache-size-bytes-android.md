@@ -2,4 +2,4 @@
 '@capacitor-firebase/firestore': patch
 ---
 
-fix(android): `enablePersistence` now applies a `cacheSizeBytes` value under 2 GB
+fix(android): `enablePersistence` now applies a `cacheSizeBytes` value under 2 GiB
