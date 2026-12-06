@@ -82,6 +82,17 @@ Now, such a call signs the user in on the native layer and returns the `user`. T
 
 The option still works with `signInWithApple`, `signInWithFacebook`, `signInWithGoogle` and `signInWithPhoneNumber`.
 
+### `skipNativeAuth` option of the call with anonymous and email sign-in on iOS
+
+On iOS, `signInAnonymously`, `signInWithEmailAndPassword` and `signInWithEmailLink` now follow the `skipNativeAuth` option of the call, as on Android. If the call does not set the option, the configuration value is used.
+
+Before, these methods only read the configuration value on iOS.
+
+These methods cannot be used with `skipNativeAuth` and reject if the option is on. So two cases change on iOS:
+
+- A call with `skipNativeAuth: true` now rejects, also if the configuration option is off. Before, it signed the user in on the native layer.
+- A call with `skipNativeAuth: false` now signs the user in on the native layer, also if the configuration option is on. Before, it rejected.
+
 ### Play Games and Google sign-in when Android ends the app
 
 This entry only concerns `signInWithPlayGames` and `linkWithPlayGames`, and `signInWithGoogle` and `linkWithGoogle` with `useCredentialManager` set to `false`.
