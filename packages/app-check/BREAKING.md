@@ -57,6 +57,10 @@ The `CustomAppCheckProviderFactory` class is no longer public.
 
 The deprecated `debug` option of the `initialize(...)` method has been removed. Replace `debug: true` with `debugToken: true`. Otherwise, the plugin no longer uses the debug provider, and App Check fails on emulators and simulators.
 
+### `siteKey` option
+
+The deprecated `siteKey` option of the `initialize(...)` method has been removed. It was only available on the Web. Replace `siteKey: '<key>'` with `provider: new ReCaptchaV3Provider('<key>')` and import `ReCaptchaV3Provider` from `firebase/app-check`. On the Web, `initialize(...)` now rejects with `provider must be provided.` if the `provider` option is not set.
+
 ## Version 8.x.x
 
 ### Capacitor 8

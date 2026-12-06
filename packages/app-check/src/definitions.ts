@@ -105,22 +105,12 @@ export interface InitializeOptions {
    * The provider to use for App Check. Must be an instance of
    * `ReCaptchaV3Provider`, `ReCaptchaEnterpriseProvider`, or `CustomProvider`.
    *
-   * Only available for Web.
+   * Only available for Web. On Web, this option is required.
    *
    * @since 7.1.0
-   * @default ReCaptchaV3Provider
    * @see https://firebase.google.com/docs/app-check/web/custom-provider
    */
   provider?: any;
-  /**
-   * The reCAPTCHA v3 site key (public key). This option is ignored when `provider` is set.
-   *
-   * Only available for Web.
-   *
-   * @deprecated Use `provider` instead.
-   * @since 1.3.0
-   */
-  siteKey?: string;
 }
 
 /**
