@@ -7,3 +7,10 @@
 -dontwarn com.facebook.FacebookException
 -dontwarn com.facebook.login.LoginManager
 -dontwarn com.facebook.login.LoginResult
+
+# The plugin brings the Play Games Services SDK only when the app sets rgcfaIncludePlayGames.
+# ALWAYS list every Play Games class the compiled plugin references, also those used without an import.
+-dontwarn com.google.android.gms.games.AuthenticationResult
+-dontwarn com.google.android.gms.games.GamesSignInClient
+-dontwarn com.google.android.gms.games.PlayGames
+-dontwarn com.google.android.gms.games.PlayGamesSdk

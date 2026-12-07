@@ -84,7 +84,6 @@ import java.util.List;
 public class FirebaseAuthentication {
 
     public ActivityResultLauncher<IntentSenderRequest> googleAuthorizationResultLauncher;
-    public ActivityResultLauncher<Intent> playGamesSignInResultLauncher;
 
     @Nullable
     private AppleAuthProviderHandler appleAuthProviderHandler;
@@ -437,7 +436,7 @@ public class FirebaseAuthentication {
             callback.error(CustomExceptions.NO_USER_SIGNED_IN);
             return;
         }
-        playGamesAuthProviderHandler.signIn(options, createLinkCallback(callback));
+        playGamesAuthProviderHandler.signIn(createLinkCallback(callback));
     }
 
     public void linkWithTwitter(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
@@ -689,7 +688,7 @@ public class FirebaseAuthentication {
             callback.error(CustomExceptions.PLAY_GAMES_PROVIDER_NOT_ENABLED);
             return;
         }
-        playGamesAuthProviderHandler.signIn(options, createCompleteSignInCallback(options, callback));
+        playGamesAuthProviderHandler.signIn(createCompleteSignInCallback(options, callback));
     }
 
     public void signInWithTwitter(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
@@ -709,9 +708,6 @@ public class FirebaseAuthentication {
             }
             if (facebookAuthProviderHandler != null) {
                 facebookAuthProviderHandler.signOut();
-            }
-            if (playGamesAuthProviderHandler != null) {
-                playGamesAuthProviderHandler.signOut();
             }
         }
         callback.success();
@@ -928,11 +924,6 @@ public class FirebaseAuthentication {
         }
         if (providerList.contains(ProviderId.PLAY_GAMES)) {
             playGamesAuthProviderHandler = new PlayGamesAuthProviderHandler(this);
-            playGamesSignInResultLauncher = getPlugin()
-                .getBridge()
-                .registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result ->
-                    playGamesAuthProviderHandler.handleSignInActivityResult(result)
-                );
         }
         oAuthProviderHandler = new OAuthProviderHandler(this);
     }

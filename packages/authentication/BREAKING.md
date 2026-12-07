@@ -31,10 +31,12 @@ Remove the `symlink` option for `@capacitor-firebase/authentication` from `exper
 ### Variables
 
 - On Android, the `firebaseAuthVersion` variable has been updated to `25.0.0`.
-- On Android, the `playServicesAuthVersion` variable has been updated to `21.6.0`.
+- On Android, the `playServicesAuthVersion` variable has been updated to `22.0.0`.
 - On Android, the `androidxCredentialsVersion` variable has been updated to `1.6.0`.
 - On Android, the `androidxCredentialsPlayServicesAuthVersion` variable has been updated to `1.6.0`.
 - On Android, the `librariesIdentityGoogleidVersion` variable has been updated to `1.2.1`.
+
+Version `22.0.0` of `play-services-auth` no longer contains the legacy Google Sign-In API. If another library in your app still uses this API, set the `playServicesAuthVersion` variable to `21.6.0` in your `variables.gradle` file.
 
 See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
 
@@ -113,15 +115,23 @@ Two things change for these apps:
 - The user sees the sign-in sheet of Credential Manager instead of the account dialog of the legacy API.
 - The result only contains an `accessToken` and a `serverAuthCode` if you pass the `scopes` option. The legacy API always returned both.
 
-### Play Games sign-in when Android ends the app
+### Play Games sign-in on Android
 
-This entry only concerns `signInWithPlayGames` and `linkWithPlayGames`.
+This affects apps that call `signInWithPlayGames(...)` or `linkWithPlayGames(...)`.
 
-The plugin now handles the result of the sign-in screen itself.
+The plugin now uses the Play Games Services v2 SDK to sign in with Play Games. Before, it used the legacy Google Sign-In API, and Google removed this API from version `22.0.0` of the `play-services-auth` library.
 
-One rare case changes with it. If Android ends your app while the sign-in screen is open, the sign-in is no longer finished after the restart, and the user starts it again. `signInWithFacebook` and `signInWithGoogle` with Credential Manager have always behaved this way.
+Update your app as follows:
 
-Before, the result could still arrive after the restart, through the `appRestoredResult` listener of the `@capacitor/app` plugin.
+1. Set the `rgcfaIncludePlayGames` variable to `true` in your `variables.gradle` file. Without it, the Play Games SDK is not part of your app. The `rgcfaIncludeGoogle` variable is no longer needed for Play Games.
+2. Add your Play Games Services project ID to your app, as described in [Set up authentication using Play Games Sign-In](https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/authentication/docs/setup-play-games.md).
+
+The behavior changes in these points:
+
+- The `credential` of the result no longer contains an `idToken`. The `serverAuthCode` is still returned.
+- The `scopes` option is ignored.
+- `signOut()` no longer signs the player out of Play Games. The Play Games Services v2 SDK has no sign-out. The player manages the account in the system settings.
+- If Android ends your app while the sign-in is open, the sign-in is no longer finished after the restart, and the user starts it again. Before, the result could still arrive after the restart, through the `appRestoredResult` listener of the `@capacitor/app` plugin.
 
 ### Error code for the password reset limit on iOS
 
