@@ -95,7 +95,7 @@ If needed, you can define the following project variable in your app’s `variab
 - `$androidxCredentialsVersion` version of `androidx.credentials:credentials` (default: `1.6.0`)
 - `$androidxCredentialsPlayServicesAuthVersion` version of `androidx.credentials:credentials-play-services-auth` (default: `1.6.0`)
 - `$librariesIdentityGoogleidVersion` version of `com.google.android.libraries.identity.googleid:googleid` (default: `1.2.1`)
-- `$facebookLoginVersion` version of `com.facebook.android:facebook-login` (default: `18.1.3`)
+- `$facebookLoginVersion` version of `com.facebook.android:facebook-login` (default: `19.0.1`)
 
 This can be useful if you encounter dependency conflicts with other plugins in your project.
 
