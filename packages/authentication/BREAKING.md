@@ -36,9 +36,13 @@ Remove the `symlink` option for `@capacitor-firebase/authentication` from `exper
 - On Android, the `androidxCredentialsPlayServicesAuthVersion` variable has been updated to `1.6.0`.
 - On Android, the `librariesIdentityGoogleidVersion` variable has been updated to `1.2.1`.
 
+See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
+
 Version `22.0.0` of `play-services-auth` no longer contains the legacy Google Sign-In API. If another library in your app still uses this API, set the `playServicesAuthVersion` variable to `21.6.0` in your `variables.gradle` file.
 
-See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
+If you followed the Google setup guide of an earlier version, your `variables.gradle` file sets `androidxCredentialsVersion = '1.3.0'`. Remove this line, so that both Credential Manager libraries use the same version.
+
+Version `1.6.0` of the `androidx.credentials:credentials` library adds the `USE_BIOMETRIC` and `USE_FINGERPRINT` permissions to the manifest of your app. This affects apps that set the `rgcfaIncludeGoogle` variable. Android grants both permissions without a prompt.
 
 ### Peer Dependencies
 
@@ -101,19 +105,21 @@ These methods cannot be used with `skipNativeAuth` and reject if the option is o
 
 ### `useCredentialManager` option
 
-This affects apps that call `signInWithGoogle(...)` or `linkWithGoogle(...)` with `useCredentialManager` set to `false` on Android.
+This affects apps that pass the `useCredentialManager` option to `signInWithGoogle(...)` or `linkWithGoogle(...)`.
 
-The `useCredentialManager` option has been removed. It selected the legacy Google Sign-In API, and Google removed this API from version `22.0.0` of the `play-services-auth` library. The plugin now always uses the Credential Manager API to sign in with Google on Android. Remove the option from your calls:
+The `useCredentialManager` option has been removed. With the value `false`, it selected the legacy Google Sign-In API, and Google removed this API from version `22.0.0` of the `play-services-auth` library. The plugin now always uses the Credential Manager API to sign in with Google on Android. Remove the option from your calls:
 
 ```diff
 - await FirebaseAuthentication.signInWithGoogle({ useCredentialManager: false });
 + await FirebaseAuthentication.signInWithGoogle();
 ```
 
-Two things change for these apps:
+For apps that set the option to `false`, the sign-in changes in these points:
 
 - The user sees the sign-in sheet of Credential Manager instead of the account dialog of the legacy API.
-- The result only contains an `accessToken` and a `serverAuthCode` if you pass the `scopes` option. The legacy API always returned both.
+- The result only contains an `accessToken` and a `serverAuthCode` if you pass the `scopes` option. They are issued for the scopes that you pass. The legacy API always returned both.
+- With the `scopes` option, the user confirms the access on a second screen after the sign-in sheet. If the user closes that screen, the call is rejected.
+- If no credential is available, the call is rejected with the error code `CREDENTIAL_NOT_AVAILABLE`.
 
 ### Play Games sign-in on Android
 
