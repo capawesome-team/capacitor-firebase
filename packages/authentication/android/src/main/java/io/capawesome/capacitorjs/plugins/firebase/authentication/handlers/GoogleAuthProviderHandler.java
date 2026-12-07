@@ -21,19 +21,10 @@ import androidx.credentials.exceptions.ClearCredentialException;
 import androidx.credentials.exceptions.GetCredentialCancellationException;
 import androidx.credentials.exceptions.GetCredentialException;
 import androidx.credentials.exceptions.NoCredentialException;
-import com.google.android.gms.auth.GoogleAuthException;
-import com.google.android.gms.auth.GoogleAuthUtil;
 import com.google.android.gms.auth.api.identity.AuthorizationRequest;
 import com.google.android.gms.auth.api.identity.AuthorizationResult;
 import com.google.android.gms.auth.api.identity.Identity;
-import com.google.android.gms.auth.api.signin.GoogleSignIn;
-import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
-import com.google.android.gms.auth.api.signin.GoogleSignInClient;
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
-import com.google.android.gms.auth.api.signin.GoogleSignInStatusCodes;
-import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.common.api.Scope;
-import com.google.android.gms.tasks.Task;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.firebase.auth.AuthCredential;
@@ -42,11 +33,10 @@ import io.capawesome.capacitorjs.plugins.firebase.authentication.FirebaseAuthent
 import io.capawesome.capacitorjs.plugins.firebase.authentication.R;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.CustomException;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.CustomExceptions;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithGoogleOptions;
+import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithOAuthOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.results.SignInResult;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.interfaces.NonEmptyCallback;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.interfaces.NonEmptyResultCallback;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.Executor;
@@ -58,20 +48,12 @@ public class GoogleAuthProviderHandler {
     private static final String[] CREDENTIAL_MANAGER_CANCELLATION_MESSAGES = { "Cancelled by user", "activity is cancelled by the user" };
 
     private FirebaseAuthentication pluginImplementation;
-    private GoogleSignInClient mGoogleSignInClient;
 
     @Nullable
     private NonEmptyCallback<AuthorizationResult> pendingAuthorizationCallback;
 
-    @Nullable
-    private NonEmptyResultCallback<SignInResult> pendingSignInCallback;
-
-    @Nullable
-    private List<String> pendingSignInScopes;
-
     public GoogleAuthProviderHandler(FirebaseAuthentication pluginImplementation) {
         this.pluginImplementation = pluginImplementation;
-        this.mGoogleSignInClient = buildGoogleSignInClient();
     }
 
     public void handleAuthorizationActivityResult(@NonNull ActivityResult result) {
@@ -95,97 +77,34 @@ public class GoogleAuthProviderHandler {
         }
     }
 
-    public void handleSignInActivityResult(@NonNull ActivityResult result) {
-        NonEmptyResultCallback<SignInResult> callback = pendingSignInCallback;
-        List<String> scopes = pendingSignInScopes;
-        pendingSignInCallback = null;
-        pendingSignInScopes = null;
-        if (callback == null) {
-            return;
-        }
-        try {
-            Intent data = result.getData();
-            Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
-            GoogleSignInAccount account = task.getResult(ApiException.class);
-            String idToken = account.getIdToken();
-            String serverAuthCode = account.getServerAuthCode();
-            AuthCredential credential = GoogleAuthProvider.getCredential(idToken, null);
-
-            new Thread(() -> {
-                String accessToken = null;
-                List<String> tokenScopes = new ArrayList<>();
-                tokenScopes.add("oauth2:email");
-                if (scopes != null) {
-                    tokenScopes.addAll(scopes);
+    public void signIn(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
+        Executor executor = Executors.newSingleThreadExecutor();
+        GetSignInWithGoogleOption googleSignInOption = createSignInWithGoogleOptionBuilder(
+            // Your server's client ID, not your Android client ID
+            pluginImplementation
+                .getPlugin()
+                .getContext()
+                .getString(R.string.default_web_client_id)
+        ).build();
+        GetCredentialRequest request = new GetCredentialRequest.Builder().addCredentialOption(googleSignInOption).build();
+        CredentialManager credentialManager = CredentialManager.create(pluginImplementation.getPlugin().getActivity());
+        credentialManager.getCredentialAsync(
+            pluginImplementation.getPlugin().getContext(),
+            request,
+            null,
+            executor,
+            new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
+                @Override
+                public void onResult(GetCredentialResponse response) {
+                    handleGetCredentialResult(response, options, callback);
                 }
 
-                try {
-                    accessToken = GoogleAuthUtil.getToken(
-                        mGoogleSignInClient.getApplicationContext(),
-                        account.getAccount(),
-                        String.join(" ", tokenScopes)
-                    );
-                    // Clears local cache after every login attempt
-                    // to ensure permissions changes elsewhere are reflected in future tokens
-                    GoogleAuthUtil.clearToken(mGoogleSignInClient.getApplicationContext(), accessToken);
-                } catch (IOException | GoogleAuthException exception) {
-                    callback.error(exception);
-                    return;
+                @Override
+                public void onError(@NonNull GetCredentialException exception) {
+                    callback.error(convertGetCredentialException(exception));
                 }
-                SignInResult signInResult = new SignInResult(credential);
-                signInResult.setIdToken(idToken);
-                signInResult.setAccessToken(accessToken);
-                signInResult.setServerAuthCode(serverAuthCode);
-                callback.success(signInResult);
-            }).start();
-        } catch (ApiException exception) {
-            Exception convertedException =
-                exception.getStatusCode() == GoogleSignInStatusCodes.SIGN_IN_CANCELLED ? CustomExceptions.SIGN_IN_CANCELED : exception;
-            callback.error(convertedException);
-        } catch (Exception exception) {
-            callback.error(exception);
-        }
-    }
-
-    public void signIn(@NonNull SignInWithGoogleOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
-        if (options.getUseCredentialManager()) {
-            Executor executor = Executors.newSingleThreadExecutor();
-            GetSignInWithGoogleOption googleSignInOption = createSignInWithGoogleOptionBuilder(
-                // Your server's client ID, not your Android client ID
-                pluginImplementation
-                    .getPlugin()
-                    .getContext()
-                    .getString(R.string.default_web_client_id)
-            ).build();
-            GetCredentialRequest request = new GetCredentialRequest.Builder().addCredentialOption(googleSignInOption).build();
-            CredentialManager credentialManager = CredentialManager.create(pluginImplementation.getPlugin().getActivity());
-            credentialManager.getCredentialAsync(
-                pluginImplementation.getPlugin().getContext(),
-                request,
-                null,
-                executor,
-                new CredentialManagerCallback<GetCredentialResponse, GetCredentialException>() {
-                    @Override
-                    public void onResult(GetCredentialResponse response) {
-                        handleGetCredentialResult(response, options, callback);
-                    }
-
-                    @Override
-                    public void onError(@NonNull GetCredentialException exception) {
-                        callback.error(convertGetCredentialException(exception));
-                    }
-                }
-            );
-        } else {
-            mGoogleSignInClient = buildGoogleSignInClient(options.getScopes());
-            Intent signInIntent = mGoogleSignInClient.getSignInIntent();
-            if (pendingSignInCallback != null) {
-                pendingSignInCallback.error(CustomExceptions.SIGN_IN_REPLACED);
             }
-            pendingSignInCallback = callback;
-            pendingSignInScopes = options.getScopes();
-            pluginImplementation.googleSignInResultLauncher.launch(signInIntent);
-        }
+        );
     }
 
     public void signOut() {
@@ -212,25 +131,6 @@ public class GoogleAuthProviderHandler {
 
     static GetSignInWithGoogleOption.Builder createSignInWithGoogleOptionBuilder(@NonNull String serverClientId) {
         return new GetSignInWithGoogleOption.Builder(serverClientId);
-    }
-
-    private GoogleSignInClient buildGoogleSignInClient() {
-        return buildGoogleSignInClient(null);
-    }
-
-    private GoogleSignInClient buildGoogleSignInClient(@Nullable List<String> scopes) {
-        GoogleSignInOptions.Builder googleSignInOptionsBuilder = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-            .requestIdToken(pluginImplementation.getPlugin().getContext().getString(R.string.default_web_client_id))
-            .requestServerAuthCode(pluginImplementation.getPlugin().getContext().getString(R.string.default_web_client_id))
-            .requestEmail();
-
-        if (scopes != null) {
-            for (String scope : scopes) {
-                googleSignInOptionsBuilder = googleSignInOptionsBuilder.requestScopes(new Scope(scope));
-            }
-        }
-
-        return GoogleSignIn.getClient(pluginImplementation.getPlugin().getActivity(), googleSignInOptionsBuilder.build());
     }
 
     private List<Scope> buildScopeList(@Nullable List<String> scopes) {
@@ -273,7 +173,7 @@ public class GoogleAuthProviderHandler {
 
     private void handleGetCredentialResult(
         @NonNull GetCredentialResponse response,
-        @NonNull SignInWithGoogleOptions options,
+        @NonNull SignInWithOAuthOptions options,
         @NonNull NonEmptyResultCallback<SignInResult> callback
     ) {
         Credential credential = response.getCredential();

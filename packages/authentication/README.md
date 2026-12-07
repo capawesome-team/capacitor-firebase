@@ -90,10 +90,10 @@ For more information, see [Third-Party SDKs](https://github.com/capawesome-team/
 If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
 
 - `$firebaseAuthVersion` version of `com.google.firebase:firebase-auth` (default: `25.0.0`)
-- `$playServicesAuthVersion` version of `com.google.android.gms:play-services-auth` (default: `20.7.0`)
-- `$androidxCredentialsVersion` version of `androidx.credentials:credentials` (default: `1.2.0-rc01`)
-- `$androidxCredentialsPlayServicesAuthVersion` version of `androidx.credentials:credentials-play-services-auth` (default: `1.2.0-rc01`)
-- `$librariesIdentityGoogleidVersion` version of `com.google.android.libraries.identity.googleid:googleid` (default: `1.1.0`)
+- `$playServicesAuthVersion` version of `com.google.android.gms:play-services-auth` (default: `21.6.0`)
+- `$androidxCredentialsVersion` version of `androidx.credentials:credentials` (default: `1.6.0`)
+- `$androidxCredentialsPlayServicesAuthVersion` version of `androidx.credentials:credentials-play-services-auth` (default: `1.6.0`)
+- `$librariesIdentityGoogleidVersion` version of `com.google.android.libraries.identity.googleid:googleid` (default: `1.2.1`)
 - `$facebookLoginVersion` version of `com.facebook.android:facebook-login` (default: `18.1.3`)
 
 This can be useful if you encounter dependency conflicts with other plugins in your project.
@@ -1084,16 +1084,16 @@ The user must be logged in on the native layer.
 ### linkWithGoogle(...)
 
 ```typescript
-linkWithGoogle(options?: SignInWithGoogleOptions | undefined) => Promise<LinkResult>
+linkWithGoogle(options?: SignInWithOAuthOptions | undefined) => Promise<LinkResult>
 ```
 
 Links the user account with Google authentication provider.
 
 The user must be logged in on the native layer.
 
-| Param         | Type                                                                        |
-| ------------- | --------------------------------------------------------------------------- |
-| **`options`** | <code><a href="#signinwithgoogleoptions">SignInWithGoogleOptions</a></code> |
+| Param         | Type                                                                      |
+| ------------- | ------------------------------------------------------------------------- |
+| **`options`** | <code><a href="#signinwithoauthoptions">SignInWithOAuthOptions</a></code> |
 
 **Returns:** <code>Promise&lt;<a href="#signinresult">SignInResult</a>&gt;</code>
 
@@ -1527,14 +1527,14 @@ Starts the GitHub sign-in flow.
 ### signInWithGoogle(...)
 
 ```typescript
-signInWithGoogle(options?: SignInWithGoogleOptions | undefined) => Promise<SignInResult>
+signInWithGoogle(options?: SignInWithOAuthOptions | undefined) => Promise<SignInResult>
 ```
 
 Starts the Google sign-in flow.
 
-| Param         | Type                                                                        |
-| ------------- | --------------------------------------------------------------------------- |
-| **`options`** | <code><a href="#signinwithgoogleoptions">SignInWithGoogleOptions</a></code> |
+| Param         | Type                                                                      |
+| ------------- | ------------------------------------------------------------------------- |
+| **`options`** | <code><a href="#signinwithoauthoptions">SignInWithOAuthOptions</a></code> |
 
 **Returns:** <code>Promise&lt;<a href="#signinresult">SignInResult</a>&gt;</code>
 
@@ -2210,13 +2210,6 @@ Remove all listeners for this plugin.
 | **`useLimitedLogin`** | <code>boolean</code> | Whether to use the Facebook Limited Login mode. If set to `true`, no access token will be returned but the user does not have to grant App Tracking Transparency permission. If set to `false`, the user has to grant App Tracking Transparency permission. You can request the permission with `requestAppTrackingTransparencyPermission()`. Only available for iOS. | <code>false</code> | 7.2.0 |
 
 
-#### SignInWithGoogleOptions
-
-| Prop                       | Type                 | Description                                                                       | Default           | Since |
-| -------------------------- | -------------------- | --------------------------------------------------------------------------------- | ----------------- | ----- |
-| **`useCredentialManager`** | <code>boolean</code> | Whether to use the Credential Manager API to sign in. Only available for Android. | <code>true</code> | 7.2.0 |
-
-
 #### SignInWithOpenIdConnectOptions
 
 | Prop             | Type                | Description                     | Since |
@@ -2493,6 +2486,11 @@ bundle identifiers.
 <code><a href="#signinwithgoogleoptions">SignInWithGoogleOptions</a></code>
 
 
+#### SignInWithGoogleOptions
+
+<code><a href="#signinwithoauthoptions">SignInWithOAuthOptions</a></code>
+
+
 #### LinkWithOpenIdConnectOptions
 
 <code><a href="#signinwithopenidconnectoptions">SignInWithOpenIdConnectOptions</a></code>
@@ -2636,7 +2634,7 @@ const signInWithGoogle = async () => {
 
 ### How can I detect that no credential is available for the Google sign-in on Android?
 
-On Android, `signInWithGoogle` and `linkWithGoogle` use Credential Manager by default. If Credential Manager reports that no credential is available, the call rejects with the error code `CREDENTIAL_NOT_AVAILABLE`. Credential Manager can report other failures this way as well, for example a setup mistake. So the error message stays the one of Credential Manager, because it names the cause.
+On Android, `signInWithGoogle` and `linkWithGoogle` use Credential Manager. If Credential Manager reports that no credential is available, the call rejects with the error code `CREDENTIAL_NOT_AVAILABLE`. Credential Manager can report other failures this way as well, for example a setup mistake. So the error message stays the one of Credential Manager, because it names the cause.
 
 ```typescript
 import {

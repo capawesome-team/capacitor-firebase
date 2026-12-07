@@ -51,7 +51,6 @@ import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithCustomTokenOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithEmailAndPasswordOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithEmailLinkOptions;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithGoogleOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithOAuthOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithOpenIdConnectOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithPhoneNumberOptions;
@@ -85,7 +84,6 @@ import java.util.List;
 public class FirebaseAuthentication {
 
     public ActivityResultLauncher<IntentSenderRequest> googleAuthorizationResultLauncher;
-    public ActivityResultLauncher<Intent> googleSignInResultLauncher;
     public ActivityResultLauncher<Intent> playGamesSignInResultLauncher;
 
     @Nullable
@@ -394,7 +392,7 @@ public class FirebaseAuthentication {
         oAuthProviderHandler.link(ProviderId.GITHUB, options, callback);
     }
 
-    public void linkWithGoogle(@NonNull SignInWithGoogleOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
+    public void linkWithGoogle(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
         if (googleAuthProviderHandler == null) {
             callback.error(CustomExceptions.GOOGLE_PROVIDER_NOT_ENABLED);
             return;
@@ -657,7 +655,7 @@ public class FirebaseAuthentication {
         oAuthProviderHandler.signIn(ProviderId.GITHUB, options, callback);
     }
 
-    public void signInWithGoogle(@NonNull SignInWithGoogleOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
+    public void signInWithGoogle(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
         if (googleAuthProviderHandler == null) {
             callback.error(CustomExceptions.GOOGLE_PROVIDER_NOT_ENABLED);
             return;
@@ -923,11 +921,6 @@ public class FirebaseAuthentication {
                 .getBridge()
                 .registerForActivityResult(new ActivityResultContracts.StartIntentSenderForResult(), result ->
                     googleAuthProviderHandler.handleAuthorizationActivityResult(result)
-                );
-            googleSignInResultLauncher = getPlugin()
-                .getBridge()
-                .registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result ->
-                    googleAuthProviderHandler.handleSignInActivityResult(result)
                 );
         }
         if (providerList.contains(ProviderId.PHONE)) {
