@@ -35,6 +35,7 @@ Remove the `symlink` option for `@capacitor-firebase/authentication` from `exper
 - On Android, the `androidxCredentialsVersion` variable has been updated to `1.6.0`.
 - On Android, the `androidxCredentialsPlayServicesAuthVersion` variable has been updated to `1.6.0`.
 - On Android, the `librariesIdentityGoogleidVersion` variable has been updated to `1.2.1`.
+- On Android, the `facebookLoginVersion` variable has been updated to `18.3.0`. See the [changelog](https://github.com/facebook/facebook-android-sdk/blob/main/CHANGELOG.md) of the Facebook SDK.
 
 See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
 
@@ -51,6 +52,11 @@ The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure you
 ### iOS Dependencies
 
 The Firebase iOS SDK has been updated to version `13.2.0`. The Google Sign-In SDK has been updated to version `10.1.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
+
+This paragraph affects apps that enable the `Facebook` package trait. The Facebook SDK is now limited to version `18.0.x`, and Swift Package Manager resolves version `18.0.3`. Versions `18.1.0` to `19.0.1` of the Facebook SDK can stop an app from starting on iOS versions before iOS 26 after an App Store update, see the [changelog](https://github.com/facebook/facebook-ios-sdk/blob/main/CHANGELOG.md) of the Facebook SDK. Check these two cases:
+
+- If your app already uses version `18.1.0` or `18.1.1` of the Facebook SDK, it goes back to version `18.0.3` and loses the changes and fixes of these versions, for example Limited Login Refresh.
+- If your app or another package needs a newer version of the Facebook SDK, the packages cannot be resolved.
 
 ### `linkWithPhoneNumber` without a signed in user
 
