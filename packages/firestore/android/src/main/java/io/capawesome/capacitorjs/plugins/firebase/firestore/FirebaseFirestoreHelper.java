@@ -169,7 +169,7 @@ public class FirebaseFirestoreHelper {
     @NonNull
     private static FieldValue createFieldValueFromIncrementMarker(@NonNull JSONObject jsonObject) throws JSONException {
         Object operand = jsonObject.get("operand");
-        // NEVER pass a whole number as a double. The SDK would turn an integer field into a double.
+        // NEVER pass a whole number as a double. Firestore would turn an integer field into a double.
         if (operand instanceof Integer || operand instanceof Long) {
             return FieldValue.increment(((Number) operand).longValue());
         }
