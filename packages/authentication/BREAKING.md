@@ -31,12 +31,14 @@ Remove the `symlink` option for `@capacitor-firebase/authentication` from `exper
 ### Variables
 
 - On Android, the `firebaseAuthVersion` variable has been updated to `25.0.0`.
-- On Android, the `playServicesAuthVersion` variable has been updated to `21.6.0`.
+- On Android, the `playServicesAuthVersion` variable has been updated to `22.0.0`.
 - On Android, the `androidxCredentialsVersion` variable has been updated to `1.6.0`.
 - On Android, the `androidxCredentialsPlayServicesAuthVersion` variable has been updated to `1.6.0`.
 - On Android, the `librariesIdentityGoogleidVersion` variable has been updated to `1.2.1`.
 
 See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
+
+Version `22.0.0` of `play-services-auth` no longer contains the legacy Google Sign-In API. If another library in your app still uses this API, set the `playServicesAuthVersion` variable to `21.6.0` in your `variables.gradle` file.
 
 If you followed the Google setup guide of an earlier version, your `variables.gradle` file sets `androidxCredentialsVersion = '1.3.0'`. Remove this line, so that both Credential Manager libraries use the same version.
 
@@ -119,15 +121,25 @@ For apps that set the option to `false`, the sign-in changes in these points:
 - With the `scopes` option, the user confirms the access on a second screen after the sign-in sheet. If the user closes that screen, the call is rejected.
 - If no credential is available, the call is rejected with the error code `CREDENTIAL_NOT_AVAILABLE`.
 
-### Play Games sign-in when Android ends the app
+### Play Games sign-in on Android
 
-This entry only concerns `signInWithPlayGames` and `linkWithPlayGames`.
+This affects apps that call `signInWithPlayGames(...)` or `linkWithPlayGames(...)`.
 
-The plugin now handles the result of the sign-in screen itself.
+The plugin now uses the Play Games Services v2 SDK to sign in with Play Games. Before, it used the legacy Google Sign-In API, and Google removed this API from version `22.0.0` of the `play-services-auth` library.
 
-One rare case changes with it. If Android ends your app while the sign-in screen is open, the sign-in is no longer finished after the restart, and the user starts it again. `signInWithFacebook` and `signInWithGoogle` behave this way too.
+Update your app as follows:
 
-Before, the result could still arrive after the restart, through the `appRestoredResult` listener of the `@capacitor/app` plugin.
+1. Set the `rgcfaIncludePlayGames` variable to `true` in your `variables.gradle` file. Without it, the Play Games SDK is not part of your app, and the app crashes when it uses Play Games sign-in. The `rgcfaIncludeGoogle` variable is no longer needed for Play Games.
+2. Add your Play Games Services project ID to your app, as described in [Set up authentication using Play Games Sign-In](https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/authentication/docs/setup-play-games.md).
+
+The behavior changes in these points:
+
+- The Play Games Services v2 SDK signs the player in when your app starts, before your app calls the plugin. A player without a Play Games profile is asked to create one at that moment. The setup guide shows how to turn this prompt off.
+- If the sign-in does not complete, the call is rejected with the error code `SIGN_IN_CANCELED`. The SDK gives no reason. So this is also the result if the sign-in fails, for example without a network connection or with a wrong setup.
+- The `credential` of the result no longer contains an `idToken`. The `serverAuthCode` is still returned.
+- The `scopes` option is ignored. The `serverAuthCode` is only issued for the default scopes of Play Games. Before, the plugin always requested the email address and an ID token. If your backend exchanges the `serverAuthCode`, it no longer gets them.
+- `signOut()` no longer signs the player out of Play Games. The Play Games Services v2 SDK has no sign-out. The player manages the account in the system settings.
+- If Android ends your app while the sign-in is open, the sign-in is no longer finished after the restart, and the user starts it again. Before, the result could still arrive after the restart, through the `appRestoredResult` listener of the `@capacitor/app` plugin.
 
 ### Error code for the password reset limit on iOS
 

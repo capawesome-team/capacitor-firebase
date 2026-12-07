@@ -90,7 +90,8 @@ For more information, see [Third-Party SDKs](https://github.com/capawesome-team/
 If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
 
 - `$firebaseAuthVersion` version of `com.google.firebase:firebase-auth` (default: `25.0.0`)
-- `$playServicesAuthVersion` version of `com.google.android.gms:play-services-auth` (default: `21.6.0`)
+- `$playServicesAuthVersion` version of `com.google.android.gms:play-services-auth` (default: `22.0.0`)
+- `$playServicesGamesV2Version` version of `com.google.android.gms:play-services-games-v2` (default: `22.1.0`)
 - `$androidxCredentialsVersion` version of `androidx.credentials:credentials` (default: `1.6.0`)
 - `$androidxCredentialsPlayServicesAuthVersion` version of `androidx.credentials:credentials-play-services-auth` (default: `1.6.0`)
 - `$librariesIdentityGoogleidVersion` version of `com.google.android.libraries.identity.googleid:googleid` (default: `1.2.1`)
@@ -2174,7 +2175,7 @@ Remove all listeners for this plugin.
 | ---------------------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- | ----- |
 | **`customParameters`** | <code>SignInCustomParameter[]</code> | Configures custom parameters to be passed to the identity provider during the OAuth sign-in flow. Supports Apple, Facebook, GitHub, Google, Microsoft, Twitter and Yahoo on Web. Supports Apple, GitHub, Microsoft, Twitter and Yahoo on Android. Supports GitHub, Microsoft, Twitter and Yahoo on iOS. |                      | 1.1.0 |
 | **`mode`**             | <code>'popup' \| 'redirect'</code>   | Whether to use the popup-based OAuth authentication flow or the full-page redirect flow. If you choose `redirect`, you will get the result of the call via the `authStateChange` listener after the redirect. Only available for Web.                                                                   | <code>'popup'</code> | 1.3.0 |
-| **`scopes`**           | <code>string[]</code>                | Scopes to request from provider. Supports Apple, Facebook, GitHub, Google, Microsoft, Twitter and Yahoo on Web. Supports Apple, GitHub, Google, Microsoft, Twitter, Yahoo and Play Games on Android. Supports Facebook, GitHub, Google, Microsoft, Twitter and Yahoo on iOS.                            |                      | 1.1.0 |
+| **`scopes`**           | <code>string[]</code>                | Scopes to request from provider. Supports Apple, Facebook, GitHub, Google, Microsoft, Twitter and Yahoo on Web. Supports Apple, GitHub, Google, Microsoft, Twitter and Yahoo on Android. Supports Facebook, GitHub, Google, Microsoft, Twitter and Yahoo on iOS.                                        |                      | 1.1.0 |
 
 
 #### SignInCustomParameter

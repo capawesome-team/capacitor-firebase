@@ -548,7 +548,6 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void linkWithPlayGames(PluginCall call) {
         try {
-            SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
             NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
                 @Override
                 public void success(@NonNull SignInResult result) {
@@ -561,7 +560,7 @@ public class FirebaseAuthenticationPlugin extends Plugin {
                 }
             };
 
-            implementation.linkWithPlayGames(options, callback);
+            implementation.linkWithPlayGames(callback);
         } catch (Exception exception) {
             rejectCall(call, exception);
         }

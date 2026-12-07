@@ -157,7 +157,7 @@ public class FirebaseAuthenticationHelper {
         @Nullable String accessToken,
         @Nullable String serverAuthCode
     ) {
-        if (credential == null && idToken == null && nonce == null && accessToken == null) {
+        if (credential == null && idToken == null && nonce == null && accessToken == null && serverAuthCode == null) {
             return null;
         }
         JSObject result = new JSObject();
