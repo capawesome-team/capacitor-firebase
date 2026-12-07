@@ -44,6 +44,10 @@ Check formatting and code quality, autoformat/autofix if possible.
 This template is integrated with ESLint, Prettier, and SwiftLint. 
 We want to have a consistent style and structure for easier cooperation.
 
+#### `npm run swiftlint`
+
+Check the Swift code of all packages in one run. Run it from the root of the repository. CI runs the same command with the SwiftLint version that is pinned in `.github/workflows/ci.yml`.
+
 ## Publishing
 
 These packages are published via GitHub Actions using [changesets action](https://github.com/changesets/action).
