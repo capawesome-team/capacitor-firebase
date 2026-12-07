@@ -35,7 +35,7 @@ Remove the `symlink` option for `@capacitor-firebase/authentication` from `exper
 - On Android, the `androidxCredentialsVersion` variable has been updated to `1.6.0`.
 - On Android, the `androidxCredentialsPlayServicesAuthVersion` variable has been updated to `1.6.0`.
 - On Android, the `librariesIdentityGoogleidVersion` variable has been updated to `1.2.1`.
-- On Android, the `facebookLoginVersion` variable has been updated to `19.0.1`.
+- On Android, the `facebookLoginVersion` variable has been updated to `18.3.0`.
 
 See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
 
@@ -52,6 +52,8 @@ The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure you
 ### iOS Dependencies
 
 The Firebase iOS SDK has been updated to version `13.2.0`. The Google Sign-In SDK has been updated to version `10.1.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
+
+The Facebook SDK is now limited to version `18.0.x`. This affects apps that enable the `Facebook` package trait. Versions `18.1.0` to `19.0.1` of the Facebook SDK can stop an app from starting on iOS 17 and 18 after an App Store update, see the [changelog](https://github.com/facebook/facebook-ios-sdk/blob/main/CHANGELOG.md) of the Facebook SDK. If your app or another package needs a newer version of the Facebook SDK, the packages cannot be resolved.
 
 ### `linkWithPhoneNumber` without a signed in user
 
@@ -141,21 +143,6 @@ The behavior changes in these points:
 - The `scopes` option is ignored. The `serverAuthCode` is only issued for the default scopes of Play Games. Before, the plugin always requested the email address and an ID token. If your backend exchanges the `serverAuthCode`, it no longer gets them.
 - `signOut()` no longer signs the player out of Play Games. The Play Games Services v2 SDK has no sign-out. The player manages the account in the system settings.
 - If Android ends your app while the sign-in is open, the sign-in is no longer finished after the restart, and the user starts it again. Before, the result could still arrive after the restart, through the `appRestoredResult` listener of the `@capacitor/app` plugin.
-
-### Facebook SDK on Android
-
-This affects apps that set the `rgcfaIncludeFacebook` variable.
-
-The plugin now uses version `19.0.1` of the Facebook SDK on Android, the newest version. From version 19 on, the Facebook SDK sends more data to Meta by default: the screen title and the app link URL with the logged events, and sampled information about your app, such as the layout of elements on app screens.
-
-To turn this off, add the following entries inside the `application` tag of your `AndroidManifest.xml` file:
-
-```xml
-<meta-data android:name="com.facebook.sdk.AutoLogMetaDataEnabled" android:value="false" />
-<meta-data android:name="com.facebook.sdk.AutoLogProductImprovementEnabled" android:value="false" />
-```
-
-See the [changelog](https://github.com/facebook/facebook-android-sdk/blob/main/CHANGELOG.md) of the Facebook SDK for more information. To stay on the version of the last release, set the `facebookLoginVersion` variable to `18.1.3` in your `variables.gradle` file.
 
 ### Error code for the password reset limit on iOS
 

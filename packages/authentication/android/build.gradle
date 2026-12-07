@@ -9,7 +9,7 @@ ext {
     firebaseAuthVersion = rootProject.hasProperty('firebaseAuthVersion') ? rootProject.ext.firebaseAuthVersion : '25.0.0'
     playServicesAuthVersion = rootProject.hasProperty('playServicesAuthVersion') ? rootProject.ext.playServicesAuthVersion : '22.0.0'
     playServicesGamesV2Version = rootProject.hasProperty('playServicesGamesV2Version') ? rootProject.ext.playServicesGamesV2Version : '22.1.0'
-    facebookLoginVersion = rootProject.hasProperty('facebookLoginVersion') ? rootProject.ext.facebookLoginVersion : '19.0.1'
+    facebookLoginVersion = rootProject.hasProperty('facebookLoginVersion') ? rootProject.ext.facebookLoginVersion : '18.3.0'
     androidxCredentialsVersion = rootProject.hasProperty('androidxCredentialsVersion') ? rootProject.ext.androidxCredentialsVersion : '1.6.0'
     androidxCredentialsPlayServicesAuthVersion = rootProject.hasProperty('androidxCredentialsPlayServicesAuthVersion') ? rootProject.ext.androidxCredentialsPlayServicesAuthVersion : '1.6.0'
     librariesIdentityGoogleidVersion = rootProject.hasProperty('librariesIdentityGoogleidVersion') ? rootProject.ext.librariesIdentityGoogleidVersion : '1.2.1'
