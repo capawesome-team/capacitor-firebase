@@ -11,6 +11,7 @@
     "verify:ios": "turbo run verify:ios --concurrency=1 --no-cache --env-mode=loose",
     "verify:web": "turbo run verify:web --no-cache --env-mode=loose",
     "lint": "turbo run lint",
+    "swiftlint": "node-swiftlint lint --quiet packages",
     "fmt": "turbo run fmt",
     "docgen": "turbo run docgen",
     "build": "turbo run build",
@@ -38,6 +39,7 @@
     "pkg-pr-new": "0.0.20",
     "prettier": "3.4.2",
     "prettier-plugin-java": "2.9.7",
+    "swiftlint": "2.0.0",
     "turbo": "2.10.7"
   },
   "lint-staged": {
