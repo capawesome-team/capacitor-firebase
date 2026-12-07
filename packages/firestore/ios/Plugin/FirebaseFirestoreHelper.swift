@@ -293,8 +293,8 @@ public class FirebaseFirestoreHelper {
             guard let operand = dict["operand"] as? NSNumber else {
                 return FieldValue.increment(Int64(0))
             }
-            if floor(operand.doubleValue) == operand.doubleValue {
-                return FieldValue.increment(operand.int64Value)
+            if let integerOperand = Int64(exactly: operand.doubleValue) {
+                return FieldValue.increment(integerOperand)
             }
             return FieldValue.increment(operand.doubleValue)
         default:
