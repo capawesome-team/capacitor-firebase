@@ -31,6 +31,10 @@ Remove the `symlink` option for `@capacitor-firebase/authentication` from `exper
 ### Variables
 
 - On Android, the `firebaseAuthVersion` variable has been updated to `25.0.0`.
+- On Android, the `playServicesAuthVersion` variable has been updated to `21.6.0`.
+- On Android, the `androidxCredentialsVersion` variable has been updated to `1.6.0`.
+- On Android, the `androidxCredentialsPlayServicesAuthVersion` variable has been updated to `1.6.0`.
+- On Android, the `librariesIdentityGoogleidVersion` variable has been updated to `1.2.1`.
 
 See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
 
@@ -93,11 +97,27 @@ These methods cannot be used with `skipNativeAuth` and reject if the option is o
 - A call with `skipNativeAuth: true` now rejects, also if the configuration option is off. Before, it signed the user in on the native layer.
 - A call with `skipNativeAuth: false` now signs the user in on the native layer, also if the configuration option is on. Before, it rejected.
 
-### Play Games and Google sign-in when Android ends the app
+### `useCredentialManager` option
 
-This entry only concerns `signInWithPlayGames` and `linkWithPlayGames`, and `signInWithGoogle` and `linkWithGoogle` with `useCredentialManager` set to `false`.
+This affects apps that call `signInWithGoogle(...)` or `linkWithGoogle(...)` with `useCredentialManager` set to `false` on Android.
 
-The plugin now handles the result of these sign-in screens itself. So a Play Games call and a Google call that are open at the same time can no longer receive each other's result.
+The `useCredentialManager` option has been removed. It selected the legacy Google Sign-In API, and Google removed this API from version `22.0.0` of the `play-services-auth` library. The plugin now always uses the Credential Manager API to sign in with Google on Android. Remove the option from your calls:
+
+```diff
+- await FirebaseAuthentication.signInWithGoogle({ useCredentialManager: false });
++ await FirebaseAuthentication.signInWithGoogle();
+```
+
+Two things change for these apps:
+
+- The user sees the sign-in sheet of Credential Manager instead of the account dialog of the legacy API.
+- The result only contains an `accessToken` and a `serverAuthCode` if you pass the `scopes` option. The legacy API always returned both.
+
+### Play Games sign-in when Android ends the app
+
+This entry only concerns `signInWithPlayGames` and `linkWithPlayGames`.
+
+The plugin now handles the result of the sign-in screen itself.
 
 One rare case changes with it. If Android ends your app while the sign-in screen is open, the sign-in is no longer finished after the restart, and the user starts it again. `signInWithFacebook` and `signInWithGoogle` with Credential Manager have always behaved this way.
 

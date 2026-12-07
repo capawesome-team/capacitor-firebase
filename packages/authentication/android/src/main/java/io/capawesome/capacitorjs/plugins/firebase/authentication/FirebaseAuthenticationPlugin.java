@@ -37,7 +37,6 @@ import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithCustomTokenOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithEmailAndPasswordOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithEmailLinkOptions;
-import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithGoogleOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithOAuthOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithOpenIdConnectOptions;
 import io.capawesome.capacitorjs.plugins.firebase.authentication.classes.options.SignInWithPhoneNumberOptions;
@@ -461,7 +460,7 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void linkWithGoogle(PluginCall call) {
         try {
-            SignInWithGoogleOptions options = new SignInWithGoogleOptions(call, config);
+            SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
             NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
                 @Override
                 public void success(@NonNull SignInResult result) {
@@ -963,7 +962,7 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void signInWithGoogle(PluginCall call) {
         try {
-            SignInWithGoogleOptions options = new SignInWithGoogleOptions(call, config);
+            SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
             NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
                 @Override
                 public void success(@NonNull SignInResult result) {

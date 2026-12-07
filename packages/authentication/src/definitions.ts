@@ -1435,17 +1435,7 @@ export interface SignInWithFacebookOptions extends SignInWithOAuthOptions {
 /**
  * @since 7.2.0
  */
-export interface SignInWithGoogleOptions extends SignInWithOAuthOptions {
-  /**
-   * Whether to use the Credential Manager API to sign in.
-   *
-   * Only available for Android.
-   *
-   * @since 7.2.0
-   * @default true
-   */
-  useCredentialManager?: boolean;
-}
+export type SignInWithGoogleOptions = SignInWithOAuthOptions;
 
 /**
  * @since 7.2.0
