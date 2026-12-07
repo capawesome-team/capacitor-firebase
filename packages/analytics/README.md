@@ -287,7 +287,14 @@ Only available for Android and iOS.
 setConsent(options: SetConsentOptions) => Promise<void>
 ```
 
-Sets the user's consent mode.
+Set the consent status of one or more consent types.
+
+A consent type that is not set keeps its status.
+By default, every consent type is granted.
+
+On Android and iOS, the status is kept across app starts.
+On Web, it must be set again after every page load, with one call for all consent types.
+Until the first other call of this plugin, a call replaces the call before it.
 
 | Param         | Type                                                            |
 | ------------- | --------------------------------------------------------------- |
@@ -536,17 +543,22 @@ Only available for iOS.
 
 #### GetAppInstanceIdResult
 
-| Prop                | Type                | Description                                                                                                                                     | Since |
-| ------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
-| **`appInstanceId`** | <code>string</code> | The app instance id. Not defined if `FirebaseAnalytics.ConsentType.ANALYTICS_STORAGE` has been set to `FirebaseAnalytics.ConsentStatus.DENIED`. | 1.4.0 |
+| Prop                | Type                | Description                                                                                                   | Since |
+| ------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------- | ----- |
+| **`appInstanceId`** | <code>string</code> | The app instance id. Not defined if the consent for analytics storage has been denied with `setConsent(...)`. | 1.4.0 |
 
 
 #### SetConsentOptions
 
-| Prop         | Type                                                    | Description         | Since |
-| ------------ | ------------------------------------------------------- | ------------------- | ----- |
-| **`type`**   | <code><a href="#consenttype">ConsentType</a></code>     | The consent type.   | 6.0.0 |
-| **`status`** | <code><a href="#consentstatus">ConsentStatus</a></code> | The consent status. | 6.0.0 |
+| Prop                         | Type                                                    | Description                                                                                                               | Since |
+| ---------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`adPersonalization`**      | <code><a href="#consentstatus">ConsentStatus</a></code> | The consent for personalized advertising.                                                                                 | 9.0.0 |
+| **`adStorage`**              | <code><a href="#consentstatus">ConsentStatus</a></code> | The consent for storage that is related to advertising, such as device identifiers or cookies.                            | 9.0.0 |
+| **`adUserData`**             | <code><a href="#consentstatus">ConsentStatus</a></code> | The consent for sending user data to Google for advertising purposes.                                                     | 9.0.0 |
+| **`analyticsStorage`**       | <code><a href="#consentstatus">ConsentStatus</a></code> | The consent for storage that is related to analytics, such as the visit duration.                                         | 9.0.0 |
+| **`functionalityStorage`**   | <code><a href="#consentstatus">ConsentStatus</a></code> | The consent for storage that supports the functionality of the app, such as language settings. Only available for Web.    | 9.0.0 |
+| **`personalizationStorage`** | <code><a href="#consentstatus">ConsentStatus</a></code> | The consent for storage that is related to personalization, such as video recommendations. Only available for Web.        | 9.0.0 |
+| **`securityStorage`**        | <code><a href="#consentstatus">ConsentStatus</a></code> | The consent for storage that is related to security, such as authentication and fraud prevention. Only available for Web. | 9.0.0 |
 
 
 #### SetUserIdOptions
@@ -639,18 +651,6 @@ Only available for iOS.
 ### Enums
 
 
-#### ConsentType
-
-| Members                      | Value                                  | Since |
-| ---------------------------- | -------------------------------------- | ----- |
-| **`AdPersonalization`**      | <code>'AD_PERSONALIZATION'</code>      | 6.0.0 |
-| **`AdStorage`**              | <code>'AD_STORAGE'</code>              | 6.0.0 |
-| **`AdUserData`**             | <code>'AD_USER_DATA'</code>            | 6.0.0 |
-| **`AnalyticsStorage`**       | <code>'ANALYTICS_STORAGE'</code>       | 6.0.0 |
-| **`FunctionalityStorage`**   | <code>'FUNCTIONALITY_STORAGE'</code>   | 6.0.0 |
-| **`PersonalizationStorage`** | <code>'PERSONALIZATION_STORAGE'</code> | 6.0.0 |
-
-
 #### ConsentStatus
 
 | Members       | Value                  | Since |
@@ -676,7 +676,18 @@ You can enable or disable automatic data collection at runtime using the `setEna
 
 ### How do I set the user's consent mode?
 
-Call the `setConsent(...)` method with a consent type (for example analytics storage or ad storage) and a consent status (granted or denied). This allows you to manage what data is collected based on the user's consent.
+Call the `setConsent(...)` method with a consent status (granted or denied) for each consent type that you want to set, for example analytics storage or ad storage. A consent type that you leave out keeps its status. This allows you to manage what data is collected based on the user's consent.
+
+```typescript
+import { ConsentStatus, FirebaseAnalytics } from '@capacitor-firebase/analytics';
+
+const setConsent = async () => {
+  await FirebaseAnalytics.setConsent({
+    adStorage: ConsentStatus.Denied,
+    analyticsStorage: ConsentStatus.Granted,
+  });
+};
+```
 
 ### Why is the app instance ID not defined?
 

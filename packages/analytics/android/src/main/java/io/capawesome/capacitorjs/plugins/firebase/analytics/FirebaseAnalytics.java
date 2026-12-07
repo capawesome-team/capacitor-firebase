@@ -15,8 +15,6 @@ import io.capawesome.capacitorjs.plugins.firebase.analytics.classes.options.SetU
 import io.capawesome.capacitorjs.plugins.firebase.analytics.classes.results.GetAppInstanceIdResult;
 import io.capawesome.capacitorjs.plugins.firebase.analytics.interfaces.EmptyResultCallback;
 import io.capawesome.capacitorjs.plugins.firebase.analytics.interfaces.NonEmptyResultCallback;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 public class FirebaseAnalytics {
@@ -57,12 +55,7 @@ public class FirebaseAnalytics {
     }
 
     public void setConsent(@NonNull SetConsentOptions options, @NonNull EmptyResultCallback callback) {
-        Map<
-            com.google.firebase.analytics.FirebaseAnalytics.ConsentType,
-            com.google.firebase.analytics.FirebaseAnalytics.ConsentStatus
-        > map = new HashMap<>();
-        map.put(options.getType(), options.getStatus());
-        getFirebaseAnalyticsInstance().setConsent(map);
+        getFirebaseAnalyticsInstance().setConsent(options.getConsentSettings());
         callback.success();
     }
 

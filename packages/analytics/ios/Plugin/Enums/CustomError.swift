@@ -1,7 +1,7 @@
 import Foundation
 
 enum CustomError: Error {
-    case consentStatusMissing
+    case consentStatusInvalid
     case consentTypeMissing
     case emailAddressInvalid
     case emailAddressMissing
@@ -18,7 +18,7 @@ enum CustomError: Error {
 
     var code: String? {
         switch self {
-        case .consentStatusMissing,
+        case .consentStatusInvalid,
              .consentTypeMissing,
              .emailAddressInvalid,
              .emailAddressMissing,
@@ -40,10 +40,10 @@ enum CustomError: Error {
 extension CustomError: LocalizedError {
     public var errorDescription: String? {
         switch self {
-        case .consentStatusMissing:
-            return NSLocalizedString("consentStatus must be provided.", comment: "consentStatusMissing")
+        case .consentStatusInvalid:
+            return NSLocalizedString("The consent status must be GRANTED or DENIED.", comment: "consentStatusInvalid")
         case .consentTypeMissing:
-            return NSLocalizedString("consentType must be provided.", comment: "consentTypeMissing")
+            return NSLocalizedString("At least one consent type must be provided.", comment: "consentTypeMissing")
         case .emailAddressInvalid:
             return NSLocalizedString("Invalid email format. Please provide a valid email address.", comment: "emailAddressInvalid")
         case .emailAddressMissing:

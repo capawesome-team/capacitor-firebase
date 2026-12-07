@@ -8,7 +8,14 @@ export interface FirebaseAnalyticsPlugin {
    */
   getAppInstanceId(): Promise<GetAppInstanceIdResult>;
   /**
-   * Sets the user's consent mode.
+   * Set the consent status of one or more consent types.
+   *
+   * A consent type that is not set keeps its status.
+   * By default, every consent type is granted.
+   *
+   * On Android and iOS, the status is kept across app starts.
+   * On Web, it must be set again after every page load, with one call for all consent types.
+   * Until the first other call of this plugin, a call replaces the call before it.
    *
    * @since 6.0.0
    */
@@ -128,7 +135,7 @@ export interface GetAppInstanceIdResult {
   /**
    * The app instance id.
    *
-   * Not defined if `FirebaseAnalytics.ConsentType.ANALYTICS_STORAGE` has been set to `FirebaseAnalytics.ConsentStatus.DENIED`.
+   * Not defined if the consent for analytics storage has been denied with `setConsent(...)`.
    *
    * @since 1.4.0
    */
@@ -140,17 +147,53 @@ export interface GetAppInstanceIdResult {
  */
 export interface SetConsentOptions {
   /**
-   * The consent type.
+   * The consent for personalized advertising.
    *
-   * @since 6.0.0
+   * @since 9.0.0
    */
-  type: ConsentType;
+  adPersonalization?: ConsentStatus;
   /**
-   * The consent status.
+   * The consent for storage that is related to advertising, such as device identifiers or cookies.
    *
-   * @since 6.0.0
+   * @since 9.0.0
    */
-  status: ConsentStatus;
+  adStorage?: ConsentStatus;
+  /**
+   * The consent for sending user data to Google for advertising purposes.
+   *
+   * @since 9.0.0
+   */
+  adUserData?: ConsentStatus;
+  /**
+   * The consent for storage that is related to analytics, such as the visit duration.
+   *
+   * @since 9.0.0
+   */
+  analyticsStorage?: ConsentStatus;
+  /**
+   * The consent for storage that supports the functionality of the app, such as language settings.
+   *
+   * Only available for Web.
+   *
+   * @since 9.0.0
+   */
+  functionalityStorage?: ConsentStatus;
+  /**
+   * The consent for storage that is related to personalization, such as video recommendations.
+   *
+   * Only available for Web.
+   *
+   * @since 9.0.0
+   */
+  personalizationStorage?: ConsentStatus;
+  /**
+   * The consent for storage that is related to security, such as authentication and fraud prevention.
+   *
+   * Only available for Web.
+   *
+   * @since 9.0.0
+   */
+  securityStorage?: ConsentStatus;
 }
 
 /**
@@ -243,36 +286,6 @@ export interface IsEnabledResult {
    * @since 0.1.0
    */
   enabled: boolean;
-}
-
-/**
- * @since 6.0.0
- */
-export enum ConsentType {
-  /**
-   * @since 6.0.0
-   */
-  AdPersonalization = 'AD_PERSONALIZATION',
-  /**
-   * @since 6.0.0
-   */
-  AdStorage = 'AD_STORAGE',
-  /**
-   * @since 6.0.0
-   */
-  AdUserData = 'AD_USER_DATA',
-  /**
-   * @since 6.0.0
-   */
-  AnalyticsStorage = 'ANALYTICS_STORAGE',
-  /**
-   * @since 6.0.0
-   */
-  FunctionalityStorage = 'FUNCTIONALITY_STORAGE',
-  /**
-   * @since 6.0.0
-   */
-  PersonalizationStorage = 'PERSONALIZATION_STORAGE',
 }
 
 /**
