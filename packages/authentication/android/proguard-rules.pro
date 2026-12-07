@@ -13,4 +13,3 @@
 -dontwarn com.google.android.gms.games.AuthenticationResult
 -dontwarn com.google.android.gms.games.GamesSignInClient
 -dontwarn com.google.android.gms.games.PlayGames
--dontwarn com.google.android.gms.games.PlayGamesSdk

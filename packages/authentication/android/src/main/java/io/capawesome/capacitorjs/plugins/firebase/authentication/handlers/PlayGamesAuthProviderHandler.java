@@ -3,7 +3,6 @@ package io.capawesome.capacitorjs.plugins.firebase.authentication.handlers;
 import androidx.annotation.NonNull;
 import com.google.android.gms.games.GamesSignInClient;
 import com.google.android.gms.games.PlayGames;
-import com.google.android.gms.games.PlayGamesSdk;
 import com.google.android.gms.tasks.Tasks;
 import com.google.firebase.auth.AuthCredential;
 import com.google.firebase.auth.PlayGamesAuthProvider;
@@ -19,18 +18,16 @@ public class PlayGamesAuthProviderHandler {
 
     public PlayGamesAuthProviderHandler(FirebaseAuthentication pluginImplementation) {
         this.pluginImplementation = pluginImplementation;
-        PlayGamesSdk.initialize(pluginImplementation.getPlugin().getContext());
     }
 
     public void signIn(@NonNull NonEmptyResultCallback<SignInResult> callback) {
         GamesSignInClient client = PlayGames.getGamesSignInClient(pluginImplementation.getPlugin().getActivity());
         client
             .isAuthenticated()
-            .onSuccessTask(authenticationResult ->
-                authenticationResult.isAuthenticated() ? Tasks.forResult(authenticationResult) : client.signIn()
-            )
+            .onSuccessTask(currentResult -> currentResult.isAuthenticated() ? Tasks.forResult(currentResult) : client.signIn())
             .addOnSuccessListener(authenticationResult -> {
                 if (!authenticationResult.isAuthenticated()) {
+                    // The SDK gives no reason, so a failed sign-in is reported like a closed sign-in sheet.
                     callback.error(CustomExceptions.SIGN_IN_CANCELED);
                     return;
                 }
@@ -39,16 +36,19 @@ public class PlayGamesAuthProviderHandler {
             .addOnFailureListener(callback::error);
     }
 
+    @NonNull
+    private static SignInResult createSignInResult(@NonNull String serverAuthCode) {
+        AuthCredential credential = PlayGamesAuthProvider.getCredential(serverAuthCode);
+        SignInResult result = new SignInResult(credential);
+        result.setServerAuthCode(serverAuthCode);
+        return result;
+    }
+
     private void requestServerAuthCode(@NonNull GamesSignInClient client, @NonNull NonEmptyResultCallback<SignInResult> callback) {
         String serverClientId = pluginImplementation.getPlugin().getContext().getString(R.string.default_web_client_id);
         client
             .requestServerSideAccess(serverClientId, false)
-            .addOnSuccessListener(serverAuthCode -> {
-                AuthCredential credential = PlayGamesAuthProvider.getCredential(serverAuthCode);
-                SignInResult result = new SignInResult(credential);
-                result.setServerAuthCode(serverAuthCode);
-                callback.success(result);
-            })
+            .addOnSuccessListener(serverAuthCode -> callback.success(createSignInResult(serverAuthCode)))
             .addOnFailureListener(callback::error);
     }
 }

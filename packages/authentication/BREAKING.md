@@ -129,13 +129,15 @@ The plugin now uses the Play Games Services v2 SDK to sign in with Play Games. B
 
 Update your app as follows:
 
-1. Set the `rgcfaIncludePlayGames` variable to `true` in your `variables.gradle` file. Without it, the Play Games SDK is not part of your app. The `rgcfaIncludeGoogle` variable is no longer needed for Play Games.
+1. Set the `rgcfaIncludePlayGames` variable to `true` in your `variables.gradle` file. Without it, the Play Games SDK is not part of your app, and the app crashes when it uses Play Games sign-in. The `rgcfaIncludeGoogle` variable is no longer needed for Play Games.
 2. Add your Play Games Services project ID to your app, as described in [Set up authentication using Play Games Sign-In](https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/authentication/docs/setup-play-games.md).
 
 The behavior changes in these points:
 
+- The Play Games Services v2 SDK signs the player in when your app starts, before your app calls the plugin. A player without a Play Games profile is asked to create one at that moment. The setup guide shows how to turn this prompt off.
+- If the sign-in does not complete, the call is rejected with the error code `SIGN_IN_CANCELED`. The SDK gives no reason. So this is also the result if the sign-in fails, for example without a network connection or with a wrong setup.
 - The `credential` of the result no longer contains an `idToken`. The `serverAuthCode` is still returned.
-- The `scopes` option is ignored.
+- The `scopes` option is ignored. The `serverAuthCode` is only issued for the default scopes of Play Games. Before, the plugin always requested the email address and an ID token. If your backend exchanges the `serverAuthCode`, it no longer gets them.
 - `signOut()` no longer signs the player out of Play Games. The Play Games Services v2 SDK has no sign-out. The player manages the account in the system settings.
 - If Android ends your app while the sign-in is open, the sign-in is no longer finished after the restart, and the user starts it again. Before, the result could still arrive after the restart, through the `appRestoredResult` listener of the `@capacitor/app` plugin.
 

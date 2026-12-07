@@ -427,7 +427,7 @@ public class FirebaseAuthentication {
         callback.success();
     }
 
-    public void linkWithPlayGames(@NonNull SignInWithOAuthOptions options, @NonNull NonEmptyResultCallback<SignInResult> callback) {
+    public void linkWithPlayGames(@NonNull NonEmptyResultCallback<SignInResult> callback) {
         if (playGamesAuthProviderHandler == null) {
             callback.error(CustomExceptions.PLAY_GAMES_PROVIDER_NOT_ENABLED);
             return;
