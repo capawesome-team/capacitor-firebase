@@ -781,6 +781,11 @@ export interface EnablePersistenceOptions {
   /**
    * The cache size in bytes.
    *
+   * Must be `-1` (no limit) or at least `1048576` (1 MB).
+   * A value that is not a whole number is ignored.
+   *
+   * On Web, the default is `41943040` (40 MB).
+   *
    * @since 8.2.0
    * @default 104857600 (100 MB)
    */
