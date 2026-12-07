@@ -67,6 +67,14 @@ If your app uses one of these three operators on a number field, write the affec
 
 Security rules that check the number type are affected as well: `is int` is now true and `is float` is now false for a whole number that is written on iOS.
 
+### `FieldValue.increment` on Android
+
+This affects apps that call `FieldValue.increment(...)` with a whole number on Android.
+
+On Android, the operand is now sent as an integer if it is a whole number, as on iOS and Web. Before, it was always sent as a double, and Firestore turns an integer field into a double when it is incremented with a double. So `FieldValue.increment(1)` stored `6.0` on a field with the value `5`, and `1.0` on a field that did not exist yet. Now it stores `6` and `1`.
+
+A field that was incremented on Android before this version holds a double, and it stays a double when it is incremented again, also with this version. To make it an integer again, set the field to a whole number once. The notes of [Whole numbers on iOS](#whole-numbers-on-ios) apply to these fields in the same way: the `in`, `array-contains` and `array-contains-any` operators and security rules such as `is int` tell an integer from a double.
+
 ### Cache size of `enablePersistence`
 
 This affects apps that pass `cacheSizeBytes` to `enablePersistence(...)`.

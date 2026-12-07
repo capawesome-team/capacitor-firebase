@@ -166,6 +166,16 @@ public class FirebaseFirestoreHelper {
         return arrayList;
     }
 
+    @NonNull
+    private static FieldValue createFieldValueFromIncrementMarker(@NonNull JSONObject jsonObject) throws JSONException {
+        Object operand = jsonObject.get("operand");
+        // NEVER pass a whole number as a double. Firestore would turn an integer field into a double.
+        if (operand instanceof Integer || operand instanceof Long) {
+            return FieldValue.increment(((Number) operand).longValue());
+        }
+        return FieldValue.increment(jsonObject.getDouble("operand"));
+    }
+
     private static JSArray createJSArrayFromArrayList(ArrayList arrayList) {
         JSArray array = new JSArray();
         for (Object value : arrayList) {
@@ -286,7 +296,7 @@ public class FirebaseFirestoreHelper {
             case "delete":
                 return FieldValue.delete();
             case "increment":
-                return FieldValue.increment(jsonObject.getDouble("operand"));
+                return createFieldValueFromIncrementMarker(jsonObject);
             default:
                 return null;
         }
