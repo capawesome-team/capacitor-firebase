@@ -58,16 +58,6 @@ The plugin only needs the `firebase` package on the Web. If your app only runs o
 
 Add Firebase to your project if you haven't already ([Android](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-setup.md#android) / [iOS](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-setup.md#ios) / [Web](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-setup.md#web)).
 
-### Android
-
-#### Variables
-
-If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
-
-- `$firebaseCommonVersion` version of `com.google.firebase:firebase-common` (default: `23.0.0`)
-
-This can be useful if you encounter dependency conflicts with other plugins in your project.
-
 ### iOS
 
 This plugin supports [Swift Package Manager](https://capacitorjs.com/docs/ios/spm) only. CocoaPods is not supported.

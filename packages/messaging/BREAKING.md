@@ -29,9 +29,29 @@ Remove the `symlink` option for `@capacitor-firebase/messaging` from `experiment
 
 ### Variables
 
-- On Android, the `firebaseMessagingVersion` variable has been updated to `26.0.2`.
+- On Android, the `com.google.firebase:firebase-messaging` library has been updated to version `26.0.2`.
 
 With this version, the Firebase SDK sends topic requests directly to the FCM Registration API. If the API key of your Android app has API restrictions, make sure that the FCM Registration API and the Firebase Installations API are on its allowlist.
+
+This plugin no longer reads the following variable from your app's `variables.gradle` file:
+
+- `firebaseMessagingVersion` (`com.google.firebase:firebase-messaging`)
+
+If you never set this variable, nothing changes for you. If you did, the plugin now ignores it and you can remove it, unless something else in your app still uses it.
+
+If you need another version of the library, set it in your app's `android/app/build.gradle` file:
+
+```groovy
+dependencies {
+    constraints {
+        implementation('com.google.firebase:firebase-messaging') {
+            version {
+                strictly '<version>'
+            }
+        }
+    }
+}
+```
 
 ### Peer Dependencies
 
@@ -57,7 +77,7 @@ Things to know about `subscribeToTopic` and `unsubscribeFromTopic`:
 
 - Without a network connection, or while the server cannot be reached, the call waits and the Firebase SDK tries again later. Do not let the start of your app wait for these calls.
 - On a device without Google Play services, the call rejects with `Google Play services are not available on this device.`
-- If your app sets the `firebaseMessagingVersion` variable itself, use `26.0.2` or later. With an older version, a topic call can stay open for good, for example when the server refuses it or when it starts without a network.
+- If your app sets the version of `firebase-messaging` itself, use `26.0.2` or later. With an older version, a topic call can stay open for good, for example when the server refuses it or when it starts without a network.
 
 ### `isSupported` on Android
 

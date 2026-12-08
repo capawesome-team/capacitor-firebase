@@ -62,15 +62,6 @@ Add Firebase to your project if you haven't already ([Android](https://github.co
 
 See [Set up your Firebase project](https://firebase.google.com/docs/app-check/android/play-integrity-provider#project-setup) and follow the instructions to set up your app correctly.
 
-#### Variables
-
-If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
-
-- `$firebaseAppCheckPlayIntegrityVersion` version of `com.google.firebase:firebase-appcheck-playintegrity` (default: `20.1.0`)
-- `$firebaseAppCheckDebugVersion` version of `com.google.firebase:firebase-appcheck-debug` (default: `20.1.0`)
-
-This can be useful if you encounter dependency conflicts with other plugins in your project.
-
 ### iOS
 
 This plugin supports [Swift Package Manager](https://capacitorjs.com/docs/ios/spm) only. CocoaPods is not supported.

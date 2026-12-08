@@ -25,9 +25,29 @@ Remove the `symlink` option for `@capacitor-firebase/firestore` from `experiment
 
 ### Variables
 
-- On Android, the `firebaseFirestoreVersion` variable has been updated to `27.2.0`.
+- On Android, the `com.google.firebase:firebase-firestore` library has been updated to version `27.2.0`.
 
 See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
+
+This plugin no longer reads the following variable from your app's `variables.gradle` file:
+
+- `firebaseFirestoreVersion` (`com.google.firebase:firebase-firestore`)
+
+If you never set this variable, nothing changes for you. If you did, the plugin now ignores it and you can remove it, unless something else in your app still uses it.
+
+If you need another version of the library, set it in your app's `android/app/build.gradle` file:
+
+```groovy
+dependencies {
+    constraints {
+        implementation('com.google.firebase:firebase-firestore') {
+            version {
+                strictly '<version>'
+            }
+        }
+    }
+}
+```
 
 ### Peer Dependencies
 

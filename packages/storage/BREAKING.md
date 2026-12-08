@@ -25,9 +25,29 @@ Remove the `symlink` option for `@capacitor-firebase/storage` from `experimental
 
 ### Variables
 
-- On Android, the `firebaseStorageVersion` variable has been updated to `23.0.0`.
+- On Android, the `com.google.firebase:firebase-storage` library has been updated to version `23.0.0`.
 
 See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
+
+This plugin no longer reads the following variable from your app's `variables.gradle` file:
+
+- `firebaseStorageVersion` (`com.google.firebase:firebase-storage`)
+
+If you never set this variable, nothing changes for you. If you did, the plugin now ignores it and you can remove it, unless something else in your app still uses it.
+
+If you need another version of the library, set it in your app's `android/app/build.gradle` file:
+
+```groovy
+dependencies {
+    constraints {
+        implementation('com.google.firebase:firebase-storage') {
+            version {
+                strictly '<version>'
+            }
+        }
+    }
+}
+```
 
 ### Peer Dependencies
 

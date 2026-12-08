@@ -60,14 +60,6 @@ Add Firebase to your project if you haven't already ([Android](https://firebase.
 
 ### Android
 
-#### Variables
-
-If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
-
-- `$firebaseStorageVersion` version of `com.google.firebase:firebase-storage` (default: `23.0.0`)
-
-This can be useful if you encounter dependency conflicts with other plugins in your project.
-
 #### Permissions
 
 If you use the `useEmulator(...)` method, your app needs the `ACCESS_LOCAL_NETWORK` permission on Android 17 (API level 37) and later. This also applies to the address `10.0.2.2` of an Android emulator device. Add the permission to the manifest of your debug builds, for example `android/app/src/debug/AndroidManifest.xml`:

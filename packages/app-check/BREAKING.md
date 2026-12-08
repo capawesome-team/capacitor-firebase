@@ -26,10 +26,31 @@ This plugin needs the `symlink` package option on iOS. The option needs version 
 
 ### Variables
 
-- On Android, the `firebaseAppCheckPlayIntegrityVersion` variable has been updated to `20.1.0`.
-- On Android, the `firebaseAppCheckDebugVersion` variable has been updated to `20.1.0`.
+- On Android, the `com.google.firebase:firebase-appcheck-playintegrity` library has been updated to version `20.1.0`.
+- On Android, the `com.google.firebase:firebase-appcheck-debug` library has been updated to version `20.1.0`.
 
 See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
+
+This plugin no longer reads the following variables from your app's `variables.gradle` file:
+
+- `firebaseAppCheckPlayIntegrityVersion` (`com.google.firebase:firebase-appcheck-playintegrity`)
+- `firebaseAppCheckDebugVersion` (`com.google.firebase:firebase-appcheck-debug`)
+
+If you never set these variables, nothing changes for you. If you did, the plugin now ignores them and you can remove them, unless something else in your app still uses them.
+
+If you need another version of one of the libraries, set it in your app's `android/app/build.gradle` file:
+
+```groovy
+dependencies {
+    constraints {
+        implementation('com.google.firebase:firebase-appcheck-playintegrity') {
+            version {
+                strictly '<version>'
+            }
+        }
+    }
+}
+```
 
 ### Peer Dependencies
 
