@@ -330,7 +330,7 @@ const unsubscribeFromTopic = async () => {
 
 ### Manage delivered notifications
 
-Get, remove, or clear the notifications that are currently visible on the notifications screen:
+Get, remove, or clear the notifications that are currently visible on the notifications screen. Only available on Android and iOS:
 
 ```typescript
 import { FirebaseMessaging } from '@capacitor-firebase/messaging';
@@ -563,6 +563,8 @@ Note: This will return all delivered notifications, including local notification
 
 On Android, the data field of the FCM notification will NOT be included.
 
+Only available for Android and iOS.
+
 **Returns:** <code>Promise&lt;<a href="#getdeliverednotificationsresult">GetDeliveredNotificationsResult</a>&gt;</code>
 
 **Since:** 0.2.2
@@ -577,6 +579,8 @@ removeDeliveredNotifications(options: RemoveDeliveredNotificationsOptions) => Pr
 ```
 
 Remove specific notifications from the notifications screen.
+
+Only available for Android and iOS.
 
 | Param         | Type                                                                                                |
 | ------------- | --------------------------------------------------------------------------------------------------- |
@@ -596,6 +600,8 @@ removeAllDeliveredNotifications() => Promise<void>
 Remove all notifications from the notifications screen.
 
 Note: This will remove all delivered notifications, including local notifications, and not just FCM notifications.
+
+Only available for Android and iOS.
 
 **Since:** 0.2.2
 

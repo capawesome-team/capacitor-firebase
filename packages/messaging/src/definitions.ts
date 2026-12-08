@@ -124,11 +124,15 @@ export interface FirebaseMessagingPlugin {
    *
    * On Android, the data field of the FCM notification will NOT be included.
    *
+   * Only available for Android and iOS.
+   *
    * @since 0.2.2
    */
   getDeliveredNotifications(): Promise<GetDeliveredNotificationsResult>;
   /**
    * Remove specific notifications from the notifications screen.
+   *
+   * Only available for Android and iOS.
    *
    * @since 0.2.2
    */
@@ -139,6 +143,8 @@ export interface FirebaseMessagingPlugin {
    * Remove all notifications from the notifications screen.
    *
    * Note: This will remove all delivered notifications, including local notifications, and not just FCM notifications.
+   *
+   * Only available for Android and iOS.
    *
    * @since 0.2.2
    */
