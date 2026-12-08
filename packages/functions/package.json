@@ -15,7 +15,7 @@
   ],
   "author": "Robin Genz <mail@robingenz.dev>",
   "license": "Apache-2.0",
-  "homepage": "https://capawesome.io/",
+  "homepage": "https://capawesome.io/docs/sdks/capacitor/firebase/cloud-functions/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/capawesome-team/capacitor-firebase.git"
