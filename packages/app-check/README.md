@@ -64,11 +64,11 @@ See [Set up your Firebase project](https://firebase.google.com/docs/app-check/an
 
 ### iOS
 
+See [Set up your Firebase project](https://firebase.google.com/docs/app-check/ios/app-attest-provider#project-setup) and follow the instructions to register your app with the App Attest provider.
+
 #### CocoaPods
 
 This plugin does not support CocoaPods. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate.
-
-See [Set up your Firebase project](https://firebase.google.com/docs/app-check/ios/app-attest-provider#project-setup) and follow the instructions to register your app with the App Attest provider.
 
 #### Swift Package Manager
 
