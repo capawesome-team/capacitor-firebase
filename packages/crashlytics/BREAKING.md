@@ -19,7 +19,7 @@ This plugin now requires **Capacitor 9**. The minimum Android SDK version is **2
 
 ### CocoaPods
 
-This plugin no longer supports CocoaPods, because Firebase no longer publishes its Apple SDKs to CocoaPods as of version 13. If your app uses CocoaPods, [move it to Swift Package Manager](https://capacitorjs.com/docs/ios/spm) before you update.
+This plugin no longer supports CocoaPods on iOS. Your app must use Swift Package Manager. See the [Capacitor documentation](https://capacitorjs.com/docs/ios/spm) for how to migrate your app from CocoaPods.
 
 The run script for the dSYM upload is different with Swift Package Manager. Replace the script and its input files in your Xcode project, see [dSYM Upload](https://github.com/capawesome-team/capacitor-firebase/tree/main/packages/crashlytics#dsym-upload).
 
