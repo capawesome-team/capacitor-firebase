@@ -22,12 +22,6 @@ This plugin no longer supports CocoaPods, because Firebase no longer publishes i
 
 Remove the `symlink` option for `@capacitor-firebase/functions` from `experimental.ios.spm.packageOptions` in your Capacitor configuration. The plugin does not need it, and with the Capacitor CLI 9.0.0 the option stops the iOS build.
 
-### Variables
-
-- On Android, the `firebaseFunctionsVersion` variable has been updated to `23.0.0`.
-
-See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
-
 ### Peer Dependencies
 
 The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure your project uses a compatible version of `firebase` before upgrading. This version of `firebase` needs Node.js 24.12 or later. See the [release notes](https://firebase.google.com/support/release-notes/js) for the changes of the SDK.
@@ -52,6 +46,28 @@ const { data } = await FirebaseFunctions.callByName({ name: 'getUser' });
 ```
 
 Check code that treats a missing value and a `null` value differently, for example `data.nickname === undefined`, a default value such as `const { data = [] } = result` or `{ ...defaults, ...data }`.
+
+### Android Gradle variables
+
+This plugin no longer reads the following variable from your app's `variables.gradle` file:
+
+- `firebaseFunctionsVersion` (`com.google.firebase:firebase-functions`)
+
+If you never set this variable, nothing changes for you. If you did, the plugin now ignores it and you can remove it, unless something else in your app still uses it.
+
+If you need another version of the library, set it in your app's `android/app/build.gradle` file:
+
+```groovy
+dependencies {
+    constraints {
+        implementation('com.google.firebase:firebase-functions') {
+            version {
+                strictly '<version>'
+            }
+        }
+    }
+}
+```
 
 ## Version 8.x.x
 

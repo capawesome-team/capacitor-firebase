@@ -28,18 +28,12 @@ For each of the pods `CapacitorFirebaseAuthentication/Google` and `CapacitorFire
 
 Remove the `symlink` option for `@capacitor-firebase/authentication` from `experimental.ios.spm.packageOptions` in your Capacitor configuration. The plugin does not need it, and with the Capacitor CLI 9.0.0 the option stops the iOS build.
 
-### Variables
+### Android Dependencies
 
-- On Android, the `firebaseAuthVersion` variable has been updated to `25.0.0`.
-- On Android, the `playServicesAuthVersion` variable has been updated to `22.0.0`.
 - On Android, the `androidxCredentialsVersion` variable has been updated to `1.6.0`.
 - On Android, the `androidxCredentialsPlayServicesAuthVersion` variable has been updated to `1.6.0`.
-- On Android, the `librariesIdentityGoogleidVersion` variable has been updated to `1.2.1`.
-- On Android, the `facebookLoginVersion` variable has been updated to `18.3.0`. See the [changelog](https://github.com/facebook/facebook-android-sdk/blob/main/CHANGELOG.md) of the Facebook SDK.
 
-See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
-
-Version `22.0.0` of `play-services-auth` no longer contains the legacy Google Sign-In API. If another library in your app still uses this API, set the `playServicesAuthVersion` variable to `21.6.0` in your `variables.gradle` file.
+Version `22.0.0` of `play-services-auth` no longer contains the legacy Google Sign-In API. If another library in your app still uses this API, set version `21.6.0` of `com.google.android.gms:play-services-auth` in your app's `android/app/build.gradle` file, as shown under [Android Gradle variables](#android-gradle-variables).
 
 If you followed the Google setup guide of an earlier version, your `variables.gradle` file sets `androidxCredentialsVersion = '1.3.0'`. Remove this line, so that both Credential Manager libraries use the same version.
 
@@ -228,6 +222,32 @@ The example includes both SDKs. List only the traits that you need. Package trai
 Without the trait, the method rejects with an error that says the SDK is not included in this build. If your `AppDelegate.swift` imports the Facebook SDK, as described in the setup guide, the build fails instead until you enable the `Facebook` trait.
 
 The `Lite` package trait was removed, because no SDK is included by default. Remove `Lite` from your configuration, otherwise the build fails.
+
+### Android Gradle variables
+
+This plugin no longer reads the following variables from your app's `variables.gradle` file:
+
+- `firebaseAuthVersion` (`com.google.firebase:firebase-auth`)
+- `playServicesAuthVersion` (`com.google.android.gms:play-services-auth`)
+- `playServicesGamesV2Version` (`com.google.android.gms:play-services-games-v2`)
+- `facebookLoginVersion` (`com.facebook.android:facebook-login`)
+- `librariesIdentityGoogleidVersion` (`com.google.android.libraries.identity.googleid:googleid`)
+
+If you never set these variables, nothing changes for you. If you did, the plugin now ignores them and you can remove them, unless something else in your app still uses them.
+
+If you need another version of one of the libraries, set it in your app's `android/app/build.gradle` file:
+
+```groovy
+dependencies {
+    constraints {
+        implementation('com.google.firebase:firebase-auth') {
+            version {
+                strictly '<version>'
+            }
+        }
+    }
+}
+```
 
 ## Version 8.x.x
 

@@ -63,14 +63,6 @@ Add Firebase to your project if you haven't already ([Android](https://github.co
 
 Google Analytics is required for the [conditional targeting of app instances](https://firebase.google.com/docs/remote-config/parameters#conditions_rules_and_conditional_values) to user properties and audiences. Make sure that you install the [Capacitor Firebase Analytics](https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/analytics) plugin in your project.
 
-#### Variables
-
-If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
-
-- `$firebaseConfigVersion` version of `com.google.firebase:firebase-config` (default: `24.0.1`)
-
-This can be useful if you encounter dependency conflicts with other plugins in your project.
-
 ### iOS
 
 This plugin supports [Swift Package Manager](https://capacitorjs.com/docs/ios/spm) only. CocoaPods is not supported.

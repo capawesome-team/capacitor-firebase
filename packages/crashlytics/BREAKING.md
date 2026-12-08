@@ -27,12 +27,6 @@ The run script for the dSYM upload is different with Swift Package Manager. Repl
 
 Remove the `symlink` option for `@capacitor-firebase/crashlytics` from `experimental.ios.spm.packageOptions` in your Capacitor configuration. The plugin does not need it, and with the Capacitor CLI 9.0.0 the option stops the iOS build.
 
-### Variables
-
-- On Android, the `firebaseCrashlyticsVersion` variable has been updated to `21.0.1`.
-
-See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
-
 ### Peer Dependencies
 
 The plugin now has the `firebase` peer dependency in version `^13.4.0`, because `recordException(...)` and `log(...)` are now available on the Web. Install the `firebase` package next to the plugin. Without it, the build of your app fails. If your app only runs on Android and iOS, you can [tell your bundler to skip the package](https://github.com/capawesome-team/capacitor-firebase/blob/main/docs/firebase-js-sdk.md#apps-that-only-run-on-android-and-ios) instead. This version of `firebase` needs Node.js 24.12 or later.
@@ -84,6 +78,28 @@ const log = async (message: string) => {
   }
   await FirebaseCrashlytics.log({ message });
 };
+```
+
+### Android Gradle variables
+
+This plugin no longer reads the following variable from your app's `variables.gradle` file:
+
+- `firebaseCrashlyticsVersion` (`com.google.firebase:firebase-crashlytics`)
+
+If you never set this variable, nothing changes for you. If you did, the plugin now ignores it and you can remove it, unless something else in your app still uses it.
+
+If you need another version of the library, set it in your app's `android/app/build.gradle` file:
+
+```groovy
+dependencies {
+    constraints {
+        implementation('com.google.firebase:firebase-crashlytics') {
+            version {
+                strictly '<version>'
+            }
+        }
+    }
+}
 ```
 
 ## Version 8.x.x

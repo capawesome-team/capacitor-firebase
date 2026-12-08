@@ -62,14 +62,6 @@ Add Firebase to your project if you haven't already ([Android](https://github.co
 
 ### Android
 
-#### Variables
-
-If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
-
-- `$firebaseMessagingVersion` version of `com.google.firebase:firebase-messaging` (default: `26.0.2`)
-
-This can be useful if you encounter dependency conflicts with other plugins in your project.
-
 #### Push Notification Icon
 
 The Push Notification icon with the appropriate name should be added to the `android/app/src/main/AndroidManifest.xml` file:

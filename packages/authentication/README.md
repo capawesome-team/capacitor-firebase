@@ -89,13 +89,8 @@ For more information, see [Third-Party SDKs](https://github.com/capawesome-team/
 
 If needed, you can define the following project variable in your app’s `variables.gradle` file to change the default version of the dependency:
 
-- `$firebaseAuthVersion` version of `com.google.firebase:firebase-auth` (default: `25.0.0`)
-- `$playServicesAuthVersion` version of `com.google.android.gms:play-services-auth` (default: `22.0.0`)
-- `$playServicesGamesV2Version` version of `com.google.android.gms:play-services-games-v2` (default: `22.1.0`)
 - `$androidxCredentialsVersion` version of `androidx.credentials:credentials` (default: `1.6.0`)
 - `$androidxCredentialsPlayServicesAuthVersion` version of `androidx.credentials:credentials-play-services-auth` (default: `1.6.0`)
-- `$librariesIdentityGoogleidVersion` version of `com.google.android.libraries.identity.googleid:googleid` (default: `1.2.1`)
-- `$facebookLoginVersion` version of `com.facebook.android:facebook-login` (default: `18.3.0`)
 
 This can be useful if you encounter dependency conflicts with other plugins in your project.
 

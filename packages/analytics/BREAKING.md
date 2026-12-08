@@ -27,12 +27,6 @@ If your `Podfile` has the `CapacitorFirebaseAnalytics/AnalyticsWithoutAdIdSuppor
 
 Remove the `symlink` option for `@capacitor-firebase/analytics` from `experimental.ios.spm.packageOptions` in your Capacitor configuration. The plugin does not need it, and with the Capacitor CLI 9.0.0 the option stops the iOS build.
 
-### Variables
-
-- On Android, the `firebaseAnalyticsVersion` variable has been updated to `24.0.0`.
-
-See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
-
 ### Peer Dependencies
 
 The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure your project uses a compatible version of `firebase` before upgrading. This version of `firebase` needs Node.js 24.12 or later. See the [release notes](https://firebase.google.com/support/release-notes/js) for the changes of the SDK.
@@ -71,6 +65,28 @@ A consent status other than `ConsentStatus.Granted` or `ConsentStatus.Denied` is
 The consent types `functionalityStorage`, `personalizationStorage` and `securityStorage` only exist on Web. On Android and iOS, setting them has no effect. Before, a call with `ConsentType.FunctionalityStorage` or `ConsentType.PersonalizationStorage` was rejected on Android and iOS.
 
 On Web, set all consent types with one call at the start of the page. Until the first other call of this plugin, a `setConsent` call replaces the call before it. This was already so, but one call per consent type could then only set the last one.
+
+### Android Gradle variables
+
+This plugin no longer reads the following variable from your app's `variables.gradle` file:
+
+- `firebaseAnalyticsVersion` (`com.google.firebase:firebase-analytics`)
+
+If you never set this variable, nothing changes for you. If you did, the plugin now ignores it and you can remove it, unless something else in your app still uses it.
+
+If you need another version of the library, set it in your app's `android/app/build.gradle` file:
+
+```groovy
+dependencies {
+    constraints {
+        implementation('com.google.firebase:firebase-analytics') {
+            version {
+                strictly '<version>'
+            }
+        }
+    }
+}
+```
 
 ## Version 8.x.x
 
