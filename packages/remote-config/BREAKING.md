@@ -24,32 +24,6 @@ This plugin no longer supports CocoaPods, because Firebase no longer publishes i
 
 Remove the `symlink` option for `@capacitor-firebase/remote-config` from `experimental.ios.spm.packageOptions` in your Capacitor configuration. The plugin does not need it, and with the Capacitor CLI 9.0.0 the option stops the iOS build.
 
-### Variables
-
-- On Android, the `com.google.firebase:firebase-config` library has been updated to version `24.0.1`.
-
-See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
-
-This plugin no longer reads the following variable from your app's `variables.gradle` file:
-
-- `firebaseConfigVersion` (`com.google.firebase:firebase-config`)
-
-If you never set this variable, nothing changes for you. If you did, the plugin now ignores it and you can remove it, unless something else in your app still uses it.
-
-If you need another version of the library, set it in your app's `android/app/build.gradle` file:
-
-```groovy
-dependencies {
-    constraints {
-        implementation('com.google.firebase:firebase-config') {
-            version {
-                strictly '<version>'
-            }
-        }
-    }
-}
-```
-
 ### Peer Dependencies
 
 The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure your project uses a compatible version of `firebase` before upgrading. This version of `firebase` needs Node.js 24.12 or later. See the [release notes](https://firebase.google.com/support/release-notes/js) for the changes of the SDK.
@@ -79,6 +53,28 @@ On Android and iOS, `fetchConfig(...)` now uses the minimum fetch interval of `s
 Before, such a call always used 43200 seconds (12 hours) on Android and iOS, also if `setSettings(...)` had set another interval. If your app relies on that, pass `minimumFetchIntervalInSeconds: 43200` to `fetchConfig(...)`.
 
 On Android, `setSettings(...)` keeps its values across app starts. So `fetchConfig(...)` also uses an interval that your app has set in an earlier app start.
+
+### Android Gradle variables
+
+This plugin no longer reads the following variable from your app's `variables.gradle` file:
+
+- `firebaseConfigVersion` (`com.google.firebase:firebase-config`)
+
+If you never set this variable, nothing changes for you. If you did, the plugin now ignores it and you can remove it, unless something else in your app still uses it.
+
+If you need another version of the library, set it in your app's `android/app/build.gradle` file:
+
+```groovy
+dependencies {
+    constraints {
+        implementation('com.google.firebase:firebase-config') {
+            version {
+                strictly '<version>'
+            }
+        }
+    }
+}
+```
 
 ## Version 8.x.x
 

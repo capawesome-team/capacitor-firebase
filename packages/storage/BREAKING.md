@@ -23,32 +23,6 @@ This plugin no longer supports CocoaPods, because Firebase no longer publishes i
 
 Remove the `symlink` option for `@capacitor-firebase/storage` from `experimental.ios.spm.packageOptions` in your Capacitor configuration. The plugin does not need it, and with the Capacitor CLI 9.0.0 the option stops the iOS build.
 
-### Variables
-
-- On Android, the `com.google.firebase:firebase-storage` library has been updated to version `23.0.0`.
-
-See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
-
-This plugin no longer reads the following variable from your app's `variables.gradle` file:
-
-- `firebaseStorageVersion` (`com.google.firebase:firebase-storage`)
-
-If you never set this variable, nothing changes for you. If you did, the plugin now ignores it and you can remove it, unless something else in your app still uses it.
-
-If you need another version of the library, set it in your app's `android/app/build.gradle` file:
-
-```groovy
-dependencies {
-    constraints {
-        implementation('com.google.firebase:firebase-storage') {
-            version {
-                strictly '<version>'
-            }
-        }
-    }
-}
-```
-
 ### Peer Dependencies
 
 The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure your project uses a compatible version of `firebase` before upgrading. This version of `firebase` needs Node.js 24.12 or later. See the [release notes](https://firebase.google.com/support/release-notes/js) for the changes of the SDK.
@@ -84,6 +58,28 @@ const result = await FirebaseStorage.getMetadata({ path: 'images/mountains.png' 
 ```
 
 Check code that compares these values with a number or calculates with them, for example `result.metadataGeneration === 1`.
+
+### Android Gradle variables
+
+This plugin no longer reads the following variable from your app's `variables.gradle` file:
+
+- `firebaseStorageVersion` (`com.google.firebase:firebase-storage`)
+
+If you never set this variable, nothing changes for you. If you did, the plugin now ignores it and you can remove it, unless something else in your app still uses it.
+
+If you need another version of the library, set it in your app's `android/app/build.gradle` file:
+
+```groovy
+dependencies {
+    constraints {
+        implementation('com.google.firebase:firebase-storage') {
+            version {
+                strictly '<version>'
+            }
+        }
+    }
+}
+```
 
 ## Version 8.x.x
 

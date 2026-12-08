@@ -24,34 +24,6 @@ This plugin no longer supports CocoaPods, because Firebase no longer publishes i
 
 This plugin needs the `symlink` package option on iOS. The option needs version 9.1.0 or later of the Capacitor CLI (`@capacitor/cli`). With version 9.0.0, the iOS build fails, see [ionic-team/capacitor#8769](https://github.com/ionic-team/capacitor/issues/8769).
 
-### Variables
-
-- On Android, the `com.google.firebase:firebase-appcheck-playintegrity` library has been updated to version `20.1.0`.
-- On Android, the `com.google.firebase:firebase-appcheck-debug` library has been updated to version `20.1.0`.
-
-See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK.
-
-This plugin no longer reads the following variables from your app's `variables.gradle` file:
-
-- `firebaseAppCheckPlayIntegrityVersion` (`com.google.firebase:firebase-appcheck-playintegrity`)
-- `firebaseAppCheckDebugVersion` (`com.google.firebase:firebase-appcheck-debug`)
-
-If you never set these variables, nothing changes for you. If you did, the plugin now ignores them and you can remove them, unless something else in your app still uses them.
-
-If you need another version of one of the libraries, set it in your app's `android/app/build.gradle` file:
-
-```groovy
-dependencies {
-    constraints {
-        implementation('com.google.firebase:firebase-appcheck-playintegrity') {
-            version {
-                strictly '<version>'
-            }
-        }
-    }
-}
-```
-
 ### Peer Dependencies
 
 The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure your project uses a compatible version of `firebase` before upgrading. This version of `firebase` needs Node.js 24.12 or later. See the [release notes](https://firebase.google.com/support/release-notes/js) for the changes of the SDK.
@@ -81,6 +53,29 @@ The deprecated `debug` option of the `initialize(...)` method has been removed. 
 ### `siteKey` option
 
 The deprecated `siteKey` option of the `initialize(...)` method has been removed. It was only available on the Web. Replace `siteKey: '<key>'` with `provider: new ReCaptchaV3Provider('<key>')` and import `ReCaptchaV3Provider` from `firebase/app-check`. On the Web, `initialize(...)` now rejects with `provider must be provided.` if the `provider` option is not set.
+
+### Android Gradle variables
+
+This plugin no longer reads the following variables from your app's `variables.gradle` file:
+
+- `firebaseAppCheckPlayIntegrityVersion` (`com.google.firebase:firebase-appcheck-playintegrity`)
+- `firebaseAppCheckDebugVersion` (`com.google.firebase:firebase-appcheck-debug`)
+
+If you never set these variables, nothing changes for you. If you did, the plugin now ignores them and you can remove them, unless something else in your app still uses them.
+
+If you need another version of one of the libraries, set it in your app's `android/app/build.gradle` file:
+
+```groovy
+dependencies {
+    constraints {
+        implementation('com.google.firebase:firebase-appcheck-playintegrity') {
+            version {
+                strictly '<version>'
+            }
+        }
+    }
+}
+```
 
 ## Version 8.x.x
 
