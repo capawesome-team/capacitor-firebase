@@ -99,10 +99,6 @@ public class AppleAuthProviderHandler {
     }
 
     private void startActivityForLink(@NonNull OAuthProvider.Builder provider, @NonNull NonEmptyResultCallback<SignInResult> callback) {
-        if (!pluginImplementation.isBrowserAvailable()) {
-            callback.error(CustomExceptions.NO_BROWSER_AVAILABLE);
-            return;
-        }
         FirebaseUser user = pluginImplementation.getFirebaseAuthInstance().getCurrentUser();
         if (user == null) {
             callback.error(CustomExceptions.NO_USER_SIGNED_IN);
@@ -121,10 +117,6 @@ public class AppleAuthProviderHandler {
     }
 
     private void startActivityForSignIn(@NonNull OAuthProvider.Builder provider, @NonNull NonEmptyResultCallback<SignInResult> callback) {
-        if (!pluginImplementation.isBrowserAvailable()) {
-            callback.error(CustomExceptions.NO_BROWSER_AVAILABLE);
-            return;
-        }
         String nonce = generateNonce(32);
         try {
             provider.addCustomParameter("nonce", sha256(nonce));

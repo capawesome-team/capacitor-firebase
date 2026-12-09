@@ -34,6 +34,10 @@ public class FirebaseAppCheckPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func getToken(_ call: CAPPluginCall) {
+        if implementation?.isSelectedProviderSupported() == false {
+            rejectCallAsUnavailable(call)
+            return
+        }
         let options = GetTokenOptions(call)
 
         implementation?.getToken(options, completion: { result, error in
@@ -80,6 +84,10 @@ public class FirebaseAppCheckPlugin: CAPPlugin, CAPBridgedPlugin {
         } else {
             call.reject(error.localizedDescription)
         }
+    }
+
+    private func rejectCallAsUnavailable(_ call: CAPPluginCall) {
+        call.unavailable("This method is not available on this device.")
     }
 
     private func resolveCall(_ call: CAPPluginCall) {
