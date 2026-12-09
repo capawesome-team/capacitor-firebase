@@ -373,6 +373,7 @@ const removeAllListeners = async () => {
 
 * [`checkPermissions()`](#checkpermissions)
 * [`requestPermissions()`](#requestpermissions)
+* [`isAvailable()`](#isavailable)
 * [`isSupported()`](#issupported)
 * [`register(...)`](#register)
 * [`unregister()`](#unregister)
@@ -432,6 +433,29 @@ On **Android**, this method only needs to be called on Android 13+.
 **Returns:** <code>Promise&lt;<a href="#permissionstatus">PermissionStatus</a>&gt;</code>
 
 **Since:** 0.2.2
+
+--------------------
+
+
+### isAvailable()
+
+```typescript
+isAvailable() => Promise<IsAvailableResult>
+```
+
+Check whether push notifications are available on the device.
+
+On **Android**, this resolves to `false` if Google Play services are not
+installed.
+
+On **iOS**, this always resolves to `true`.
+
+On **Web**, this resolves to `false` if the browser does not have all
+the APIs that Firebase Cloud Messaging needs.
+
+**Returns:** <code>Promise&lt;<a href="#isavailableresult">IsAvailableResult</a>&gt;</code>
+
+**Since:** 9.0.0
 
 --------------------
 
@@ -868,6 +892,13 @@ Remove all listeners for this plugin.
 | Prop          | Type                                                        | Since |
 | ------------- | ----------------------------------------------------------- | ----- |
 | **`receive`** | <code><a href="#permissionstate">PermissionState</a></code> | 0.2.2 |
+
+
+#### IsAvailableResult
+
+| Prop              | Type                 | Description                                                    | Since |
+| ----------------- | -------------------- | -------------------------------------------------------------- | ----- |
+| **`isAvailable`** | <code>boolean</code> | Whether or not push notifications are available on the device. | 9.0.0 |
 
 
 #### IsSupportedResult

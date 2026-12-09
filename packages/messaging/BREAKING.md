@@ -63,12 +63,12 @@ On Android, `isSupported` now returns `false` on a device without Google Play se
 
 ### Devices and browsers without push support
 
-The calls that need push support now reject with the error code `UNAVAILABLE` where `isSupported` returns `false`:
+The calls that need push support now reject with the error code `UNAVAILABLE` where `isAvailable` returns `false`:
 
 - On Android, `checkPermissions`, `requestPermissions`, `getToken`, `deleteToken`, `register`, `unregister`, `subscribeToTopic` and `unsubscribeFromTopic` reject on a device without Google Play services. Before, `checkPermissions`, `requestPermissions` and `deleteToken` resolved, and `getToken` rejected with the error message of the Firebase SDK and no error code.
 - On Web, `checkPermissions`, `requestPermissions`, `getToken`, `deleteToken`, `register` and `unregister` reject in a browser without push support. Before, `checkPermissions` and `requestPermissions` resolved with `receive: 'denied'`, and `getToken` and `deleteToken` rejected with an error of the browser or the Firebase SDK.
 
-Call `isSupported` first, or check for `UNAVAILABLE`.
+Call `isAvailable` first, or check for `UNAVAILABLE`.
 
 ### Missing `GoogleService-Info.plist` on iOS
 

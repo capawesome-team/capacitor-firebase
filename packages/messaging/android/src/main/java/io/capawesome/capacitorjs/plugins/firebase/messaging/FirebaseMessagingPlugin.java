@@ -30,6 +30,7 @@ import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.options.Subs
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.options.UnsubscribeFromTopicOptions;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.results.GetDeliveredNotificationsResult;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.results.GetTokenResult;
+import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.results.IsAvailableResult;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.results.IsSupportedResult;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.results.ListChannelsResult;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.results.PermissionStatusResult;
@@ -190,6 +191,27 @@ public class FirebaseMessagingPlugin extends Plugin {
             };
 
             implementation.getToken(callback);
+        } catch (Exception exception) {
+            rejectCall(call, exception);
+        }
+    }
+
+    @PluginMethod
+    public void isAvailable(PluginCall call) {
+        try {
+            NonEmptyResultCallback<IsAvailableResult> callback = new NonEmptyResultCallback<>() {
+                @Override
+                public void success(@NonNull IsAvailableResult result) {
+                    resolveCall(call, result);
+                }
+
+                @Override
+                public void error(@NonNull Exception exception) {
+                    rejectCall(call, exception);
+                }
+            };
+
+            implementation.isAvailable(callback);
         } catch (Exception exception) {
             rejectCall(call, exception);
         }

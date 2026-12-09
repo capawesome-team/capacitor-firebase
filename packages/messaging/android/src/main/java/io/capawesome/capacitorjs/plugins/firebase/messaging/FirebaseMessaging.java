@@ -16,6 +16,7 @@ import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.options.Subs
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.options.UnsubscribeFromTopicOptions;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.results.GetDeliveredNotificationsResult;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.results.GetTokenResult;
+import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.results.IsAvailableResult;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.results.IsSupportedResult;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.results.ListChannelsResult;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.interfaces.EmptyResultCallback;
@@ -84,6 +85,11 @@ public class FirebaseMessaging {
                 GetTokenResult result = new GetTokenResult(token);
                 callback.success(result);
             });
+    }
+
+    public void isAvailable(@NonNull NonEmptyResultCallback<IsAvailableResult> callback) {
+        IsAvailableResult result = new IsAvailableResult(isGooglePlayServicesInstalled());
+        callback.success(result);
     }
 
     public boolean isGooglePlayServicesInstalled() {
