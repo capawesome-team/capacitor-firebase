@@ -61,6 +61,10 @@ public class FirebaseMessagingPlugin extends Plugin {
     @Override
     @PluginMethod
     public void checkPermissions(PluginCall call) {
+        if (!implementation.isGooglePlayServicesInstalled()) {
+            rejectCallAsUnavailable(call);
+            return;
+        }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             resolveCall(call, new PermissionStatusResult("granted"));
             return;
@@ -123,6 +127,10 @@ public class FirebaseMessagingPlugin extends Plugin {
     @PluginMethod
     public void deleteToken(PluginCall call) {
         try {
+            if (!implementation.isGooglePlayServicesInstalled()) {
+                rejectCallAsUnavailable(call);
+                return;
+            }
             EmptyResultCallback callback = new EmptyResultCallback() {
                 @Override
                 public void success() {
@@ -165,6 +173,10 @@ public class FirebaseMessagingPlugin extends Plugin {
     @PluginMethod
     public void getToken(PluginCall call) {
         try {
+            if (!implementation.isGooglePlayServicesInstalled()) {
+                rejectCallAsUnavailable(call);
+                return;
+            }
             NonEmptyResultCallback<GetTokenResult> callback = new NonEmptyResultCallback<>() {
                 @Override
                 public void success(@NonNull GetTokenResult result) {
@@ -311,6 +323,10 @@ public class FirebaseMessagingPlugin extends Plugin {
     @PluginMethod
     public void register(PluginCall call) {
         try {
+            if (!implementation.isGooglePlayServicesInstalled()) {
+                rejectCallAsUnavailable(call);
+                return;
+            }
             EmptyResultCallback callback = new EmptyResultCallback() {
                 @Override
                 public void success() {
@@ -375,6 +391,10 @@ public class FirebaseMessagingPlugin extends Plugin {
     @Override
     @PluginMethod
     public void requestPermissions(PluginCall call) {
+        if (!implementation.isGooglePlayServicesInstalled()) {
+            rejectCallAsUnavailable(call);
+            return;
+        }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
             resolveCall(call, new PermissionStatusResult("granted"));
             return;
@@ -389,6 +409,10 @@ public class FirebaseMessagingPlugin extends Plugin {
     @PluginMethod
     public void subscribeToTopic(PluginCall call) {
         try {
+            if (!implementation.isGooglePlayServicesInstalled()) {
+                rejectCallAsUnavailable(call);
+                return;
+            }
             SubscribeToTopicOptions options = new SubscribeToTopicOptions(call);
             EmptyResultCallback callback = new EmptyResultCallback() {
                 @Override
@@ -411,6 +435,10 @@ public class FirebaseMessagingPlugin extends Plugin {
     @PluginMethod
     public void unregister(PluginCall call) {
         try {
+            if (!implementation.isGooglePlayServicesInstalled()) {
+                rejectCallAsUnavailable(call);
+                return;
+            }
             EmptyResultCallback callback = new EmptyResultCallback() {
                 @Override
                 public void success() {
@@ -432,6 +460,10 @@ public class FirebaseMessagingPlugin extends Plugin {
     @PluginMethod
     public void unsubscribeFromTopic(PluginCall call) {
         try {
+            if (!implementation.isGooglePlayServicesInstalled()) {
+                rejectCallAsUnavailable(call);
+                return;
+            }
             UnsubscribeFromTopicOptions options = new UnsubscribeFromTopicOptions(call);
             EmptyResultCallback callback = new EmptyResultCallback() {
                 @Override
@@ -488,7 +520,7 @@ public class FirebaseMessagingPlugin extends Plugin {
     }
 
     private void rejectCallAsUnavailable(@NonNull PluginCall call) {
-        call.unavailable();
+        call.unavailable("This method is not available on this device.");
     }
 
     private void resolveCall(@NonNull PluginCall call) {

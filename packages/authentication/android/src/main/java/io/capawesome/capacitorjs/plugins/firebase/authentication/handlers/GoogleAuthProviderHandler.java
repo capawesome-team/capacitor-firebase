@@ -20,6 +20,7 @@ import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.ClearCredentialException;
 import androidx.credentials.exceptions.GetCredentialCancellationException;
 import androidx.credentials.exceptions.GetCredentialException;
+import androidx.credentials.exceptions.GetCredentialUnsupportedException;
 import androidx.credentials.exceptions.NoCredentialException;
 import com.google.android.gms.auth.api.identity.AuthorizationRequest;
 import com.google.android.gms.auth.api.identity.AuthorizationResult;
@@ -151,6 +152,9 @@ public class GoogleAuthProviderHandler {
         if (exception instanceof NoCredentialException) {
             // The message of Credential Manager stays, because it names the cause.
             return new CustomException("CREDENTIAL_NOT_AVAILABLE", exception.getMessage());
+        }
+        if (exception instanceof GetCredentialUnsupportedException) {
+            return CustomExceptions.UNAVAILABLE;
         }
         return exception;
     }

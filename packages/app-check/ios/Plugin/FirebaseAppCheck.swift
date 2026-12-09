@@ -1,6 +1,7 @@
 import Foundation
 
 import Capacitor
+import DeviceCheck
 import FirebaseCore
 import FirebaseAppCheck
 
@@ -59,6 +60,13 @@ import FirebaseAppCheck
             AppCheck.appCheck().token(forcingRefresh: false, completion: { _, _ in })
         }
         completion(nil)
+    }
+
+    @objc public func isSelectedProviderSupported() -> Bool {
+        guard CustomAppCheckProviderFactory.shared.providerType == .appAttest else {
+            return true
+        }
+        return DCAppAttestService.shared.isSupported
     }
 
     @objc public func setTokenAutoRefreshEnabled(_ options: SetTokenAutoRefreshEnabledOptions, completion: @escaping (_ error: Error?) -> Void) {

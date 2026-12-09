@@ -9,7 +9,6 @@ import android.service.notification.StatusBarNotification;
 import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
-import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.CustomExceptions;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.options.CreateChannelOptions;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.options.DeleteChannelOptions;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.options.RemoveDeliveredNotificationsOptions;
@@ -87,6 +86,15 @@ public class FirebaseMessaging {
             });
     }
 
+    public boolean isGooglePlayServicesInstalled() {
+        // The Firebase SDK makes the same check and never completes a topic task when it fails.
+        int permissionState = plugin
+            .getContext()
+            .getPackageManager()
+            .checkPermission("com.google.android.c2dm.permission.SEND", "com.google.android.gms");
+        return permissionState != PackageManager.PERMISSION_DENIED;
+    }
+
     public void isSupported(@NonNull NonEmptyResultCallback<IsSupportedResult> callback) {
         IsSupportedResult result = new IsSupportedResult(isGooglePlayServicesInstalled());
         callback.success(result);
@@ -132,10 +140,6 @@ public class FirebaseMessaging {
     }
 
     public void subscribeToTopic(@NonNull SubscribeToTopicOptions options, @NonNull EmptyResultCallback callback) {
-        if (!isGooglePlayServicesInstalled()) {
-            callback.error(CustomExceptions.GOOGLE_PLAY_SERVICES_UNAVAILABLE);
-            return;
-        }
         getFirebaseMessagingInstance()
             .subscribeToTopic(options.getTopic())
             .addOnSuccessListener(unused -> {
@@ -159,10 +163,6 @@ public class FirebaseMessaging {
     }
 
     public void unsubscribeFromTopic(@NonNull UnsubscribeFromTopicOptions options, @NonNull EmptyResultCallback callback) {
-        if (!isGooglePlayServicesInstalled()) {
-            callback.error(CustomExceptions.GOOGLE_PLAY_SERVICES_UNAVAILABLE);
-            return;
-        }
         getFirebaseMessagingInstance()
             .unsubscribeFromTopic(options.getTopic())
             .addOnSuccessListener(unused -> {
@@ -175,14 +175,5 @@ public class FirebaseMessaging {
 
     private com.google.firebase.messaging.FirebaseMessaging getFirebaseMessagingInstance() {
         return com.google.firebase.messaging.FirebaseMessaging.getInstance();
-    }
-
-    private boolean isGooglePlayServicesInstalled() {
-        // The Firebase SDK makes the same check and never completes a topic task when it fails.
-        int permissionState = plugin
-            .getContext()
-            .getPackageManager()
-            .checkPermission("com.google.android.c2dm.permission.SEND", "com.google.android.gms");
-        return permissionState != PackageManager.PERMISSION_DENIED;
     }
 }

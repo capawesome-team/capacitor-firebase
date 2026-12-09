@@ -105,7 +105,7 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func deleteToken(_ call: CAPPluginCall) {
         guard isFirebaseConfigured else {
-            rejectCallAsUnavailable(call)
+            rejectCall(call, CustomError.firebaseNotConfigured)
             return
         }
 
@@ -130,7 +130,7 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func getToken(_ call: CAPPluginCall) {
         guard isFirebaseConfigured else {
-            rejectCallAsUnavailable(call)
+            rejectCall(call, CustomError.firebaseNotConfigured)
             return
         }
 
@@ -159,7 +159,7 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func register(_ call: CAPPluginCall) {
         guard isFirebaseConfigured else {
-            rejectCallAsUnavailable(call)
+            rejectCall(call, CustomError.firebaseNotConfigured)
             return
         }
 
@@ -200,7 +200,7 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func subscribeToTopic(_ call: CAPPluginCall) {
         guard isFirebaseConfigured else {
-            rejectCallAsUnavailable(call)
+            rejectCall(call, CustomError.firebaseNotConfigured)
             return
         }
 
@@ -221,7 +221,7 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func unregister(_ call: CAPPluginCall) {
         guard isFirebaseConfigured else {
-            rejectCallAsUnavailable(call)
+            rejectCall(call, CustomError.firebaseNotConfigured)
             return
         }
 
@@ -236,7 +236,7 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func unsubscribeFromTopic(_ call: CAPPluginCall) {
         guard isFirebaseConfigured else {
-            rejectCallAsUnavailable(call)
+            rejectCall(call, CustomError.firebaseNotConfigured)
             return
         }
 
@@ -286,12 +286,8 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    private func rejectCallAsUnavailable(_ call: CAPPluginCall) {
-        call.unavailable("Firebase is not configured: GoogleService-Info.plist is missing from the app bundle.")
-    }
-
     private func rejectCallAsUnimplemented(_ call: CAPPluginCall) {
-        call.unimplemented("Not implemented on iOS.")
+        call.unimplemented("This method is not implemented on this platform.")
     }
 
     private func resolveCall(_ call: CAPPluginCall) {

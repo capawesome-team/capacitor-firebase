@@ -291,7 +291,7 @@ public class FirebasePerformancePlugin extends Plugin {
     }
 
     private void rejectCallAsUnimplemented(@NonNull PluginCall call) {
-        call.unimplemented("Not implemented on Android.");
+        call.unimplemented("This method is not implemented on this platform.");
     }
 
     private void resolveCall(@NonNull PluginCall call) {

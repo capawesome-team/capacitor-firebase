@@ -131,17 +131,13 @@ public class FirebaseAnalyticsPlugin: CAPPlugin, CAPBridgedPlugin {
         do {
             let options = try LogTransactionOptions(call)
 
-            if #available(iOS 15.0, *) {
-                implementation?.logTransaction(options, completion: { error in
-                    if let error = error {
-                        self.rejectCall(call, error)
-                    } else {
-                        self.resolveCall(call)
-                    }
-                })
-            } else {
-                rejectCallAsUnavailable(call)
-            }
+            implementation?.logTransaction(options, completion: { error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call)
+                }
+            })
         } catch {
             rejectCall(call, error)
         }
@@ -250,12 +246,8 @@ public class FirebaseAnalyticsPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    private func rejectCallAsUnavailable(_ call: CAPPluginCall) {
-        call.unavailable("Not available on iOS < 15.0.")
-    }
-
     private func rejectCallAsUnimplemented(_ call: CAPPluginCall) {
-        call.unimplemented("Not implemented on iOS.")
+        call.unimplemented("This method is not implemented on this platform.")
     }
 
     private func resolveCall(_ call: CAPPluginCall) {
