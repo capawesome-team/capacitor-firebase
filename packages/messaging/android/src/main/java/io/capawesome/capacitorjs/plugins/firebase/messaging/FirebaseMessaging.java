@@ -3,7 +3,6 @@ package io.capawesome.capacitorjs.plugins.firebase.messaging;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.content.Context;
-import android.content.pm.PackageManager;
 import android.os.Build;
 import android.service.notification.StatusBarNotification;
 import android.util.Log;
@@ -86,17 +85,8 @@ public class FirebaseMessaging {
             });
     }
 
-    public boolean isGooglePlayServicesInstalled() {
-        // The Firebase SDK makes the same check and never completes a topic task when it fails.
-        int permissionState = plugin
-            .getContext()
-            .getPackageManager()
-            .checkPermission("com.google.android.c2dm.permission.SEND", "com.google.android.gms");
-        return permissionState != PackageManager.PERMISSION_DENIED;
-    }
-
     public void isSupported(@NonNull NonEmptyResultCallback<IsSupportedResult> callback) {
-        IsSupportedResult result = new IsSupportedResult(isGooglePlayServicesInstalled());
+        IsSupportedResult result = new IsSupportedResult(true);
         callback.success(result);
     }
 
@@ -140,14 +130,9 @@ public class FirebaseMessaging {
     }
 
     public void subscribeToTopic(@NonNull SubscribeToTopicOptions options, @NonNull EmptyResultCallback callback) {
-        getFirebaseMessagingInstance()
-            .subscribeToTopic(options.getTopic())
-            .addOnSuccessListener(unused -> {
-                callback.success();
-            })
-            .addOnFailureListener(exception -> {
-                callback.error(exception);
-            });
+        // NEVER wait for the task. The Firebase SDK never completes it on a device without Google Play services.
+        getFirebaseMessagingInstance().subscribeToTopic(options.getTopic());
+        callback.success();
     }
 
     public void unregister(@NonNull EmptyResultCallback callback) {
@@ -163,14 +148,9 @@ public class FirebaseMessaging {
     }
 
     public void unsubscribeFromTopic(@NonNull UnsubscribeFromTopicOptions options, @NonNull EmptyResultCallback callback) {
-        getFirebaseMessagingInstance()
-            .unsubscribeFromTopic(options.getTopic())
-            .addOnSuccessListener(unused -> {
-                callback.success();
-            })
-            .addOnFailureListener(exception -> {
-                callback.error(exception);
-            });
+        // NEVER wait for the task. The Firebase SDK never completes it on a device without Google Play services.
+        getFirebaseMessagingInstance().unsubscribeFromTopic(options.getTopic());
+        callback.success();
     }
 
     private com.google.firebase.messaging.FirebaseMessaging getFirebaseMessagingInstance() {

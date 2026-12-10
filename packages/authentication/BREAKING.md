@@ -223,16 +223,6 @@ Without the trait, the method rejects with an error that says the SDK is not inc
 
 The `Lite` package trait was removed, because no SDK is included by default. Remove `Lite` from your configuration, otherwise the build fails.
 
-### Devices that cannot run the sign-in flow on Android
-
-On Android, the following calls now reject with the error code `UNAVAILABLE` if the device cannot run the sign-in flow. Before, they rejected without an error code.
-
-- `signInWithApple`, `signInWithGithub`, `signInWithMicrosoft`, `signInWithOpenIdConnect`, `signInWithTwitter`, `signInWithYahoo` and their link methods, if no browser is installed. Before, the message was `No browser is available to complete the sign-in flow.`
-- `signInWithGoogle` and `linkWithGoogle`, if Credential Manager reports that the device does not support it (`GetCredentialUnsupportedException`).
-- `signInWithPlayGames` and `linkWithPlayGames`, if Google Play services are missing, too old, disabled or invalid on the device, or if the installed version lacks a feature that Play Games needs.
-
-If your app checks the error message for one of these cases, check for `UNAVAILABLE` instead.
-
 ### Android Gradle variables
 
 This plugin no longer reads the following variables from your app's `variables.gradle` file:

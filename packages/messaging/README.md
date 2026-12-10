@@ -444,8 +444,7 @@ isSupported() => Promise<IsSupportedResult>
 
 Checks if all required APIs exist.
 
-On Android, returns `false` if Google Play services are not installed.
-Always returns `true` on iOS.
+Always returns `true` on Android and iOS.
 
 **Returns:** <code>Promise&lt;<a href="#issupportedresult">IsSupportedResult</a>&gt;</code>
 
@@ -614,8 +613,7 @@ Only available for Android and iOS.
 subscribeToTopic(options: SubscribeToTopicOptions) => Promise<void>
 ```
 
-Subscribes to a topic.
-The call resolves once the server has confirmed the subscription.
+Subscribes to topic in the background.
 
 Only available for Android and iOS.
 
@@ -634,8 +632,7 @@ Only available for Android and iOS.
 unsubscribeFromTopic(options: UnsubscribeFromTopicOptions) => Promise<void>
 ```
 
-Unsubscribes from a topic.
-The call resolves once the server has confirmed it.
+Unsubscribes from topic in the background.
 
 Only available for Android and iOS.
 

@@ -105,7 +105,7 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func deleteToken(_ call: CAPPluginCall) {
         guard isFirebaseConfigured else {
-            rejectCall(call, CustomError.firebaseNotConfigured)
+            rejectCallAsUnavailable(call)
             return
         }
 
@@ -130,7 +130,7 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func getToken(_ call: CAPPluginCall) {
         guard isFirebaseConfigured else {
-            rejectCall(call, CustomError.firebaseNotConfigured)
+            rejectCallAsUnavailable(call)
             return
         }
 
@@ -200,7 +200,7 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func subscribeToTopic(_ call: CAPPluginCall) {
         guard isFirebaseConfigured else {
-            rejectCall(call, CustomError.firebaseNotConfigured)
+            rejectCallAsUnavailable(call)
             return
         }
 
@@ -236,7 +236,7 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func unsubscribeFromTopic(_ call: CAPPluginCall) {
         guard isFirebaseConfigured else {
-            rejectCall(call, CustomError.firebaseNotConfigured)
+            rejectCallAsUnavailable(call)
             return
         }
 
@@ -284,6 +284,11 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
         } else {
             call.reject(error.localizedDescription)
         }
+    }
+
+    private func rejectCallAsUnavailable(_ call: CAPPluginCall) {
+        // ALWAYS keep UNAVAILABLE here. Earlier versions gave it and apps may check for it.
+        call.unavailable(CustomError.firebaseNotConfigured.localizedDescription)
     }
 
     private func rejectCallAsUnimplemented(_ call: CAPPluginCall) {

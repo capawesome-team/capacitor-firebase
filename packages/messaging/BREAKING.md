@@ -39,40 +39,11 @@ The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure you
 
 The Firebase iOS SDK has been updated to version `13.2.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
 
-### Token and topic calls on Android
+### `deleteToken` on Android
 
-On Android, `deleteToken`, `subscribeToTopic` and `unsubscribeFromTopic` now wait for the Firebase SDK, as on iOS. They resolve when the operation is done and reject when it fails.
+On Android, `deleteToken` now waits for the Firebase SDK, as on iOS. It resolves when the operation is done and rejects when it fails.
 
-Before, these calls resolved at once, also when the operation failed later.
-
-```typescript
-await FirebaseMessaging.subscribeToTopic({ topic: 'invalid topic!' });
-// Before: resolves on Android
-// Now: rejects with the error of the Firebase SDK
-```
-
-Things to know about `subscribeToTopic` and `unsubscribeFromTopic`:
-
-- Without a network connection, or while the server cannot be reached, the call waits and the Firebase SDK tries again later. Do not let the start of your app wait for these calls.
-- On a device without Google Play services, the call rejects with the error code `UNAVAILABLE`.
-- If your app sets the version of `firebase-messaging` itself, use `26.0.2` or later. With an older version, a topic call can stay open for good, for example when the server refuses it or when it starts without a network.
-
-### `isSupported` on Android
-
-On Android, `isSupported` now returns `false` on a device without Google Play services. Before, it always returned `true`.
-
-### Devices and browsers without push support
-
-The calls that need push support now reject with the error code `UNAVAILABLE` where `isSupported` returns `false`:
-
-- On Android, `checkPermissions`, `requestPermissions`, `getToken`, `deleteToken`, `register`, `unregister`, `subscribeToTopic` and `unsubscribeFromTopic` reject on a device without Google Play services. Before, `checkPermissions`, `requestPermissions` and `deleteToken` resolved, and `getToken` rejected with the error message of the Firebase SDK and no error code.
-- On Web, `checkPermissions`, `requestPermissions`, `getToken`, `deleteToken`, `register` and `unregister` reject in a browser without push support. Before, `checkPermissions` and `requestPermissions` resolved with `receive: 'denied'`, and `getToken` and `deleteToken` rejected with an error of the browser or the Firebase SDK.
-
-Call `isSupported` first, or check for `UNAVAILABLE`.
-
-### Missing `GoogleService-Info.plist` on iOS
-
-On iOS, a missing `GoogleService-Info.plist` file is no longer reported as `UNAVAILABLE`, because it is a mistake in the setup of the app. The calls that need Firebase, such as `getToken` and `subscribeToTopic`, now reject without an error code in this case. The message stays the same. Add the file to your app.
+Before, this call resolved at once, also when the operation failed later.
 
 ### Android Gradle variables
 

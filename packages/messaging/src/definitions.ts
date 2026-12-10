@@ -50,8 +50,7 @@ export interface FirebaseMessagingPlugin {
   /**
    * Checks if all required APIs exist.
    *
-   * On Android, returns `false` if Google Play services are not installed.
-   * Always returns `true` on iOS.
+   * Always returns `true` on Android and iOS.
    *
    * @since 0.3.1
    */
@@ -150,8 +149,7 @@ export interface FirebaseMessagingPlugin {
    */
   removeAllDeliveredNotifications(): Promise<void>;
   /**
-   * Subscribes to a topic.
-   * The call resolves once the server has confirmed the subscription.
+   * Subscribes to topic in the background.
    *
    * Only available for Android and iOS.
    *
@@ -159,8 +157,7 @@ export interface FirebaseMessagingPlugin {
    */
   subscribeToTopic(options: SubscribeToTopicOptions): Promise<void>;
   /**
-   * Unsubscribes from a topic.
-   * The call resolves once the server has confirmed it.
+   * Unsubscribes from topic in the background.
    *
    * Only available for Android and iOS.
    *

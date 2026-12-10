@@ -350,10 +350,6 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void linkWithApple(PluginCall call) {
         try {
-            if (!implementation.isBrowserAvailable()) {
-                rejectCallAsUnavailable(call);
-                return;
-            }
             SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
             NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
                 @Override
@@ -442,10 +438,6 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void linkWithGithub(PluginCall call) {
         try {
-            if (!implementation.isBrowserAvailable()) {
-                rejectCallAsUnavailable(call);
-                return;
-            }
             SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
             NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
                 @Override
@@ -490,10 +482,6 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void linkWithMicrosoft(PluginCall call) {
         try {
-            if (!implementation.isBrowserAvailable()) {
-                rejectCallAsUnavailable(call);
-                return;
-            }
             SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
             NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
                 @Override
@@ -516,10 +504,6 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void linkWithOpenIdConnect(PluginCall call) {
         try {
-            if (!implementation.isBrowserAvailable()) {
-                rejectCallAsUnavailable(call);
-                return;
-            }
             SignInWithOpenIdConnectOptions options = new SignInWithOpenIdConnectOptions(call, config);
             NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
                 @Override
@@ -585,10 +569,6 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void linkWithTwitter(PluginCall call) {
         try {
-            if (!implementation.isBrowserAvailable()) {
-                rejectCallAsUnavailable(call);
-                return;
-            }
             SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
             NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
                 @Override
@@ -611,10 +591,6 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void linkWithYahoo(PluginCall call) {
         try {
-            if (!implementation.isBrowserAvailable()) {
-                rejectCallAsUnavailable(call);
-                return;
-            }
             SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
             NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
                 @Override
@@ -848,10 +824,6 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void signInWithApple(PluginCall call) {
         try {
-            if (!implementation.isBrowserAvailable()) {
-                rejectCallAsUnavailable(call);
-                return;
-            }
             SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
             NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
                 @Override
@@ -967,10 +939,6 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void signInWithGithub(PluginCall call) {
         try {
-            if (!implementation.isBrowserAvailable()) {
-                rejectCallAsUnavailable(call);
-                return;
-            }
             SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
             NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
                 @Override
@@ -1015,10 +983,6 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void signInWithMicrosoft(PluginCall call) {
         try {
-            if (!implementation.isBrowserAvailable()) {
-                rejectCallAsUnavailable(call);
-                return;
-            }
             SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
             NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
                 @Override
@@ -1041,10 +1005,6 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void signInWithOpenIdConnect(PluginCall call) {
         try {
-            if (!implementation.isBrowserAvailable()) {
-                rejectCallAsUnavailable(call);
-                return;
-            }
             SignInWithOpenIdConnectOptions options = new SignInWithOpenIdConnectOptions(call, config);
             NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
                 @Override
@@ -1111,10 +1071,6 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void signInWithTwitter(PluginCall call) {
         try {
-            if (!implementation.isBrowserAvailable()) {
-                rejectCallAsUnavailable(call);
-                return;
-            }
             SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
             NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
                 @Override
@@ -1137,10 +1093,6 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     @PluginMethod
     public void signInWithYahoo(PluginCall call) {
         try {
-            if (!implementation.isBrowserAvailable()) {
-                rejectCallAsUnavailable(call);
-                return;
-            }
             SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);
             NonEmptyResultCallback<SignInResult> callback = new NonEmptyResultCallback<>() {
                 @Override
@@ -1367,10 +1319,6 @@ public class FirebaseAuthenticationPlugin extends Plugin {
         } else {
             call.reject(message, code);
         }
-    }
-
-    private void rejectCallAsUnavailable(@NonNull PluginCall call) {
-        call.unavailable("This method is not available on this device.");
     }
 
     private void rejectCallAsUnimplemented(@NonNull PluginCall call) {
