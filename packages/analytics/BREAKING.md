@@ -33,7 +33,7 @@ The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure you
 
 ### iOS Dependencies
 
-The Firebase iOS SDK has been updated to version `13.2.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
+The Firebase iOS SDK has been updated to version `13.3.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
 
 ### Screen class on iOS
 

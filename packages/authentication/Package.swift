@@ -21,7 +21,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/ionic-team/capacitor.git", from: "9.0.0"),
-        .package(url: "https://github.com/firebase/firebase-ios-sdk.git", .upToNextMajor(from: "13.2.0")),
+        .package(url: "https://github.com/firebase/firebase-ios-sdk.git", .upToNextMajor(from: "13.3.0")),
         .package(url: "https://github.com/google/GoogleSignIn-iOS", from: "10.1.0"),
         // NEVER allow 18.1.0 to 19.0.1. Their frameworks can stop an app from starting after an App Store update (facebook-ios-sdk issue 3997).
         .package(url: "https://github.com/facebook/facebook-ios-sdk.git", "18.0.0"..<"18.1.0")

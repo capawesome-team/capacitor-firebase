@@ -33,7 +33,15 @@ The plugin now has the `firebase` peer dependency in version `^13.4.0`, because 
 
 ### iOS Dependencies
 
-The Firebase iOS SDK has been updated to version `13.2.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
+The Firebase iOS SDK has been updated to version `13.3.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
+
+### Heap dump uploads on Android
+
+This affects apps that run on Android 17 or newer and have data collection enabled.
+
+The plugin now uses version `21.1.1` of the `firebase-crashlytics` library, the newest version. From version `21.1.0` on, the Crashlytics SDK uploads a heap dump when your app runs out of memory. A heap dump is a copy of the memory of your app and can contain user data. The SDK does not upload it on a metered network, and not while data collection is turned off with `setEnabled(...)`.
+
+See the [release notes](https://firebase.google.com/support/release-notes/android) for the changes of the SDK. To stay on a version without heap dump uploads, set version `21.0.1` as shown in [Android Gradle variables](#android-gradle-variables).
 
 ### Values of custom keys
 
