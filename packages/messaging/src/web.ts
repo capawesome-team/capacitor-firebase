@@ -20,6 +20,7 @@ import type {
   GetDeliveredNotificationsResult,
   GetTokenOptions,
   GetTokenResult,
+  IsAvailableResult,
   IsSupportedResult,
   ListChannelsResult,
   NotificationReceivedEvent,
@@ -80,6 +81,13 @@ export class FirebaseMessagingWeb
     );
     return {
       receive,
+    };
+  }
+
+  public async isAvailable(): Promise<IsAvailableResult> {
+    const isAvailable = await isSupportedInWeb();
+    return {
+      isAvailable,
     };
   }
 

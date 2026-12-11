@@ -31,7 +31,7 @@ If your app imports from `firebase/firestore` and the type check fails with `Can
 
 ### iOS Dependencies
 
-The Firebase iOS SDK has been updated to version `13.2.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
+The Firebase iOS SDK has been updated to version `13.3.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
 
 ### Null values on Android
 

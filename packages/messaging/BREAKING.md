@@ -29,7 +29,7 @@ Remove the `symlink` option for `@capacitor-firebase/messaging` from `experiment
 
 ### Android Dependencies
 
-With version `26.0.2` of the `firebase-messaging` library, the Firebase SDK sends topic requests directly to the FCM Registration API. If the API key of your Android app has API restrictions, make sure that the FCM Registration API and the Firebase Installations API are on its allowlist.
+The plugin now uses version `26.0.3` of the `firebase-messaging` library. From version `26.0.2` on, the Firebase SDK sends topic requests directly to the FCM Registration API. If the API key of your Android app has API restrictions, make sure that the FCM Registration API and the Firebase Installations API are on its allowlist.
 
 ### Peer Dependencies
 
@@ -37,7 +37,7 @@ The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure you
 
 ### iOS Dependencies
 
-The Firebase iOS SDK has been updated to version `13.2.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
+The Firebase iOS SDK has been updated to version `13.3.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
 
 ### Token and topic calls on Android
 
@@ -54,7 +54,7 @@ await FirebaseMessaging.subscribeToTopic({ topic: 'invalid topic!' });
 Things to know about `subscribeToTopic` and `unsubscribeFromTopic`:
 
 - Without a network connection, or while the server cannot be reached, the call waits and the Firebase SDK tries again later. Do not let the start of your app wait for these calls.
-- On a device without Google Play services, the Firebase SDK never finishes the operation, so the call neither resolves nor rejects.
+- On a device without Google Play services, the Firebase SDK never finishes the operation, so the call neither resolves nor rejects. Call `isAvailable` first.
 - If your app sets the version of `firebase-messaging` itself, use `26.0.2` or later. With an older version, a topic call can stay open for good, for example when the server refuses it or when it starts without a network.
 
 ### Android Gradle variables
