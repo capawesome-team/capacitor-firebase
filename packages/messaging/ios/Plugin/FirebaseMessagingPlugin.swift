@@ -19,6 +19,7 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "deleteToken", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getDeliveredNotifications", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "getToken", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "isAvailable", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "isSupported", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "listChannels", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "register", returnType: CAPPluginReturnPromise),
@@ -135,6 +136,16 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
         }
 
         implementation?.getToken(completion: { result, error in
+            if let error = error {
+                self.rejectCall(call, error)
+            } else {
+                self.resolveCall(call, result)
+            }
+        })
+    }
+
+    @objc func isAvailable(_ call: CAPPluginCall) {
+        implementation?.isAvailable(completion: { result, error in
             if let error = error {
                 self.rejectCall(call, error)
             } else {

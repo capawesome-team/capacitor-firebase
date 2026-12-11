@@ -8,6 +8,8 @@ import android.service.notification.StatusBarNotification;
 import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
+import com.google.android.gms.common.ConnectionResult;
+import com.google.android.gms.common.GoogleApiAvailability;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.options.CreateChannelOptions;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.options.DeleteChannelOptions;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.options.RemoveDeliveredNotificationsOptions;
@@ -15,6 +17,7 @@ import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.options.Subs
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.options.UnsubscribeFromTopicOptions;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.results.GetDeliveredNotificationsResult;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.results.GetTokenResult;
+import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.results.IsAvailableResult;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.results.IsSupportedResult;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.results.ListChannelsResult;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.interfaces.EmptyResultCallback;
@@ -83,6 +86,12 @@ public class FirebaseMessaging {
                 GetTokenResult result = new GetTokenResult(token);
                 callback.success(result);
             });
+    }
+
+    public void isAvailable(@NonNull NonEmptyResultCallback<IsAvailableResult> callback) {
+        int status = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(plugin.getContext());
+        IsAvailableResult result = new IsAvailableResult(status == ConnectionResult.SUCCESS);
+        callback.success(result);
     }
 
     public void isSupported(@NonNull NonEmptyResultCallback<IsSupportedResult> callback) {
