@@ -445,10 +445,7 @@ isAvailable() => Promise<IsAvailableResult>
 
 Check whether push notifications are available on the device.
 
-On **Android**, this resolves to `false` if Google Play services are not
-installed.
-
-On **iOS**, this always resolves to `true`.
+On **Android** and **iOS**, this always resolves to `true`.
 
 On **Web**, this resolves to `false` if the browser does not have all
 the APIs that Firebase Cloud Messaging needs.
@@ -468,8 +465,7 @@ isSupported() => Promise<IsSupportedResult>
 
 Checks if all required APIs exist.
 
-On Android, returns `false` if Google Play services are not installed.
-Always returns `true` on iOS.
+Always returns `true` on Android and iOS.
 
 **Returns:** <code>Promise&lt;<a href="#issupportedresult">IsSupportedResult</a>&gt;</code>
 
@@ -641,6 +637,9 @@ subscribeToTopic(options: SubscribeToTopicOptions) => Promise<void>
 Subscribes to a topic.
 The call resolves once the server has confirmed the subscription.
 
+On Android, the call waits while the device has no network connection.
+On an Android device without Google Play services, it never returns.
+
 Only available for Android and iOS.
 
 | Param         | Type                                                                        |
@@ -660,6 +659,9 @@ unsubscribeFromTopic(options: UnsubscribeFromTopicOptions) => Promise<void>
 
 Unsubscribes from a topic.
 The call resolves once the server has confirmed it.
+
+On Android, the call waits while the device has no network connection.
+On an Android device without Google Play services, it never returns.
 
 Only available for Android and iOS.
 
