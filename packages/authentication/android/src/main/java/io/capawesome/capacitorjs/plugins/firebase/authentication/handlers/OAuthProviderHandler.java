@@ -76,6 +76,10 @@ public class OAuthProviderHandler {
     }
 
     private void startActivityForLink(@NonNull OAuthProvider.Builder provider, @NonNull NonEmptyResultCallback<SignInResult> callback) {
+        if (!pluginImplementation.isBrowserAvailable()) {
+            callback.error(CustomExceptions.NO_BROWSER_AVAILABLE);
+            return;
+        }
         FirebaseUser user = pluginImplementation.getFirebaseAuthInstance().getCurrentUser();
         if (user == null) {
             callback.error(CustomExceptions.NO_USER_SIGNED_IN);
@@ -88,6 +92,10 @@ public class OAuthProviderHandler {
     }
 
     private void startActivityForSignIn(@NonNull OAuthProvider.Builder provider, @NonNull NonEmptyResultCallback<SignInResult> callback) {
+        if (!pluginImplementation.isBrowserAvailable()) {
+            callback.error(CustomExceptions.NO_BROWSER_AVAILABLE);
+            return;
+        }
         pluginImplementation
             .getFirebaseAuthInstance()
             .startActivityForSignInWithProvider(pluginImplementation.getPlugin().getActivity(), provider.build())
