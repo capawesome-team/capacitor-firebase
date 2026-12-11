@@ -257,6 +257,8 @@ Things to know:
 - On your server, use the `fid` field of the FCM HTTP v1 API to send a message to the FID.
 - Subscribe to your topics again when the FID changes.
 - On the Web, do not use `register()` together with `getToken()`.
+- On the Web, a call of a callable function can stop the delivery of messages to the FID, because the Firebase JavaScript SDK then requests an FCM registration token on its own. See [firebase-js-sdk#10135](https://github.com/firebase/firebase-js-sdk/issues/10135).
+- On Android, a callable function no longer receives an FCM registration token (`instanceIdToken`) once Firebase Installation IDs are enabled.
 
 ### Retrieve or delete the FCM token (deprecated)
 
