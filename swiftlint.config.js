@@ -8,7 +8,6 @@ module.exports = {
   excluded: [
     `${__dirname}/packages/*/.build`,
     `${__dirname}/packages/*/example*`,
-    `${__dirname}/packages/*/ios/Pods`,
     `${__dirname}/packages/*/node_modules`,
   ],
 };
