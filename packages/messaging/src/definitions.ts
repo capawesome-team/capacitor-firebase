@@ -50,7 +50,10 @@ export interface FirebaseMessagingPlugin {
   /**
    * Check whether push notifications are available on the device.
    *
-   * On **Android** and **iOS**, this always resolves to `true`.
+   * On **Android**, this resolves to `false` if Google Play services is
+   * missing, outdated or disabled on the device.
+   *
+   * On **iOS**, this always resolves to `true`.
    *
    * On **Web**, this resolves to `false` if the browser does not have all
    * the APIs that Firebase Cloud Messaging needs.

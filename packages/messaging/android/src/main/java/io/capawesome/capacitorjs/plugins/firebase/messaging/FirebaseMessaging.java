@@ -8,6 +8,8 @@ import android.service.notification.StatusBarNotification;
 import android.util.Log;
 import androidx.annotation.NonNull;
 import androidx.annotation.RequiresApi;
+import com.google.android.gms.common.ConnectionResult;
+import com.google.android.gms.common.GoogleApiAvailability;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.options.CreateChannelOptions;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.options.DeleteChannelOptions;
 import io.capawesome.capacitorjs.plugins.firebase.messaging.classes.options.RemoveDeliveredNotificationsOptions;
@@ -87,7 +89,8 @@ public class FirebaseMessaging {
     }
 
     public void isAvailable(@NonNull NonEmptyResultCallback<IsAvailableResult> callback) {
-        IsAvailableResult result = new IsAvailableResult(true);
+        int status = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(plugin.getContext());
+        IsAvailableResult result = new IsAvailableResult(status == ConnectionResult.SUCCESS);
         callback.success(result);
     }
 
