@@ -616,6 +616,9 @@ subscribeToTopic(options: SubscribeToTopicOptions) => Promise<void>
 Subscribes to a topic.
 The call resolves once the server has confirmed the subscription.
 
+On Android, the call waits while the device has no network connection.
+On an Android device without Google Play services, it never returns.
+
 Only available for Android and iOS.
 
 | Param         | Type                                                                        |
@@ -635,6 +638,9 @@ unsubscribeFromTopic(options: UnsubscribeFromTopicOptions) => Promise<void>
 
 Unsubscribes from a topic.
 The call resolves once the server has confirmed it.
+
+On Android, the call waits while the device has no network connection.
+On an Android device without Google Play services, it never returns.
 
 Only available for Android and iOS.
 

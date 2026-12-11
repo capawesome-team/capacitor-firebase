@@ -152,6 +152,9 @@ export interface FirebaseMessagingPlugin {
    * Subscribes to a topic.
    * The call resolves once the server has confirmed the subscription.
    *
+   * On Android, the call waits while the device has no network connection.
+   * On an Android device without Google Play services, it never returns.
+   *
    * Only available for Android and iOS.
    *
    * @since 0.2.2
@@ -160,6 +163,9 @@ export interface FirebaseMessagingPlugin {
   /**
    * Unsubscribes from a topic.
    * The call resolves once the server has confirmed it.
+   *
+   * On Android, the call waits while the device has no network connection.
+   * On an Android device without Google Play services, it never returns.
    *
    * Only available for Android and iOS.
    *
