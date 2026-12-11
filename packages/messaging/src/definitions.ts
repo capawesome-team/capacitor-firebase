@@ -51,12 +51,12 @@ export interface FirebaseMessagingPlugin {
    * Check whether push notifications are available on the device.
    *
    * On **Android**, this resolves to `false` if Google Play services is
-   * missing, outdated or disabled on the device.
+   * missing, outdated, disabled or being updated on the device.
    *
    * On **iOS**, this always resolves to `true`.
    *
    * On **Web**, this resolves to `false` if the browser does not have all
-   * the APIs that Firebase Cloud Messaging needs.
+   * the APIs or blocks the storage that Firebase Cloud Messaging needs.
    *
    * @since 9.0.0
    */
@@ -168,7 +168,8 @@ export interface FirebaseMessagingPlugin {
    * The call resolves once the server has confirmed the subscription.
    *
    * On Android, the call waits while the device has no network connection.
-   * On an Android device without Google Play services, it never returns.
+   * On an Android device without Google Play services, it never returns. Call
+   * `isAvailable()` first.
    *
    * Only available for Android and iOS.
    *
@@ -180,7 +181,8 @@ export interface FirebaseMessagingPlugin {
    * The call resolves once the server has confirmed it.
    *
    * On Android, the call waits while the device has no network connection.
-   * On an Android device without Google Play services, it never returns.
+   * On an Android device without Google Play services, it never returns. Call
+   * `isAvailable()` first.
    *
    * Only available for Android and iOS.
    *

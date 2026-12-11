@@ -54,7 +54,7 @@ await FirebaseMessaging.subscribeToTopic({ topic: 'invalid topic!' });
 Things to know about `subscribeToTopic` and `unsubscribeFromTopic`:
 
 - Without a network connection, or while the server cannot be reached, the call waits and the Firebase SDK tries again later. Do not let the start of your app wait for these calls.
-- On a device without Google Play services, the Firebase SDK never finishes the operation, so the call neither resolves nor rejects.
+- On a device without Google Play services, the Firebase SDK never finishes the operation, so the call neither resolves nor rejects. Call `isAvailable` first.
 - If your app sets the version of `firebase-messaging` itself, use `26.0.2` or later. With an older version, a topic call can stay open for good, for example when the server refuses it or when it starts without a network.
 
 ### Android Gradle variables
