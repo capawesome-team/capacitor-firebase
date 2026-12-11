@@ -53,7 +53,12 @@ export class FirebaseMessagingWeb
   }
 
   public async checkPermissions(): Promise<PermissionStatus> {
-    await this.throwUnavailableErrorIfUnsupported();
+    const isSupported = await isSupportedInWeb();
+    if (!isSupported) {
+      return {
+        receive: 'denied',
+      };
+    }
     const receive = this.convertNotificationPermissionToPermissionState(
       Notification.permission,
     );
@@ -63,7 +68,12 @@ export class FirebaseMessagingWeb
   }
 
   public async requestPermissions(): Promise<PermissionStatus> {
-    await this.throwUnavailableErrorIfUnsupported();
+    const isSupported = await isSupportedInWeb();
+    if (!isSupported) {
+      return {
+        receive: 'denied',
+      };
+    }
     const notificationPermission = await Notification.requestPermission();
     const receive = this.convertNotificationPermissionToPermissionState(
       notificationPermission,
@@ -81,7 +91,6 @@ export class FirebaseMessagingWeb
   }
 
   public async register(options?: RegisterOptions): Promise<void> {
-    await this.throwUnavailableErrorIfUnsupported();
     const messaging = getMessaging();
     // The SDK rejects `register()` if no `onRegistered` handler is set.
     this.subscribeToRegistrationEvents(messaging);
@@ -92,14 +101,12 @@ export class FirebaseMessagingWeb
   }
 
   public async unregister(): Promise<void> {
-    await this.throwUnavailableErrorIfUnsupported();
     const messaging = getMessaging();
     this.subscribeToRegistrationEvents(messaging);
     await unregister(messaging);
   }
 
   public async getToken(options: GetTokenOptions): Promise<GetTokenResult> {
-    await this.throwUnavailableErrorIfUnsupported();
     const messaging = getMessaging();
     const token = await getToken(messaging, {
       vapidKey: options.vapidKey,
@@ -111,7 +118,6 @@ export class FirebaseMessagingWeb
   }
 
   public async deleteToken(): Promise<void> {
-    await this.throwUnavailableErrorIfUnsupported();
     const messaging = getMessaging();
     await deleteToken(messaging);
   }
@@ -209,13 +215,6 @@ export class FirebaseMessagingWeb
     onUnregistered(messaging, installationId =>
       this.handleUnregistered(installationId),
     );
-  }
-
-  private async throwUnavailableErrorIfUnsupported(): Promise<void> {
-    const isSupported = await isSupportedInWeb();
-    if (!isSupported) {
-      throw this.unavailable('This method is not available on this device.');
-    }
   }
 
   private throwUnimplementedError(): never {

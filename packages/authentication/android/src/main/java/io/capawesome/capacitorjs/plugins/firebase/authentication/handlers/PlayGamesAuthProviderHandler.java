@@ -1,9 +1,6 @@
 package io.capawesome.capacitorjs.plugins.firebase.authentication.handlers;
 
 import androidx.annotation.NonNull;
-import com.google.android.gms.common.ConnectionResult;
-import com.google.android.gms.common.api.ApiException;
-import com.google.android.gms.common.api.UnsupportedApiCallException;
 import com.google.android.gms.games.GamesSignInClient;
 import com.google.android.gms.games.PlayGames;
 import com.google.android.gms.tasks.Tasks;
@@ -36,15 +33,7 @@ public class PlayGamesAuthProviderHandler {
                 }
                 requestServerAuthCode(client, callback);
             })
-            .addOnFailureListener(exception -> callback.error(convertGamesException(exception)));
-    }
-
-    @NonNull
-    private static Exception convertGamesException(@NonNull Exception exception) {
-        if (exception instanceof UnsupportedApiCallException || isGooglePlayServicesUnavailableException(exception)) {
-            return CustomExceptions.UNAVAILABLE;
-        }
-        return exception;
+            .addOnFailureListener(callback::error);
     }
 
     @NonNull
@@ -53,25 +42,6 @@ public class PlayGamesAuthProviderHandler {
         SignInResult result = new SignInResult(credential);
         result.setServerAuthCode(serverAuthCode);
         return result;
-    }
-
-    private static boolean isGooglePlayServicesUnavailableException(@NonNull Exception exception) {
-        if (!(exception instanceof ApiException)) {
-            return false;
-        }
-        ConnectionResult connectionResult = ((ApiException) exception).getStatus().getConnectionResult();
-        if (connectionResult == null) {
-            return false;
-        }
-        switch (connectionResult.getErrorCode()) {
-            case ConnectionResult.SERVICE_MISSING:
-            case ConnectionResult.SERVICE_VERSION_UPDATE_REQUIRED:
-            case ConnectionResult.SERVICE_DISABLED:
-            case ConnectionResult.SERVICE_INVALID:
-                return true;
-            default:
-                return false;
-        }
     }
 
     private void requestServerAuthCode(@NonNull GamesSignInClient client, @NonNull NonEmptyResultCallback<SignInResult> callback) {
