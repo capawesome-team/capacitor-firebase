@@ -92,6 +92,11 @@ import FirebaseCore
         self.plugin.notifyNotificationReceivedListeners(NotificationReceivedEvent(notification: notification))
     }
 
+    @objc public func isAvailable(completion: @escaping (_ result: IsAvailableResult?, _ error: Error?) -> Void) {
+        let result = IsAvailableResult(isAvailable: true)
+        completion(result, nil)
+    }
+
     @objc public func isSupported(completion: @escaping (_ result: IsSupportedResult?, _ error: Error?) -> Void) {
         let result = IsSupportedResult(isSupported: true)
         completion(result, nil)
