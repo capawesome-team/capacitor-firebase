@@ -130,9 +130,14 @@ public class FirebaseMessaging {
     }
 
     public void subscribeToTopic(@NonNull SubscribeToTopicOptions options, @NonNull EmptyResultCallback callback) {
-        // NEVER wait for the task. The Firebase SDK never completes it on a device without Google Play services.
-        getFirebaseMessagingInstance().subscribeToTopic(options.getTopic());
-        callback.success();
+        getFirebaseMessagingInstance()
+            .subscribeToTopic(options.getTopic())
+            .addOnSuccessListener(unused -> {
+                callback.success();
+            })
+            .addOnFailureListener(exception -> {
+                callback.error(exception);
+            });
     }
 
     public void unregister(@NonNull EmptyResultCallback callback) {
@@ -148,9 +153,14 @@ public class FirebaseMessaging {
     }
 
     public void unsubscribeFromTopic(@NonNull UnsubscribeFromTopicOptions options, @NonNull EmptyResultCallback callback) {
-        // NEVER wait for the task. The Firebase SDK never completes it on a device without Google Play services.
-        getFirebaseMessagingInstance().unsubscribeFromTopic(options.getTopic());
-        callback.success();
+        getFirebaseMessagingInstance()
+            .unsubscribeFromTopic(options.getTopic())
+            .addOnSuccessListener(unused -> {
+                callback.success();
+            })
+            .addOnFailureListener(exception -> {
+                callback.error(exception);
+            });
     }
 
     private com.google.firebase.messaging.FirebaseMessaging getFirebaseMessagingInstance() {

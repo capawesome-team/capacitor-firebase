@@ -39,11 +39,23 @@ The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure you
 
 The Firebase iOS SDK has been updated to version `13.2.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
 
-### `deleteToken` on Android
+### Token and topic calls on Android
 
-On Android, `deleteToken` now waits for the Firebase SDK, as on iOS. It resolves when the operation is done and rejects when it fails.
+On Android, `deleteToken`, `subscribeToTopic` and `unsubscribeFromTopic` now wait for the Firebase SDK, as on iOS. They resolve when the operation is done and reject when it fails.
 
-Before, this call resolved at once, also when the operation failed later.
+Before, these calls resolved at once, also when the operation failed later.
+
+```typescript
+await FirebaseMessaging.subscribeToTopic({ topic: 'invalid topic!' });
+// Before: resolves on Android
+// Now: rejects with the error of the Firebase SDK
+```
+
+Things to know about `subscribeToTopic` and `unsubscribeFromTopic`:
+
+- Without a network connection, or while the server cannot be reached, the call waits and the Firebase SDK tries again later. Do not let the start of your app wait for these calls.
+- On a device without Google Play services, the Firebase SDK never finishes the operation, so the call neither resolves nor rejects.
+- If your app sets the version of `firebase-messaging` itself, use `26.0.2` or later. With an older version, a topic call can stay open for good, for example when the server refuses it or when it starts without a network.
 
 ### Android Gradle variables
 

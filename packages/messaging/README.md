@@ -613,7 +613,8 @@ Only available for Android and iOS.
 subscribeToTopic(options: SubscribeToTopicOptions) => Promise<void>
 ```
 
-Subscribes to topic in the background.
+Subscribes to a topic.
+The call resolves once the server has confirmed the subscription.
 
 Only available for Android and iOS.
 
@@ -632,7 +633,8 @@ Only available for Android and iOS.
 unsubscribeFromTopic(options: UnsubscribeFromTopicOptions) => Promise<void>
 ```
 
-Unsubscribes from topic in the background.
+Unsubscribes from a topic.
+The call resolves once the server has confirmed it.
 
 Only available for Android and iOS.
 
