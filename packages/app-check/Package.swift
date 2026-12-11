@@ -21,6 +21,6 @@ let package = Package(
                 .product(name: "FirebaseAppCheck", package: "firebase-ios-sdk"),
                 .product(name: "FirebaseCore", package: "firebase-ios-sdk")
             ],
-            path: "ios/Plugin")
+            path: "ios/Sources/FirebaseAppCheckPlugin")
     ]
 )

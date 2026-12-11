@@ -10,7 +10,7 @@
     "android/src/main/",
     "android/build.gradle",
     "dist/",
-    "ios/Plugin/",
+    "ios/Sources/",
     "Package.swift"
   ],
   "author": "Robin Genz <mail@robingenz.dev>",
@@ -48,7 +48,7 @@
   ],
   "scripts": {
     "verify": "npm run verify:ios && npm run verify:android && npm run verify:web",
-    "verify:ios": "rimraf .build/verify && mkdir -p .build/verify/CapacitorFirebaseAppCheck/ios && cp Package.swift .build/verify/CapacitorFirebaseAppCheck && cp -R ios/Plugin .build/verify/CapacitorFirebaseAppCheck/ios && cd .build/verify/CapacitorFirebaseAppCheck && xcodebuild -scheme CapacitorFirebaseAppCheck -destination generic/platform=iOS",
+    "verify:ios": "rimraf .build/verify && mkdir -p .build/verify/CapacitorFirebaseAppCheck/ios && cp Package.swift .build/verify/CapacitorFirebaseAppCheck && cp -R ios/Sources .build/verify/CapacitorFirebaseAppCheck/ios && cd .build/verify/CapacitorFirebaseAppCheck && xcodebuild -scheme CapacitorFirebaseAppCheck -destination generic/platform=iOS",
     "verify:android": "cd android && ./gradlew clean build test && cd ..",
     "verify:web": "npm run build",
     "lint": "npm run eslint && npm run prettier -- --check && npm run swiftlint -- lint",
