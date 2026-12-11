@@ -29,7 +29,7 @@ Remove the `symlink` option for `@capacitor-firebase/messaging` from `experiment
 
 ### Android Dependencies
 
-With version `26.0.2` of the `firebase-messaging` library, the Firebase SDK sends topic requests directly to the FCM Registration API. If the API key of your Android app has API restrictions, make sure that the FCM Registration API and the Firebase Installations API are on its allowlist.
+The plugin now uses version `26.0.3` of the `firebase-messaging` library. From version `26.0.2` on, the Firebase SDK sends topic requests directly to the FCM Registration API. If the API key of your Android app has API restrictions, make sure that the FCM Registration API and the Firebase Installations API are on its allowlist.
 
 ### Peer Dependencies
 
