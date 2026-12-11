@@ -35,7 +35,7 @@ let package = Package(
                          condition: .when(traits: ["AnalyticsWithoutAdIdSupport"])),
                 .product(name: "FirebaseCore", package: "firebase-ios-sdk")
             ],
-            path: "ios/Plugin")
+            path: "ios/Sources/FirebaseAnalyticsPlugin")
     ],
     swiftLanguageModes: [.v5]
 )

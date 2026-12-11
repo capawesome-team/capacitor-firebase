@@ -10,7 +10,7 @@
     "android/src/main/",
     "android/build.gradle",
     "dist/",
-    "ios/Plugin/",
+    "ios/Sources/",
     "Package.swift"
   ],
   "author": "Robin Genz <mail@robingenz.dev>",

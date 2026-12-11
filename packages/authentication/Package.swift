@@ -40,7 +40,7 @@ let package = Package(
                 .product(name: "FacebookLogin", package: "facebook-ios-sdk",
                          condition: .when(traits: ["Facebook"]))
             ],
-            path: "ios/Plugin",
+            path: "ios/Sources/FirebaseAuthenticationPlugin",
             swiftSettings: [
                 .define("RGCFA_INCLUDE_GOOGLE", .when(traits: ["Google"])),
                 .define("RGCFA_INCLUDE_FACEBOOK", .when(traits: ["Facebook"]))

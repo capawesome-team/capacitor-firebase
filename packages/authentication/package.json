@@ -11,7 +11,7 @@
     "android/build.gradle",
     "android/proguard-rules.pro",
     "dist/",
-    "ios/Plugin/",
+    "ios/Sources/",
     "Package.swift"
   ],
   "author": "Robin Genz <mail@robingenz.dev>",
