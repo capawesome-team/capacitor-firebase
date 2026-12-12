@@ -7,21 +7,19 @@ The example apps use a made-up Firebase project with the ID `demo-capacitor-fire
 ## Requirements
 
 - Node.js 24
-- Java
+- Java 21 or newer
 
 ## Start the emulators
 
-Install the dependencies of the test function once:
+Install the dependencies of the test function once. Run this in the `emulators/functions` folder:
 
 ```bash
-cd emulators/functions
 npm install
 ```
 
-Then start the emulators from the `emulators` folder:
+Then start the emulators. Run this in the `emulators` folder:
 
 ```bash
-cd emulators
 npx firebase-tools@15.38.1 emulators:start --project demo-capacitor-firebase
 ```
 
@@ -41,6 +39,14 @@ An example app connects to its emulator when the page loads. The host depends on
 
 - Android emulator: `10.0.2.2`
 - iOS simulator and browser: `localhost`
+
+The emulators only listen on your own machine, so a real device cannot reach them.
+
+On Android 17 and newer, the app also needs the permission for the local network. Grant it once after the app is installed:
+
+```bash
+adb shell pm grant com.example.plugin android.permission.ACCESS_LOCAL_NETWORK
+```
 
 ## What is in this folder
 

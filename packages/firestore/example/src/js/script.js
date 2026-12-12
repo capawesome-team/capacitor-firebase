@@ -5,9 +5,7 @@ import { initializeApp } from 'firebase/app';
 // All values are fake. The app only talks to the local Firebase emulators.
 const firebaseConfig = {
   apiKey: 'AFakeKeyOnlyForTheLocalFirebaseEmulator',
-  authDomain: 'demo-capacitor-firebase.firebaseapp.com',
   projectId: 'demo-capacitor-firebase',
-  storageBucket: 'demo-capacitor-firebase.appspot.com',
   messagingSenderId: '123456789012',
   appId: '1:123456789012:web:0123456789abcdef',
 };
@@ -169,7 +167,11 @@ document.addEventListener('DOMContentLoaded', () => {
     );
   });
   document.querySelector('#terminate').addEventListener('click', () => {
-    showOutput(() => FirebaseFirestore.terminate());
+    showOutput(async () => {
+      await FirebaseFirestore.terminate();
+      // ALWAYS connect to the emulator again. A new instance talks to the real Firestore host.
+      await useEmulator();
+    });
   });
   document.querySelector('#updateDocument').addEventListener('click', () => {
     showOutput(() =>
