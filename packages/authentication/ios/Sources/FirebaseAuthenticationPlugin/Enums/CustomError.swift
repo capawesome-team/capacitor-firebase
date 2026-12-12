@@ -23,6 +23,7 @@ enum CustomError: Error {
     case googleIdTokenMissing
     case googleProviderNotEnabled
     case googleSdkNotIncluded
+    case handleCodeInAppRequired
     case hostMissing
     case newEmailMissing
     case newPasswordMissing
@@ -48,7 +49,7 @@ enum CustomError: Error {
              .appNotFound, .clientIdMissing, .customTokenSkipNativeAuth, .emailLinkInvalid, .emailLinkMissing, .emailLinkSignInSkipNativeAuth,
              .emailMissing, .emailSignInSkipNativeAuth, .facebookProviderNotEnabled, .facebookSdkNotIncluded, .facebookTokenMissing,
              .firebaseNotConfigured, .gameCenterProviderNotEnabled, .getCredentialFailed, .googleIdTokenMissing, .googleProviderNotEnabled,
-             .googleSdkNotIncluded, .hostMissing, .newEmailMissing, .newPasswordMissing, .noUserSignedIn, .oobCodeMissing,
+             .googleSdkNotIncluded, .handleCodeInAppRequired, .hostMissing, .newEmailMissing, .newPasswordMissing, .noUserSignedIn, .oobCodeMissing,
              .passwordMissing, .phoneNumberMissing, .phoneProviderNotEnabled, .providerIdMissing, .signInAnonymouslySkipNativeAuth,
              .signInReplaced, .tenantIdMissing, .tokenMissing, .trackingUsageDescriptionMissing, .verificationCodeMissing, .verificationIdMissing,
              .viewControllerMissing:
@@ -136,6 +137,8 @@ extension CustomError: LocalizedError {
                 "The Google Sign-In SDK is not included in this build. Add the required Swift package trait.",
                 comment: "googleSdkNotIncluded"
             )
+        case .handleCodeInAppRequired:
+            return NSLocalizedString("actionCodeSettings.handleCodeInApp must be true.", comment: "handleCodeInAppRequired")
         case .hostMissing:
             return NSLocalizedString("host must be provided.", comment: "hostMissing")
         case .newEmailMissing:

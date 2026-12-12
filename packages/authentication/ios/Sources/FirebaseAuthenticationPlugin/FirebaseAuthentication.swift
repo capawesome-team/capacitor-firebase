@@ -410,6 +410,11 @@ import AppTrackingTransparency
         }
 
         let auth = try getAuthInstance(appName: options.appName)
+        // The Firebase SDK terminates the app if the link is not handled in the app.
+        guard actionCodeSettings.handleCodeInApp else {
+            completion(CustomError.handleCodeInAppRequired)
+            return
+        }
         return auth.sendSignInLink(toEmail: email, actionCodeSettings: actionCodeSettings) { error in
             completion(error)
         }
