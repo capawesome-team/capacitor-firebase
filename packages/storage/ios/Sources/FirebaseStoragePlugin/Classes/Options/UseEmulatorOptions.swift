@@ -11,7 +11,7 @@ import Capacitor
     }
 
     private static func getHostFromCall(_ call: CAPPluginCall) throws -> String {
-        guard let host = call.getString("host") else {
+        guard let host = call.getString("host"), !host.isEmpty else {
             throw CustomError.hostMissing
         }
         return host
