@@ -6,7 +6,7 @@ import {
 import { Capacitor } from '@capacitor/core';
 import { initializeApp } from 'firebase/app';
 
-// All values are fake. The app only talks to the local Firebase emulators.
+// All values are fake. Firebase only talks to the local Firebase emulators.
 const firebaseConfig = {
   apiKey: 'AFakeKeyOnlyForTheLocalFirebaseEmulator',
   authDomain: 'demo-capacitor-firebase.firebaseapp.com',
@@ -22,8 +22,6 @@ const eventNames = [
   'phoneCodeSent',
 ];
 const newEmail = 'jane.roe@example.com';
-const sampleOobCode = 'example-oob-code';
-const sampleEmailLink = `https://example.com/finish-sign-in?oobCode=${sampleOobCode}`;
 const openIdConnectProviderId = 'oidc.example';
 
 const getEmail = () => document.querySelector('#email').value;
@@ -31,6 +29,9 @@ const getPassword = () => document.querySelector('#password').value;
 const getPhoneNumber = () => document.querySelector('#phoneNumber').value;
 const getVerificationCode = () =>
   document.querySelector('#verificationCode').value;
+const getOobCode = () => document.querySelector('#oobCode').value;
+const getEmailLink = () => document.querySelector('#emailLink').value;
+const getCustomToken = () => document.querySelector('#customToken').value;
 
 const showOutput = async createOutput => {
   let text;
@@ -58,14 +59,26 @@ const useEmulator = () =>
   });
 
 let verificationId;
+let phoneCodeSentListener;
+
+/** Replaces the listener on every call, so it still works after `removeAllListeners`. */
+const storeVerificationIdOnCodeSent = async () => {
+  await phoneCodeSentListener?.remove();
+  phoneCodeSentListener = await FirebaseAuthentication.addListener(
+    'phoneCodeSent',
+    event => {
+      verificationId = event.verificationId;
+    },
+  );
+};
 
 /** One entry per method of the plugin interface. The key is the ID of the button. */
 const actions = {
   applyActionCode: () =>
-    FirebaseAuthentication.applyActionCode({ oobCode: sampleOobCode }),
+    FirebaseAuthentication.applyActionCode({ oobCode: getOobCode() }),
   confirmPasswordReset: () =>
     FirebaseAuthentication.confirmPasswordReset({
-      oobCode: sampleOobCode,
+      oobCode: getOobCode(),
       newPassword: getPassword(),
     }),
   confirmVerificationCode: () =>
@@ -89,7 +102,7 @@ const actions = {
   getTenantId: () => FirebaseAuthentication.getTenantId(),
   isSignInWithEmailLink: () =>
     FirebaseAuthentication.isSignInWithEmailLink({
-      emailLink: sampleEmailLink,
+      emailLink: getEmailLink(),
     }),
   linkWithApple: () => FirebaseAuthentication.linkWithApple(),
   linkWithEmailAndPassword: () =>
@@ -100,7 +113,7 @@ const actions = {
   linkWithEmailLink: () =>
     FirebaseAuthentication.linkWithEmailLink({
       email: getEmail(),
-      emailLink: sampleEmailLink,
+      emailLink: getEmailLink(),
     }),
   linkWithFacebook: () => FirebaseAuthentication.linkWithFacebook(),
   linkWithGameCenter: () => FirebaseAuthentication.linkWithGameCenter(),
@@ -111,10 +124,12 @@ const actions = {
     FirebaseAuthentication.linkWithOpenIdConnect({
       providerId: openIdConnectProviderId,
     }),
-  linkWithPhoneNumber: () =>
-    FirebaseAuthentication.linkWithPhoneNumber({
+  linkWithPhoneNumber: async () => {
+    await storeVerificationIdOnCodeSent();
+    return FirebaseAuthentication.linkWithPhoneNumber({
       phoneNumber: getPhoneNumber(),
-    }),
+    });
+  },
   linkWithPlayGames: () => FirebaseAuthentication.linkWithPlayGames(),
   linkWithTwitter: () => FirebaseAuthentication.linkWithTwitter(),
   linkWithYahoo: () => FirebaseAuthentication.linkWithYahoo(),
@@ -143,7 +158,7 @@ const actions = {
   signInAnonymously: () => FirebaseAuthentication.signInAnonymously(),
   signInWithApple: () => FirebaseAuthentication.signInWithApple(),
   signInWithCustomToken: () =>
-    FirebaseAuthentication.signInWithCustomToken({ token: 'example-token' }),
+    FirebaseAuthentication.signInWithCustomToken({ token: getCustomToken() }),
   signInWithEmailAndPassword: () =>
     FirebaseAuthentication.signInWithEmailAndPassword({
       email: getEmail(),
@@ -152,7 +167,7 @@ const actions = {
   signInWithEmailLink: () =>
     FirebaseAuthentication.signInWithEmailLink({
       email: getEmail(),
-      emailLink: sampleEmailLink,
+      emailLink: getEmailLink(),
     }),
   signInWithFacebook: () => FirebaseAuthentication.signInWithFacebook(),
   signInWithGameCenter: () => FirebaseAuthentication.signInWithGameCenter(),
@@ -163,10 +178,12 @@ const actions = {
     FirebaseAuthentication.signInWithOpenIdConnect({
       providerId: openIdConnectProviderId,
     }),
-  signInWithPhoneNumber: () =>
-    FirebaseAuthentication.signInWithPhoneNumber({
+  signInWithPhoneNumber: async () => {
+    await storeVerificationIdOnCodeSent();
+    return FirebaseAuthentication.signInWithPhoneNumber({
       phoneNumber: getPhoneNumber(),
-    }),
+    });
+  },
   signInWithPlayGames: () => FirebaseAuthentication.signInWithPlayGames(),
   signInWithTwitter: () => FirebaseAuthentication.signInWithTwitter(),
   signInWithYahoo: () => FirebaseAuthentication.signInWithYahoo(),
@@ -195,9 +212,6 @@ const actions = {
         showEvent(eventName, event),
       );
     }
-    await FirebaseAuthentication.addListener('phoneCodeSent', event => {
-      verificationId = event.verificationId;
-    });
   },
   removeAllListeners: () => FirebaseAuthentication.removeAllListeners(),
 };
