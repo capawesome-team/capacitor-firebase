@@ -145,7 +145,7 @@ Calling a sign-in method of a provider whose SDK is not included rejects with an
 
 #### Tracking usage description
 
-If you use the `requestAppTrackingTransparencyPermission()` method, add the `NSUserTrackingUsageDescription` key to the `Info.plist` file of your app. Without the key, iOS ends your app when the method is called:
+If you use the `requestAppTrackingTransparencyPermission()` method, add the `NSUserTrackingUsageDescription` key to the `Info.plist` file of your app. Without the key, the method rejects with an error:
 
 ```xml
 <key>NSUserTrackingUsageDescription</key>

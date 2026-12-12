@@ -2,4 +2,4 @@
 '@capacitor-firebase/storage': patch
 ---
 
-docs: describe when to call `useEmulator(...)`
+docs: describe when to call `useEmulator`
