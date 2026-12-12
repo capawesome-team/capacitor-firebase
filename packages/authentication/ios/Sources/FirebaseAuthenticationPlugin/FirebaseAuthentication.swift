@@ -222,6 +222,12 @@ import AppTrackingTransparency
         let email = options.email
         let emailLink = options.emailLink
 
+        // The Firebase SDK terminates the app for a link that is no sign-in link.
+        guard auth.isSignIn(withEmailLink: emailLink) else {
+            completion(nil, CustomError.emailLinkInvalid)
+            return
+        }
+
         let credential = EmailAuthProvider.credential(withEmail: email, link: emailLink)
 
         user.link(with: credential) { authResult, error in
@@ -339,6 +345,10 @@ import AppTrackingTransparency
     }
 
     @objc public func requestAppTrackingTransparencyPermission(completion: @escaping (Result?, Error?) -> Void) {
+        guard Bundle.main.object(forInfoDictionaryKey: "NSUserTrackingUsageDescription") != nil else {
+            completion(nil, CustomError.trackingUsageDescriptionMissing)
+            return
+        }
         ATTrackingManager.requestTrackingAuthorization { result in
             completion(CheckAppTrackingTransparencyPermissionResult(result), nil)
         }
@@ -348,6 +358,11 @@ import AppTrackingTransparency
         let token = options.token
 
         let auth = try getAuthInstance(appName: options.appName)
+        // Without a signed-in user, the Firebase SDK never calls the completion handler.
+        guard auth.currentUser != nil else {
+            completion(CustomError.noUserSignedIn)
+            return
+        }
         auth.revokeToken(withAuthorizationCode: token) { error in
             completion(error)
         }
@@ -498,6 +513,11 @@ import AppTrackingTransparency
         let emailLink = options.emailLink
 
         let auth = try getAuthInstance(appName: options.appName)
+        // The Firebase SDK terminates the app for a link that is no sign-in link.
+        guard auth.isSignIn(withEmailLink: emailLink) else {
+            completion(nil, CustomError.emailLinkInvalid)
+            return
+        }
         auth.signIn(withEmail: email, link: emailLink) { authResult, error in
             if let error = error {
                 completion(nil, error)

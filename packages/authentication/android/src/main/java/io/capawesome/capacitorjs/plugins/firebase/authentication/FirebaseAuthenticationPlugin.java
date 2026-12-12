@@ -436,6 +436,11 @@ public class FirebaseAuthenticationPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void linkWithGameCenter(PluginCall call) {
+        rejectCallAsUnimplemented(call);
+    }
+
+    @PluginMethod
     public void linkWithGithub(PluginCall call) {
         try {
             SignInWithOAuthOptions options = new SignInWithOAuthOptions(call, config);

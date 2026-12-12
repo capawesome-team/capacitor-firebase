@@ -415,6 +415,8 @@ useEmulator(options: UseEmulatorOptions) => Promise<void>
 
 Instrument your app to talk to the Cloud Storage emulator.
 
+Call this method before any other method of the plugin. On iOS, the app is terminated if it is called later.
+
 On Android, the cleartext traffic must be allowed. On the Capacitor configuration:
 ```
 {
