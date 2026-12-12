@@ -2070,8 +2070,10 @@ export interface ActionCodeSettings {
     packageName: string;
   };
   /**
-   * When set to true, the action code link will be be sent as a Universal Link or Android App
+   * When set to true, the action code link will be sent as a Universal Link or Android App
    * Link and will be opened by the app if installed.
+   *
+   * Must be `true` for `sendSignInLinkToEmail(...)`.
    */
   handleCodeInApp?: boolean;
   /**

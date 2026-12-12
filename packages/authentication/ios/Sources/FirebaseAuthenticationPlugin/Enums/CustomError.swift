@@ -9,6 +9,7 @@ enum CustomError: Error {
     case appNotFound
     case clientIdMissing
     case customTokenSkipNativeAuth
+    case emailLinkInvalid
     case emailLinkMissing
     case emailLinkSignInSkipNativeAuth
     case emailMissing
@@ -22,6 +23,7 @@ enum CustomError: Error {
     case googleIdTokenMissing
     case googleProviderNotEnabled
     case googleSdkNotIncluded
+    case handleCodeInAppRequired
     case hostMissing
     case newEmailMissing
     case newPasswordMissing
@@ -36,6 +38,7 @@ enum CustomError: Error {
     case signInReplaced
     case tenantIdMissing
     case tokenMissing
+    case trackingUsageDescriptionMissing
     case verificationCodeMissing
     case verificationIdMissing
     case viewControllerMissing
@@ -43,12 +46,13 @@ enum CustomError: Error {
     var code: String? {
         switch self {
         case .actionCodeSettingsMissing, .appleCredentialInvalid, .appleIdentityTokenInvalid, .appleIdentityTokenMissing, .appleProviderNotEnabled,
-             .appNotFound, .clientIdMissing, .customTokenSkipNativeAuth, .emailLinkMissing, .emailLinkSignInSkipNativeAuth, .emailMissing,
-             .emailSignInSkipNativeAuth, .facebookProviderNotEnabled, .facebookSdkNotIncluded, .facebookTokenMissing, .firebaseNotConfigured,
-             .gameCenterProviderNotEnabled, .getCredentialFailed, .googleIdTokenMissing, .googleProviderNotEnabled, .googleSdkNotIncluded,
-             .hostMissing, .newEmailMissing, .newPasswordMissing, .noUserSignedIn, .oobCodeMissing,
+             .appNotFound, .clientIdMissing, .customTokenSkipNativeAuth, .emailLinkInvalid, .emailLinkMissing, .emailLinkSignInSkipNativeAuth,
+             .emailMissing, .emailSignInSkipNativeAuth, .facebookProviderNotEnabled, .facebookSdkNotIncluded, .facebookTokenMissing,
+             .firebaseNotConfigured, .gameCenterProviderNotEnabled, .getCredentialFailed, .googleIdTokenMissing, .googleProviderNotEnabled,
+             .googleSdkNotIncluded, .handleCodeInAppRequired, .hostMissing, .newEmailMissing, .newPasswordMissing, .noUserSignedIn, .oobCodeMissing,
              .passwordMissing, .phoneNumberMissing, .phoneProviderNotEnabled, .providerIdMissing, .signInAnonymouslySkipNativeAuth,
-             .signInReplaced, .tenantIdMissing, .tokenMissing, .verificationCodeMissing, .verificationIdMissing, .viewControllerMissing:
+             .signInReplaced, .tenantIdMissing, .tokenMissing, .trackingUsageDescriptionMissing, .verificationCodeMissing, .verificationIdMissing,
+             .viewControllerMissing:
             return nil
         case .signInCanceled:
             return "SIGN_IN_CANCELED"
@@ -84,6 +88,8 @@ extension CustomError: LocalizedError {
                 "signInWithCustomToken cannot be used in combination with skipNativeAuth.",
                 comment: "customTokenSkipNativeAuth"
             )
+        case .emailLinkInvalid:
+            return NSLocalizedString("The email link is not a valid sign-in link.", comment: "emailLinkInvalid")
         case .emailLinkMissing:
             return NSLocalizedString("emailLink must be provided.", comment: "emailLinkMissing")
         case .emailLinkSignInSkipNativeAuth:
@@ -131,6 +137,8 @@ extension CustomError: LocalizedError {
                 "The Google Sign-In SDK is not included in this build. Add the required Swift package trait.",
                 comment: "googleSdkNotIncluded"
             )
+        case .handleCodeInAppRequired:
+            return NSLocalizedString("actionCodeSettings.handleCodeInApp must be true.", comment: "handleCodeInAppRequired")
         case .hostMissing:
             return NSLocalizedString("host must be provided.", comment: "hostMissing")
         case .newEmailMissing:
@@ -165,6 +173,11 @@ extension CustomError: LocalizedError {
             return NSLocalizedString("tenantId must be provided.", comment: "tenantIdMissing")
         case .tokenMissing:
             return NSLocalizedString("token must be provided.", comment: "tokenMissing")
+        case .trackingUsageDescriptionMissing:
+            return NSLocalizedString(
+                "NSUserTrackingUsageDescription must be set in the Info.plist file.",
+                comment: "trackingUsageDescriptionMissing"
+            )
         case .verificationCodeMissing:
             return NSLocalizedString("verificationCode must be provided.", comment: "verificationCodeMissing")
         case .verificationIdMissing:
