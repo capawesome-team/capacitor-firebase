@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Capacitor Firebase Analytics</title>
+    <meta
+      name="viewport"
+      content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="msapplication-tap-highlight" content="no" />
+
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.esm.js"
+    ></script>
+    <script
+      nomodule
+      src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.js"
+    ></script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@ionic/core/css/ionic.bundle.css"
+    />
+
+    <script type="module" src="./js/script.js"></script>
+  </head>
+  <body>
+    <ion-app>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Firebase Analytics</ion-title>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <pre id="output" class="ion-text-wrap"></pre>
+        <ion-button id="getAppInstanceId" expand="block"
+          >Get App Instance Id</ion-button
+        >
+        <ion-button id="setConsent" expand="block">Set Consent</ion-button>
+        <ion-button id="setUserId" expand="block">Set User Id</ion-button>
+        <ion-button id="setUserProperty" expand="block"
+          >Set User Property</ion-button
+        >
+        <ion-button id="setCurrentScreen" expand="block"
+          >Set Current Screen</ion-button
+        >
+        <ion-button id="logEvent" expand="block">Log Event</ion-button>
+        <ion-button id="setSessionTimeoutDuration" expand="block"
+          >Set Session Timeout Duration</ion-button
+        >
+        <ion-button id="setEnabled" expand="block">Set Enabled</ion-button>
+        <ion-button id="isEnabled" expand="block">Is Enabled</ion-button>
+        <ion-button id="resetAnalyticsData" expand="block"
+          >Reset Analytics Data</ion-button
+        >
+        <ion-button id="logTransaction" expand="block"
+          >Log Transaction</ion-button
+        >
+        <ion-button
+          id="initiateOnDeviceConversionMeasurementWithEmailAddress"
+          expand="block"
+          >Initiate On Device Conversion Measurement With Email
+          Address</ion-button
+        >
+        <ion-button
+          id="initiateOnDeviceConversionMeasurementWithPhoneNumber"
+          expand="block"
+          >Initiate On Device Conversion Measurement With Phone
+          Number</ion-button
+        >
+        <ion-button
+          id="initiateOnDeviceConversionMeasurementWithHashedEmailAddress"
+          expand="block"
+          >Initiate On Device Conversion Measurement With Hashed Email
+          Address</ion-button
+        >
+        <ion-button
+          id="initiateOnDeviceConversionMeasurementWithHashedPhoneNumber"
+          expand="block"
+          >Initiate On Device Conversion Measurement With Hashed Phone
+          Number</ion-button
+        >
+      </ion-content>
+    </ion-app>
+  </body>
+</html>

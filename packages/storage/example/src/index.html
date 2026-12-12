@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Capacitor Firebase Storage</title>
+    <meta
+      name="viewport"
+      content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="msapplication-tap-highlight" content="no" />
+
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.esm.js"
+    ></script>
+    <script
+      nomodule
+      src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.js"
+    ></script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@ionic/core/css/ionic.bundle.css"
+    />
+
+    <script type="module" src="./js/script.js"></script>
+  </head>
+  <body>
+    <ion-app>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Firebase Storage</ion-title>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <ion-item>
+          <ion-input
+            id="path"
+            label="File"
+            value="examples/hello.txt"
+          ></ion-input>
+        </ion-item>
+        <pre id="output" class="ion-text-wrap"></pre>
+        <pre id="progress" class="ion-text-wrap"></pre>
+        <ion-button id="deleteFile" expand="block">Delete File</ion-button>
+        <ion-button id="getDownloadUrl" expand="block"
+          >Get Download Url</ion-button
+        >
+        <ion-button id="getMetadata" expand="block">Get Metadata</ion-button>
+        <ion-button id="listFiles" expand="block">List Files</ion-button>
+        <ion-button id="updateMetadata" expand="block"
+          >Update Metadata</ion-button
+        >
+        <ion-button id="downloadFile" expand="block">Download File</ion-button>
+        <ion-button id="uploadFile" expand="block">Upload File</ion-button>
+        <ion-button id="useEmulator" expand="block">Use Emulator</ion-button>
+      </ion-content>
+    </ion-app>
+  </body>
+</html>

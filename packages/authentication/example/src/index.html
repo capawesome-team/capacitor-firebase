@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Capacitor Firebase Authentication</title>
+    <meta
+      name="viewport"
+      content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="msapplication-tap-highlight" content="no" />
+
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.esm.js"
+    ></script>
+    <script
+      nomodule
+      src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.js"
+    ></script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@ionic/core/css/ionic.bundle.css"
+    />
+
+    <script type="module" src="./js/script.js"></script>
+  </head>
+  <body>
+    <ion-app>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Firebase Authentication</ion-title>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <ion-item>
+          <ion-input
+            id="email"
+            label="Email"
+            type="email"
+            value="jane.doe@example.com"
+          ></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input
+            id="password"
+            label="Password"
+            type="password"
+            value="secret123"
+          ></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input
+            id="phoneNumber"
+            label="Phone number"
+            type="tel"
+            value="+15555550100"
+          ></ion-input>
+        </ion-item>
+        <ion-item>
+          <ion-input
+            id="verificationCode"
+            label="Verification code"
+            value="123456"
+          ></ion-input>
+        </ion-item>
+        <pre id="output" class="ion-text-wrap"></pre>
+        <pre id="event" class="ion-text-wrap"></pre>
+        <ion-button id="applyActionCode" expand="block"
+          >Apply Action Code</ion-button
+        >
+        <ion-button id="confirmPasswordReset" expand="block"
+          >Confirm Password Reset</ion-button
+        >
+        <ion-button id="confirmVerificationCode" expand="block"
+          >Confirm Verification Code</ion-button
+        >
+        <ion-button id="createUserWithEmailAndPassword" expand="block"
+          >Create User With Email And Password</ion-button
+        >
+        <ion-button id="deleteUser" expand="block">Delete User</ion-button>
+        <ion-button id="fetchSignInMethodsForEmail" expand="block"
+          >Fetch Sign In Methods For Email</ion-button
+        >
+        <ion-button id="getCurrentUser" expand="block"
+          >Get Current User</ion-button
+        >
+        <ion-button id="getPendingAuthResult" expand="block"
+          >Get Pending Auth Result</ion-button
+        >
+        <ion-button id="getIdToken" expand="block">Get Id Token</ion-button>
+        <ion-button id="getIdTokenResult" expand="block"
+          >Get Id Token Result</ion-button
+        >
+        <ion-button id="getRedirectResult" expand="block"
+          >Get Redirect Result</ion-button
+        >
+        <ion-button id="getTenantId" expand="block">Get Tenant Id</ion-button>
+        <ion-button id="isSignInWithEmailLink" expand="block"
+          >Is Sign In With Email Link</ion-button
+        >
+        <ion-button id="linkWithApple" expand="block"
+          >Link With Apple</ion-button
+        >
+        <ion-button id="linkWithEmailAndPassword" expand="block"
+          >Link With Email And Password</ion-button
+        >
+        <ion-button id="linkWithEmailLink" expand="block"
+          >Link With Email Link</ion-button
+        >
+        <ion-button id="linkWithFacebook" expand="block"
+          >Link With Facebook</ion-button
+        >
+        <ion-button id="linkWithGameCenter" expand="block"
+          >Link With Game Center</ion-button
+        >
+        <ion-button id="linkWithGithub" expand="block"
+          >Link With Github</ion-button
+        >
+        <ion-button id="linkWithGoogle" expand="block"
+          >Link With Google</ion-button
+        >
+        <ion-button id="linkWithMicrosoft" expand="block"
+          >Link With Microsoft</ion-button
+        >
+        <ion-button id="linkWithOpenIdConnect" expand="block"
+          >Link With Open Id Connect</ion-button
+        >
+        <ion-button id="linkWithPhoneNumber" expand="block"
+          >Link With Phone Number</ion-button
+        >
+        <ion-button id="linkWithPlayGames" expand="block"
+          >Link With Play Games</ion-button
+        >
+        <ion-button id="linkWithTwitter" expand="block"
+          >Link With Twitter</ion-button
+        >
+        <ion-button id="linkWithYahoo" expand="block"
+          >Link With Yahoo</ion-button
+        >
+        <ion-button id="reload" expand="block">Reload</ion-button>
+        <ion-button id="revokeAccessToken" expand="block"
+          >Revoke Access Token</ion-button
+        >
+        <ion-button id="sendEmailVerification" expand="block"
+          >Send Email Verification</ion-button
+        >
+        <ion-button id="sendPasswordResetEmail" expand="block"
+          >Send Password Reset Email</ion-button
+        >
+        <ion-button id="sendSignInLinkToEmail" expand="block"
+          >Send Sign In Link To Email</ion-button
+        >
+        <ion-button id="setLanguageCode" expand="block"
+          >Set Language Code</ion-button
+        >
+        <ion-button id="setPersistence" expand="block"
+          >Set Persistence</ion-button
+        >
+        <ion-button id="setTenantId" expand="block">Set Tenant Id</ion-button>
+        <ion-button id="signInAnonymously" expand="block"
+          >Sign In Anonymously</ion-button
+        >
+        <ion-button id="signInWithApple" expand="block"
+          >Sign In With Apple</ion-button
+        >
+        <ion-button id="signInWithCustomToken" expand="block"
+          >Sign In With Custom Token</ion-button
+        >
+        <ion-button id="signInWithEmailAndPassword" expand="block"
+          >Sign In With Email And Password</ion-button
+        >
+        <ion-button id="signInWithEmailLink" expand="block"
+          >Sign In With Email Link</ion-button
+        >
+        <ion-button id="signInWithFacebook" expand="block"
+          >Sign In With Facebook</ion-button
+        >
+        <ion-button id="signInWithGameCenter" expand="block"
+          >Sign In With Game Center</ion-button
+        >
+        <ion-button id="signInWithGithub" expand="block"
+          >Sign In With Github</ion-button
+        >
+        <ion-button id="signInWithGoogle" expand="block"
+          >Sign In With Google</ion-button
+        >
+        <ion-button id="signInWithMicrosoft" expand="block"
+          >Sign In With Microsoft</ion-button
+        >
+        <ion-button id="signInWithOpenIdConnect" expand="block"
+          >Sign In With Open Id Connect</ion-button
+        >
+        <ion-button id="signInWithPhoneNumber" expand="block"
+          >Sign In With Phone Number</ion-button
+        >
+        <ion-button id="signInWithPlayGames" expand="block"
+          >Sign In With Play Games</ion-button
+        >
+        <ion-button id="signInWithTwitter" expand="block"
+          >Sign In With Twitter</ion-button
+        >
+        <ion-button id="signInWithYahoo" expand="block"
+          >Sign In With Yahoo</ion-button
+        >
+        <ion-button id="signOut" expand="block">Sign Out</ion-button>
+        <ion-button id="unlink" expand="block">Unlink</ion-button>
+        <ion-button id="updateEmail" expand="block">Update Email</ion-button>
+        <ion-button id="updatePassword" expand="block"
+          >Update Password</ion-button
+        >
+        <ion-button id="updateProfile" expand="block"
+          >Update Profile</ion-button
+        >
+        <ion-button id="useAppLanguage" expand="block"
+          >Use App Language</ion-button
+        >
+        <ion-button id="useEmulator" expand="block">Use Emulator</ion-button>
+        <ion-button id="verifyBeforeUpdateEmail" expand="block"
+          >Verify Before Update Email</ion-button
+        >
+        <ion-button id="checkAppTrackingTransparencyPermission" expand="block"
+          >Check App Tracking Transparency Permission</ion-button
+        >
+        <ion-button id="requestAppTrackingTransparencyPermission" expand="block"
+          >Request App Tracking Transparency Permission</ion-button
+        >
+        <ion-button id="addListener" expand="block">Add Listener</ion-button>
+        <ion-button id="removeAllListeners" expand="block"
+          >Remove All Listeners</ion-button
+        >
+      </ion-content>
+    </ion-app>
+  </body>
+</html>
