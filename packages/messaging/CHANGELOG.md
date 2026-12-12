@@ -1,5 +1,35 @@
 # Changelog
 
+## 9.0.0
+
+### Major Changes
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): refactor(android)!: no longer read the Gradle version variables of the native SDKs (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat!: update the Firebase SDKs to `firebase` 13.4.0, Firebase iOS SDK 13.3.0 and the versions of the Firebase Android BoM 35.3.0 (see `BREAKING.md`)
+
+- [`3f1f4cf9eac3fae44df45287980c8faf289a04af`](https://github.com/capawesome-team/capacitor-firebase/commit/3f1f4cf9eac3fae44df45287980c8faf289a04af) ([#1117](https://github.com/capawesome-team/capacitor-firebase/pull/1117)): feat(android)!: update `firebase-messaging` to `26.0.3` (see `BREAKING.md`)
+
+- [`3f1f4cf9eac3fae44df45287980c8faf289a04af`](https://github.com/capawesome-team/capacitor-firebase/commit/3f1f4cf9eac3fae44df45287980c8faf289a04af) ([#1117](https://github.com/capawesome-team/capacitor-firebase/pull/1117)): fix(android)!: `deleteToken`, `subscribeToTopic` and `unsubscribeFromTopic` now wait for the operation (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat(ios)!: remove CocoaPods support (see `BREAKING.md`)
+
+### Minor Changes
+
+- [`d5def0e6334a0c409a2b837ddb2d8f566185fe85`](https://github.com/capawesome-team/capacitor-firebase/commit/d5def0e6334a0c409a2b837ddb2d8f566185fe85) ([#1157](https://github.com/capawesome-team/capacitor-firebase/pull/1157)): feat: add `register`, `unregister` and the `registered` and `unregistered` events for Firebase Installation IDs, and deprecate `getToken`, `deleteToken` and the `tokenReceived` event
+
+- [`65e2542170ebbfb853d1a517ad19abaee644c9d7`](https://github.com/capawesome-team/capacitor-firebase/commit/65e2542170ebbfb853d1a517ad19abaee644c9d7) ([#1178](https://github.com/capawesome-team/capacitor-firebase/pull/1178)): feat: add `isAvailable()` and deprecate `isSupported()`
+
+### Patch Changes
+
+- [`a4d2289fb0c17832da638a2b8913c3bcd00b4b51`](https://github.com/capawesome-team/capacitor-firebase/commit/a4d2289fb0c17832da638a2b8913c3bcd00b4b51) ([#1139](https://github.com/capawesome-team/capacitor-firebase/pull/1139)): fix: no longer load the `firebase` package when the CommonJS build is imported
+
+- [`db24ba91a2c628459d6ac3ff427a600794dd9be9`](https://github.com/capawesome-team/capacitor-firebase/commit/db24ba91a2c628459d6ac3ff427a600794dd9be9) ([#1176](https://github.com/capawesome-team/capacitor-firebase/pull/1176)): docs: name the platforms of the delivered notification methods
+
+- [`13e663066bc6fcc582fc4372e95be10011f1efce`](https://github.com/capawesome-team/capacitor-firebase/commit/13e663066bc6fcc582fc4372e95be10011f1efce) ([#1177](https://github.com/capawesome-team/capacitor-firebase/pull/1177)): refactor: use one message for each of the `UNAVAILABLE` and `UNIMPLEMENTED` errors
+
 ## 8.7.0
 
 ### Patch Changes
