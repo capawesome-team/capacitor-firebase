@@ -1,5 +1,31 @@
 # @capacitor-firebase/firestore
 
+## 9.0.0
+
+### Major Changes
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): refactor(android)!: no longer read the Gradle version variables of the native SDKs (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat!: update the Firebase SDKs to `firebase` 13.4.0, Firebase iOS SDK 13.3.0 and the versions of the Firebase Android BoM 35.3.0 (see `BREAKING.md`)
+
+- [`384265f59db9ac232782bfa7e6939025e878d52d`](https://github.com/capawesome-team/capacitor-firebase/commit/384265f59db9ac232782bfa7e6939025e878d52d) ([#1162](https://github.com/capawesome-team/capacitor-firebase/pull/1162)): fix!: `enablePersistence` now applies a `cacheSizeBytes` value under 2 GiB on Android and rejects a value under 1 MB (see `BREAKING.md`)
+
+- [`2ee3cd21c3120f0b2c53c2d03657e581bd5f7199`](https://github.com/capawesome-team/capacitor-firebase/commit/2ee3cd21c3120f0b2c53c2d03657e581bd5f7199) ([#1165](https://github.com/capawesome-team/capacitor-firebase/pull/1165)): fix(android)!: `FieldValue.increment` with a whole number no longer turns an integer field into a double (see `BREAKING.md`)
+
+- [`bee59193d3955efade41ea261ea83cfdb0b25950`](https://github.com/capawesome-team/capacitor-firebase/commit/bee59193d3955efade41ea261ea83cfdb0b25950) ([#1085](https://github.com/capawesome-team/capacitor-firebase/pull/1085)): fix(android)!: a field with the value `null` is no longer missing when a document is read (see `BREAKING.md`)
+
+- [`73a6fda5c01d83ae9ece083ee3d114e6237ca09d`](https://github.com/capawesome-team/capacitor-firebase/commit/73a6fda5c01d83ae9ece083ee3d114e6237ca09d) ([#1083](https://github.com/capawesome-team/capacitor-firebase/pull/1083)): fix(ios)!: whole numbers are now stored as integers instead of doubles, as on Android and Web (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat(ios)!: remove CocoaPods support (see `BREAKING.md`)
+
+### Patch Changes
+
+- [`a4d2289fb0c17832da638a2b8913c3bcd00b4b51`](https://github.com/capawesome-team/capacitor-firebase/commit/a4d2289fb0c17832da638a2b8913c3bcd00b4b51) ([#1139](https://github.com/capawesome-team/capacitor-firebase/pull/1139)): fix: no longer load the `firebase` package when the CommonJS build is imported
+
+- [`2ee3cd21c3120f0b2c53c2d03657e581bd5f7199`](https://github.com/capawesome-team/capacitor-firebase/commit/2ee3cd21c3120f0b2c53c2d03657e581bd5f7199) ([#1165](https://github.com/capawesome-team/capacitor-firebase/pull/1165)): fix(ios): `FieldValue.increment` now sends an operand outside the 64 bit integer range as a double instead of a wrong integer
+
 ## 8.7.0
 
 ### Minor Changes

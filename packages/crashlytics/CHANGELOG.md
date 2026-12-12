@@ -1,5 +1,27 @@
 # Changelog
 
+## 9.0.0
+
+### Major Changes
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): refactor(android)!: no longer read the Gradle version variables of the native SDKs (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`dd195ad4f40a20c120e1a52bebe0164cfb4a61f1`](https://github.com/capawesome-team/capacitor-firebase/commit/dd195ad4f40a20c120e1a52bebe0164cfb4a61f1) ([#1116](https://github.com/capawesome-team/capacitor-firebase/pull/1116)): fix!: `setCustomKey` now rejects a `null` value and a value that does not match the type on Android and iOS (see `BREAKING.md`)
+
+- [`db648ab551a28bbea304deabf1a72c79d465757d`](https://github.com/capawesome-team/capacitor-firebase/commit/db648ab551a28bbea304deabf1a72c79d465757d) ([#1180](https://github.com/capawesome-team/capacitor-firebase/pull/1180)): feat(android)!: update `firebase-crashlytics` to `21.1.1` (see `BREAKING.md`)
+
+- [`85e957b9dbaeb6ecdf94de23a8e442159c9fcae0`](https://github.com/capawesome-team/capacitor-firebase/commit/85e957b9dbaeb6ecdf94de23a8e442159c9fcae0) ([#1151](https://github.com/capawesome-team/capacitor-firebase/pull/1151)): feat(web)!: add experimental support for `recordException` and `log` (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat!: update the Firebase SDKs to `firebase` 13.4.0, Firebase iOS SDK 13.3.0 and the versions of the Firebase Android BoM 35.3.0 (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat(ios)!: remove CocoaPods support (see `BREAKING.md`)
+
+### Patch Changes
+
+- [`13e663066bc6fcc582fc4372e95be10011f1efce`](https://github.com/capawesome-team/capacitor-firebase/commit/13e663066bc6fcc582fc4372e95be10011f1efce) ([#1177](https://github.com/capawesome-team/capacitor-firebase/pull/1177)): refactor: use one message for each of the `UNAVAILABLE` and `UNIMPLEMENTED` errors
+
 ## 8.7.0
 
 ### Patch Changes
