@@ -1,0 +1,10 @@
+rules_version = '2';
+
+// These rules allow every read and write. They are only for the local emulators.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if true;
+    }
+  }
+}

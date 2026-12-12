@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Capacitor Firebase Firestore</title>
+    <meta
+      name="viewport"
+      content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="msapplication-tap-highlight" content="no" />
+
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.esm.js"
+    ></script>
+    <script
+      nomodule
+      src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.js"
+    ></script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@ionic/core/css/ionic.bundle.css"
+    />
+
+    <script type="module" src="./js/script.js"></script>
+  </head>
+  <body>
+    <ion-app>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Firebase Firestore</ion-title>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <ion-item>
+          <ion-input
+            id="documentReference"
+            label="Document"
+            value="users/alan"
+          ></ion-input>
+        </ion-item>
+        <ion-button id="addDocument" expand="block">Add Document</ion-button>
+        <ion-button id="addCollectionGroupSnapshotListener" expand="block"
+          >Add Collection Group Snapshot Listener</ion-button
+        >
+        <ion-button id="addCollectionSnapshotListener" expand="block"
+          >Add Collection Snapshot Listener</ion-button
+        >
+        <ion-button id="addDocumentSnapshotListener" expand="block"
+          >Add Document Snapshot Listener</ion-button
+        >
+        <ion-button id="clearPersistence" expand="block"
+          >Clear Persistence</ion-button
+        >
+        <ion-button id="deleteDocument" expand="block"
+          >Delete Document</ion-button
+        >
+        <ion-button id="disableNetwork" expand="block"
+          >Disable Network</ion-button
+        >
+        <ion-button id="disablePersistence" expand="block"
+          >Disable Persistence</ion-button
+        >
+        <ion-button id="enablePersistence" expand="block"
+          >Enable Persistence</ion-button
+        >
+        <ion-button id="enableNetwork" expand="block"
+          >Enable Network</ion-button
+        >
+        <ion-button id="getCollection" expand="block"
+          >Get Collection</ion-button
+        >
+        <ion-button id="getCollectionGroup" expand="block"
+          >Get Collection Group</ion-button
+        >
+        <ion-button id="getCountFromServer" expand="block"
+          >Get Count From Server</ion-button
+        >
+        <ion-button id="getDocument" expand="block">Get Document</ion-button>
+        <ion-button id="removeAllListeners" expand="block"
+          >Remove All Listeners</ion-button
+        >
+        <ion-button id="removeSnapshotListener" expand="block"
+          >Remove Snapshot Listener</ion-button
+        >
+        <ion-button id="setDocument" expand="block">Set Document</ion-button>
+        <ion-button id="terminate" expand="block">Terminate</ion-button>
+        <ion-button id="updateDocument" expand="block"
+          >Update Document</ion-button
+        >
+        <ion-button id="useEmulator" expand="block">Use Emulator</ion-button>
+        <ion-button id="writeBatch" expand="block">Write Batch</ion-button>
+        <pre id="output" class="ion-text-wrap"></pre>
+        <pre id="snapshot" class="ion-text-wrap"></pre>
+      </ion-content>
+    </ion-app>
+  </body>
+</html>
