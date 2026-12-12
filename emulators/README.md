@@ -2,7 +2,9 @@
 
 This folder holds the setup of the [Firebase Local Emulator Suite](https://firebase.google.com/docs/emulator-suite) for the example apps in `packages/*/example`.
 
-The example apps use a made-up Firebase project with the ID `demo-capacitor-firebase`. A project ID that starts with `demo-` only exists on your machine. You need no Firebase account, and no data leaves your machine.
+The example apps use a made-up Firebase project with the ID `demo-capacitor-firebase` and a made-up API key. You need no Firebase account.
+
+The example apps of Authentication, Firestore, Functions and Storage talk to the emulators on your machine. The other example apps have no emulator. Their Firebase SDKs still send requests to Google servers, some of them when the app starts. These requests carry the made-up key and project ID and data about the device, and Google refuses most of them.
 
 ## Requirements
 
@@ -35,7 +37,7 @@ Open `http://localhost:4000` to see the data in the Emulator UI.
 
 ## Use the emulators from an example app
 
-An example app connects to its emulator when the page loads. The host depends on where the app runs:
+The example apps of Authentication, Firestore, Functions and Storage connect to their emulator when the page loads. The host depends on where the app runs:
 
 - Android emulator: `10.0.2.2`
 - iOS simulator and browser: `localhost`

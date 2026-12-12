@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Capacitor Firebase Performance</title>
+    <meta
+      name="viewport"
+      content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="msapplication-tap-highlight" content="no" />
+
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.esm.js"
+    ></script>
+    <script
+      nomodule
+      src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.js"
+    ></script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@ionic/core/css/ionic.bundle.css"
+    />
+
+    <script type="module" src="./js/script.js"></script>
+  </head>
+  <body>
+    <ion-app>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Firebase Performance</ion-title>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <ion-item>
+          <ion-input
+            id="traceName"
+            label="Trace"
+            value="example_trace"
+          ></ion-input>
+        </ion-item>
+        <pre id="output" class="ion-text-wrap"></pre>
+        <ion-button id="startTrace" expand="block">Start Trace</ion-button>
+        <ion-button id="stopTrace" expand="block">Stop Trace</ion-button>
+        <ion-button id="incrementMetric" expand="block"
+          >Increment Metric</ion-button
+        >
+        <ion-button id="setEnabled" expand="block">Set Enabled</ion-button>
+        <ion-button id="isEnabled" expand="block">Is Enabled</ion-button>
+        <ion-button id="putAttribute" expand="block">Put Attribute</ion-button>
+        <ion-button id="getAttribute" expand="block">Get Attribute</ion-button>
+        <ion-button id="getAttributes" expand="block"
+          >Get Attributes</ion-button
+        >
+        <ion-button id="removeAttribute" expand="block"
+          >Remove Attribute</ion-button
+        >
+        <ion-button id="putMetric" expand="block">Put Metric</ion-button>
+        <ion-button id="getMetric" expand="block">Get Metric</ion-button>
+        <ion-button id="record" expand="block">Record</ion-button>
+      </ion-content>
+    </ion-app>
+  </body>
+</html>

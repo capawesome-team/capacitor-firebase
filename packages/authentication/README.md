@@ -100,6 +100,20 @@ If you use the `useEmulator(...)` method, your app needs the `ACCESS_LOCAL_NETWO
 
 Then grant the permission, for example with `adb shell pm grant <your-app-id> android.permission.ACCESS_LOCAL_NETWORK`. See [Accessing Devices on the Local Network](https://capacitorjs.com/docs/android/configuration#accessing-devices-on-the-local-network) for other ways to grant it. Without the permission, the calls to the emulator time out.
 
+#### Cleartext traffic
+
+If you use the `useEmulator(...)` method, your app must allow cleartext traffic on Android, because the emulator has no HTTPS. Set the `server.cleartext` option in your Capacitor configuration during development:
+
+```json
+{
+  "server": {
+    "cleartext": true
+  }
+}
+```
+
+Never ship this setting in a production build.
+
 ### iOS
 
 #### CocoaPods
@@ -128,6 +142,15 @@ The GoogleSignIn and Facebook SDKs are optional and are not included by default.
 The example above includes both SDKs. List only the traits that you need. Run `npx cap sync` after the change.
 
 Calling a sign-in method of a provider whose SDK is not included rejects with an error.
+
+#### Tracking usage description
+
+If you use the `requestAppTrackingTransparencyPermission()` method, add the `NSUserTrackingUsageDescription` key to the `Info.plist` file of your app. Without the key, iOS ends your app when the method is called:
+
+```xml
+<key>NSUserTrackingUsageDescription</key>
+<string>This identifier will be used to request permission to track the user's activity.</string>
+```
 
 ## Configuration
 
@@ -580,7 +603,7 @@ const deleteUser = async () => {
 
 ### Use the Firebase Emulator
 
-Connect the plugin to a local [Firebase Emulator](https://firebase.google.com/docs/emulator-suite) instance during development. On Android 17 and later, your app also needs the [local network permission](#permissions):
+Connect the plugin to a local [Firebase Emulator](https://firebase.google.com/docs/emulator-suite) instance during development. On Android, your app must also allow [cleartext traffic](#cleartext-traffic), and on Android 17 and later it needs the [local network permission](#permissions):
 
 ```typescript
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';

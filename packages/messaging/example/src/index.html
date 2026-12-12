@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Capacitor Firebase Messaging</title>
+    <meta
+      name="viewport"
+      content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="msapplication-tap-highlight" content="no" />
+
+    <script
+      type="module"
+      src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.esm.js"
+    ></script>
+    <script
+      nomodule
+      src="https://cdn.jsdelivr.net/npm/@ionic/core/dist/ionic/ionic.js"
+    ></script>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@ionic/core/css/ionic.bundle.css"
+    />
+
+    <script type="module" src="./js/script.js"></script>
+  </head>
+  <body>
+    <ion-app>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title>Firebase Messaging</ion-title>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding">
+        <ion-item>
+          <ion-input id="topic" label="Topic" value="example"></ion-input>
+        </ion-item>
+        <pre id="output" class="ion-text-wrap"></pre>
+        <pre id="event" class="ion-text-wrap"></pre>
+        <ion-button id="checkPermissions" expand="block"
+          >Check Permissions</ion-button
+        >
+        <ion-button id="requestPermissions" expand="block"
+          >Request Permissions</ion-button
+        >
+        <ion-button id="isAvailable" expand="block">Is Available</ion-button>
+        <ion-button id="isSupported" expand="block">Is Supported</ion-button>
+        <ion-button id="register" expand="block">Register</ion-button>
+        <ion-button id="unregister" expand="block">Unregister</ion-button>
+        <ion-button id="getToken" expand="block">Get Token</ion-button>
+        <ion-button id="deleteToken" expand="block">Delete Token</ion-button>
+        <ion-button id="getDeliveredNotifications" expand="block"
+          >Get Delivered Notifications</ion-button
+        >
+        <ion-button id="removeDeliveredNotifications" expand="block"
+          >Remove Delivered Notifications</ion-button
+        >
+        <ion-button id="removeAllDeliveredNotifications" expand="block"
+          >Remove All Delivered Notifications</ion-button
+        >
+        <ion-button id="subscribeToTopic" expand="block"
+          >Subscribe To Topic</ion-button
+        >
+        <ion-button id="unsubscribeFromTopic" expand="block"
+          >Unsubscribe From Topic</ion-button
+        >
+        <ion-button id="createChannel" expand="block"
+          >Create Channel</ion-button
+        >
+        <ion-button id="deleteChannel" expand="block"
+          >Delete Channel</ion-button
+        >
+        <ion-button id="listChannels" expand="block">List Channels</ion-button>
+        <ion-button id="addListener" expand="block">Add Listener</ion-button>
+        <ion-button id="removeAllListeners" expand="block"
+          >Remove All Listeners</ion-button
+        >
+      </ion-content>
+    </ion-app>
+  </body>
+</html>

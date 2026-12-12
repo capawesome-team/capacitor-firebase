@@ -1,0 +1,16 @@
+{
+  "appId": "com.example.plugin",
+  "appName": "example",
+  "webDir": "dist",
+  "experimental": {
+    "ios": {
+      "spm": {
+        "packageOptions": {
+          "@capacitor-firebase/app-check": {
+            "symlink": true
+          }
+        }
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@ import { FirebaseFirestore } from '@capacitor-firebase/firestore';
 import { Capacitor } from '@capacitor/core';
 import { initializeApp } from 'firebase/app';
 
-// All values are fake. The app only talks to the local Firebase emulators.
+// All values are fake. Firebase only talks to the local Firebase emulators.
 const firebaseConfig = {
   apiKey: 'AFakeKeyOnlyForTheLocalFirebaseEmulator',
   projectId: 'demo-capacitor-firebase',

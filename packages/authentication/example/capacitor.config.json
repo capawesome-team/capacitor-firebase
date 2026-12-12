@@ -1,0 +1,13 @@
+{
+  "appId": "com.example.plugin",
+  "appName": "example",
+  "webDir": "dist",
+  "server": {
+    "cleartext": true
+  },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "providers": ["phone"]
+    }
+  }
+}
