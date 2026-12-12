@@ -223,6 +223,10 @@ Without the trait, the method rejects with an error that says the SDK is not inc
 
 The `Lite` package trait was removed, because no SDK is included by default. Remove `Lite` from your configuration, otherwise the build fails.
 
+### Facebook URL handler on iOS
+
+This affects apps that use Facebook sign-in on iOS. A Capacitor 9 app is a SwiftUI app and receives its URLs in `App.swift`. Move the call that passes the URL to the Facebook SDK from your `AppDelegate.swift` or `SceneDelegate.swift` into the `onOpenURL` modifier in your `App.swift`, as described in [Set up authentication using Facebook Sign-In](https://github.com/capawesome-team/capacitor-firebase/blob/main/packages/authentication/docs/setup-facebook.md).
+
 ### Android Gradle variables
 
 This plugin no longer reads the following variables from your app's `variables.gradle` file:
