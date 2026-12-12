@@ -408,13 +408,13 @@ import AppTrackingTransparency
             completion(CustomError.actionCodeSettingsMissing)
             return
         }
-
-        let auth = try getAuthInstance(appName: options.appName)
-        // The Firebase SDK terminates the app if the link is not handled in the app.
+        // The Firebase SDK terminates the app if `handleCodeInApp` is not `true`.
         guard actionCodeSettings.handleCodeInApp else {
             completion(CustomError.handleCodeInAppRequired)
             return
         }
+
+        let auth = try getAuthInstance(appName: options.appName)
         return auth.sendSignInLink(toEmail: email, actionCodeSettings: actionCodeSettings) { error in
             completion(error)
         }
