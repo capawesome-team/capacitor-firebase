@@ -9,8 +9,8 @@ import UserNotifications
         self.notification = FirebaseMessagingHelper.createNotificationResult(notification: notification)
     }
 
-    init(notification: NSNotification) {
-        self.notification = FirebaseMessagingHelper.createNotificationResult(notification: notification)
+    init(userInfo: [AnyHashable: Any]) {
+        self.notification = FirebaseMessagingHelper.createNotificationResult(userInfo: userInfo)
     }
 
     @objc public func toJSObject() -> AnyObject {

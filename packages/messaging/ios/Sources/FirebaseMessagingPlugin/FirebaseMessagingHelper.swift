@@ -13,9 +13,9 @@ public class FirebaseMessagingHelper {
         return result
     }
 
-    public static func createNotificationResult(notification: NSNotification) -> JSObject {
+    public static func createNotificationResult(userInfo: [AnyHashable: Any]) -> JSObject {
         var result = JSObject()
-        result["data"] = JSTypes.coerceDictionaryToJSObject(notification.userInfo) ?? [:]
+        result["data"] = JSTypes.coerceDictionaryToJSObject(userInfo) ?? [:]
         return result
     }
 }

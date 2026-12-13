@@ -109,7 +109,13 @@ See [Upload the APNS Certificate or Key to Firebase](https://capacitorjs.com/doc
 
 > If you have difficulties with the instructions, you can also look at the corresponding sections of [this guide](https://capawesome.io/blog/capacitor-push-notifications-guide/#ios).
 
-Add the following to your app's `AppDelegate.swift`:
+Add the following import to your app's `AppDelegate.swift`:
+
+```swift
+import FirebaseMessagingPlugin
+```
+
+Then add the following functions to the `AppDelegate` class:
 
 ```swift
 func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
@@ -121,8 +127,21 @@ func application(_ application: UIApplication, didFailToRegisterForRemoteNotific
 }
 
 func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable : Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
-    NotificationCenter.default.post(name: Notification.Name.init("didReceiveRemoteNotification"), object: completionHandler, userInfo: userInfo)
+  FirebaseMessagingPlugin.handleRemoteNotificationReceived(userInfo, completionHandler: completionHandler)
 }
+```
+
+The plugin calls `completionHandler` for you, 25 seconds after the notification was received. If your app calls it itself, pass `nil` instead.
+
+#### Silent push notifications
+
+To receive silent push notifications while your app is in the background, add the `remote-notification` background mode to your `ios/App/App/Info.plist`:
+
+```xml
+<key>UIBackgroundModes</key>
+<array>
+  <string>remote-notification</string>
+</array>
 ```
 
 #### Enable Firebase Installation IDs
@@ -1150,7 +1169,7 @@ The [Capacitor Push Notifications](https://capacitorjs.com/docs/apis/push-notifi
 
 ### Why is the `notificationReceived` listener not called when the app is in the background?
 
-This is the expected behavior of the underlying platforms. On Android, the listener is called for every push notification only while the app is in the foreground. If the app is in the background, it is only called for data push notifications. On iOS, the listener is only called in the background for silent push notifications, which are messages with the `content-available` key.
+This is the expected behavior of the underlying platforms. On Android, the listener is called for every push notification only while the app is in the foreground. If the app is in the background, it is only called for data push notifications. On iOS, the listener is only called in the background for silent push notifications, which are messages with the `content-available` key. They need the background mode from the [Installation](#silent-push-notifications) section.
 
 ### Why is my push notification icon on Android displayed as a white square?
 
