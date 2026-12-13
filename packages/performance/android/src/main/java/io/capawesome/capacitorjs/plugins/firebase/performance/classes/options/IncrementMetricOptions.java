@@ -6,7 +6,7 @@ import io.capawesome.capacitorjs.plugins.firebase.performance.classes.CustomExce
 
 public class IncrementMetricOptions {
 
-    private final int incrementBy;
+    private final long incrementBy;
 
     @NonNull
     private final String metricName;
@@ -21,7 +21,7 @@ public class IncrementMetricOptions {
         this.incrementBy = IncrementMetricOptions.getIncrementByFromCall(call);
     }
 
-    public int getIncrementBy() {
+    public long getIncrementBy() {
         return incrementBy;
     }
 
@@ -35,8 +35,13 @@ public class IncrementMetricOptions {
         return traceName;
     }
 
-    private static int getIncrementByFromCall(@NonNull PluginCall call) {
-        return call.getInt("incrementBy", 1);
+    private static long getIncrementByFromCall(@NonNull PluginCall call) {
+        Object incrementBy = call.getData().opt("incrementBy");
+        // ALWAYS accept only Integer and Long. A whole number outside the int range is a Long, and a fraction must add 1 as on iOS.
+        if (incrementBy instanceof Integer || incrementBy instanceof Long) {
+            return ((Number) incrementBy).longValue();
+        }
+        return 1;
     }
 
     @NonNull

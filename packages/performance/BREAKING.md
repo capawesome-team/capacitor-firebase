@@ -74,6 +74,22 @@ const result = await FirebasePerformance.getAttribute({ traceName: 'my_trace', a
 
 Check code that treats a missing value and a `null` value differently, for example `result.value === undefined`, `'value' in result` or a default value such as `const { value = 'none' } = result`.
 
+### Large `incrementBy` values on Android
+
+This affects apps that call `incrementMetric` on Android with a whole number above `2147483647` or below `-2147483648` as `incrementBy`.
+
+On Android, the metric now changes by that number, as on iOS and Web. Before, such a number was ignored and the metric grew by `1`.
+
+```typescript
+await FirebasePerformance.incrementMetric({
+  traceName: 'my_trace',
+  metricName: 'bytes',
+  incrementBy: 3000000000,
+});
+// Before on Android: the metric grows by 1
+// Now on all platforms: the metric grows by 3000000000
+```
+
 ### Android Gradle variables
 
 This plugin no longer reads the following variable from your app's `variables.gradle` file:
