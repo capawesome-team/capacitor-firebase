@@ -118,6 +118,8 @@ export class FirebaseFirestoreWeb
 {
   private static errorCacheSizeBytesInvalid =
     'cacheSizeBytes must be -1 or at least 1048576.';
+  /** The server takes no query limit above this value. */
+  private static maximumQueryLimit = 2147483647;
   private static minimumCacheSizeBytes = 1048576;
 
   private readonly unsubscribesMap: Map<string, Unsubscribe> = new Map();
@@ -613,9 +615,19 @@ export class FirebaseFirestoreWeb
           queryConstraints.directionStr,
         );
       case 'limit':
-        return limit(queryConstraints.limit);
-      case 'limitToLast':
-        return limitToLast(queryConstraints.limit);
+      case 'limitToLast': {
+        // NEVER use Math.min here. It turns a missing limit into NaN.
+        const cappedLimit =
+          queryConstraints.limit > FirebaseFirestoreWeb.maximumQueryLimit
+            ? FirebaseFirestoreWeb.maximumQueryLimit
+            : queryConstraints.limit;
+        switch (queryConstraints.type) {
+          case 'limit':
+            return limit(cappedLimit);
+          case 'limitToLast':
+            return limitToLast(cappedLimit);
+        }
+      }
       case 'startAt':
       case 'startAfter':
       case 'endAt':

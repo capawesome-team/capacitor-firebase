@@ -77,6 +77,26 @@ On Android, a value under 2 GiB was ignored and the default cache size of 100 MB
 
 On all platforms, a value under `1048576` (1 MB) is now rejected with the message `cacheSizeBytes must be -1 or at least 1048576.`, unless it is `-1` (no limit). The Firebase SDKs do not accept such a value. Before, Android ignored it, the app crashed on iOS and Web accepted it.
 
+### Query limits above `2147483647`
+
+This affects apps that pass a `limit` above `2147483647` to a query, for example `Number.MAX_SAFE_INTEGER` to get all documents.
+
+Firestore accepts no limit above `2147483647`. On Android and Web, the plugin now treats a larger value as `2147483647`, as on iOS. Before, the result differed:
+
+- On Android, the value was cut to its lower 32 bits. So `4294967297` returned one document, and `Number.MAX_SAFE_INTEGER` was rejected.
+- On Web, the server refused the query. `getCollection` then waited for 10 seconds and returned only the documents from the cache.
+
+```typescript
+await FirebaseFirestore.getCollection({
+  reference: 'users',
+  queryConstraints: [{ type: 'limit', limit: Number.MAX_SAFE_INTEGER }],
+});
+// Before on Android: rejects with "Invalid Query. Query limit (-1) is invalid. Limit must be positive."
+// Now on all platforms: returns all documents
+```
+
+On Android, a `limit` below `-2147483648` was cut in the same way and could return documents. It is now rejected like every other negative limit.
+
 ### Android Gradle variables
 
 This plugin no longer reads the following variable from your app's `variables.gradle` file:
