@@ -70,6 +70,11 @@ public class FirebaseMessagingPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void completeNotification(PluginCall call) {
+        rejectCallAsUnimplemented(call);
+    }
+
+    @PluginMethod
     public void createChannel(PluginCall call) {
         try {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
@@ -511,6 +516,10 @@ public class FirebaseMessagingPlugin extends Plugin {
 
     private void rejectCallAsUnavailable(@NonNull PluginCall call) {
         call.unavailable("This method is not available on this device.");
+    }
+
+    private void rejectCallAsUnimplemented(@NonNull PluginCall call) {
+        call.unimplemented("This method is not implemented on this platform.");
     }
 
     private void resolveCall(@NonNull PluginCall call) {

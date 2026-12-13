@@ -9,6 +9,10 @@ import FirebaseCore
     public var isFirebaseConfigured: Bool {
         return FirebaseApp.app() != nil
     }
+    /// The completion handlers of the remote notifications that the app has not completed yet, by notification ID.
+    private static var completionHandlers: [String: (UIBackgroundFetchResult) -> Void] = [:]
+    /// iOS ends the app if the completion handler of a remote notification is not called within 30 seconds.
+    private static let completionHandlerTimeoutSeconds = 25
     private let config: FirebaseMessagingConfig
     private let plugin: FirebaseMessagingPlugin
 
@@ -50,6 +54,14 @@ import FirebaseCore
 
             let result = PermissionStatusResult(receive: receive)
             completion(result, nil)
+        }
+    }
+
+    @objc public func completeNotification(_ options: CompleteNotificationOptions, completion: @escaping (_ error: Error?) -> Void) {
+        // ALWAYS switch to the main thread here. The completion handlers are only read and changed there.
+        DispatchQueue.main.async {
+            Self.callCompletionHandler(notificationId: options.id)
+            completion(nil)
         }
     }
 
@@ -173,6 +185,26 @@ import FirebaseCore
             }
             completion(nil)
         })
+    }
+
+    /// Calls `completionHandler` once: when the app completes the notification, or after the timeout.
+    static func addCompletionHandler(_ completionHandler: @escaping (UIBackgroundFetchResult) -> Void, userInfo: [AnyHashable: Any]) {
+        // A notification without a message ID gets an ID that no app knows, so only the timeout calls its handler.
+        let notificationId = FirebaseMessagingHelper.getMessageId(userInfo: userInfo) ?? UUID().uuidString
+        // A second notification with the same ID must not replace a handler that was never called.
+        // The timeout of the first one may then call the second handler early.
+        callCompletionHandler(notificationId: notificationId)
+        completionHandlers[notificationId] = completionHandler
+        DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(completionHandlerTimeoutSeconds)) {
+            callCompletionHandler(notificationId: notificationId)
+        }
+    }
+
+    private static func callCompletionHandler(notificationId: String) {
+        guard let completionHandler = completionHandlers.removeValue(forKey: notificationId) else {
+            return
+        }
+        completionHandler(.newData)
     }
 
     private func handleNotificationActionPerformed(response: UNNotificationResponse) {

@@ -2,6 +2,7 @@ import Foundation
 
 enum CustomError: Error {
     case firebaseNotConfigured
+    case idMissing
     case notificationsInvalid
     case notificationsMissing
     case topicMissing
@@ -9,6 +10,7 @@ enum CustomError: Error {
     var code: String? {
         switch self {
         case .firebaseNotConfigured,
+             .idMissing,
              .notificationsInvalid,
              .notificationsMissing,
              .topicMissing:
@@ -25,6 +27,8 @@ extension CustomError: LocalizedError {
                 "Firebase is not configured: GoogleService-Info.plist is missing from the app bundle.",
                 comment: "firebaseNotConfigured"
             )
+        case .idMissing:
+            return NSLocalizedString("id must be provided.", comment: "idMissing")
         case .notificationsInvalid:
             return NSLocalizedString("The provided notifications are invalid.", comment: "notificationsInvalid")
         case .notificationsMissing:

@@ -21,6 +21,8 @@ const channelId = 'example';
 
 const getTopic = () => document.querySelector('#topic').value;
 
+const getNotificationId = () => document.querySelector('#notificationId').value;
+
 const showOutput = async createOutput => {
   let text;
   try {
@@ -58,6 +60,8 @@ const actions = {
   },
   removeAllDeliveredNotifications: () =>
     FirebaseMessaging.removeAllDeliveredNotifications(),
+  completeNotification: () =>
+    FirebaseMessaging.completeNotification({ id: getNotificationId() }),
   subscribeToTopic: () =>
     FirebaseMessaging.subscribeToTopic({ topic: getTopic() }),
   unsubscribeFromTopic: () =>

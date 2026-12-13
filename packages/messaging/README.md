@@ -131,7 +131,7 @@ func application(_ application: UIApplication, didReceiveRemoteNotification user
 }
 ```
 
-The plugin calls `completionHandler` for you, 25 seconds after the notification was received. If your app calls it itself, pass `nil` instead.
+The plugin calls `completionHandler` for you. It does so when your app calls [`completeNotification(...)`](#completenotification), and at the latest 25 seconds after the notification was received. If your app calls it itself, pass `nil` instead.
 
 #### Silent push notifications
 
@@ -319,6 +319,23 @@ const addNotificationReceivedListener = async () => {
 };
 ```
 
+### Complete a silent push notification
+
+Tell iOS when your app has finished handling a silent push notification, so that iOS can suspend the app again. Call this from your `notificationReceived` listener. If your app does not, the plugin tells iOS itself, 25 seconds after the notification was received. Only available on iOS:
+
+```typescript
+import { Capacitor } from '@capacitor/core';
+import type { NotificationReceivedEvent } from '@capacitor-firebase/messaging';
+import { FirebaseMessaging } from '@capacitor-firebase/messaging';
+
+const completeNotification = async (event: NotificationReceivedEvent) => {
+  const id = event.notification.id;
+  if (Capacitor.getPlatform() === 'ios' && id) {
+    await FirebaseMessaging.completeNotification({ id });
+  }
+};
+```
+
 ### React to notification actions
 
 Be notified when an action is performed on a push notification, for example when the user taps on it. Only available on Android and iOS:
@@ -403,6 +420,7 @@ const removeAllListeners = async () => {
 * [`getDeliveredNotifications()`](#getdeliverednotifications)
 * [`removeDeliveredNotifications(...)`](#removedeliverednotifications)
 * [`removeAllDeliveredNotifications()`](#removealldeliverednotifications)
+* [`completeNotification(...)`](#completenotification)
 * [`subscribeToTopic(...)`](#subscribetotopic)
 * [`unsubscribeFromTopic(...)`](#unsubscribefromtopic)
 * [`createChannel(...)`](#createchannel)
@@ -652,6 +670,32 @@ Only available for Android and iOS.
 --------------------
 
 
+### completeNotification(...)
+
+```typescript
+completeNotification(options: CompleteNotificationOptions) => Promise<void>
+```
+
+Tell iOS that the app has finished handling a silent push notification
+that it received through the `notificationReceived` listener.
+iOS can then suspend the app again.
+
+If the app does not call this method, the plugin tells iOS itself,
+25 seconds after the notification was received.
+The call resolves without effect if no notification with this `id`
+waits to be completed.
+
+Only available for iOS.
+
+| Param         | Type                                                                                |
+| ------------- | ----------------------------------------------------------------------------------- |
+| **`options`** | <code><a href="#completenotificationoptions">CompleteNotificationOptions</a></code> |
+
+**Since:** 9.0.0
+
+--------------------
+
+
 ### subscribeToTopic(...)
 
 ```typescript
@@ -841,6 +885,7 @@ See https://firebase.google.com/docs/cloud-messaging/android/receive#handling_me
 
 On **iOS**, this listener is called for every push notification if the app is in the _foreground_.
 If the app is in the _background_, then this listener is only called for silent push notifications (messages with the `content-available` key).
+Call `completeNotification(...)` when the app has finished handling a silent push notification.
 See https://developer.apple.com/library/archive/documentation/NetworkingInternet/Conceptual/RemoteNotificationsPG/PayloadKeyReference.html for more information.
 
 | Param              | Type                                                                                  |
@@ -986,6 +1031,13 @@ Remove all listeners for this plugin.
 | Prop                | Type                        | Since |
 | ------------------- | --------------------------- | ----- |
 | **`notifications`** | <code>Notification[]</code> | 0.4.0 |
+
+
+#### CompleteNotificationOptions
+
+| Prop     | Type                | Description                                                                  | Since |
+| -------- | ------------------- | ---------------------------------------------------------------------------- | ----- |
+| **`id`** | <code>string</code> | The identifier of the notification from the `notificationReceived` listener. | 9.0.0 |
 
 
 #### SubscribeToTopicOptions

@@ -164,6 +164,21 @@ export interface FirebaseMessagingPlugin {
    */
   removeAllDeliveredNotifications(): Promise<void>;
   /**
+   * Tell iOS that the app has finished handling a silent push notification
+   * that it received through the `notificationReceived` listener.
+   * iOS can then suspend the app again.
+   *
+   * If the app does not call this method, the plugin tells iOS itself,
+   * 25 seconds after the notification was received.
+   * The call resolves without effect if no notification with this `id`
+   * waits to be completed.
+   *
+   * Only available for iOS.
+   *
+   * @since 9.0.0
+   */
+  completeNotification(options: CompleteNotificationOptions): Promise<void>;
+  /**
    * Subscribes to a topic.
    * The call resolves once the server has confirmed the subscription.
    *
@@ -262,6 +277,7 @@ export interface FirebaseMessagingPlugin {
    *
    * On **iOS**, this listener is called for every push notification if the app is in the _foreground_.
    * If the app is in the _background_, then this listener is only called for silent push notifications (messages with the `content-available` key).
+   * Call `completeNotification(...)` when the app has finished handling a silent push notification.
    * See https://developer.apple.com/library/archive/documentation/NetworkingInternet/Conceptual/RemoteNotificationsPG/PayloadKeyReference.html for more information.
    *
    * @since 0.2.2
@@ -403,6 +419,19 @@ export interface RemoveDeliveredNotificationsOptions {
    * @since 0.4.0
    */
   notifications: Notification[];
+}
+
+/**
+ * @since 9.0.0
+ */
+export interface CompleteNotificationOptions {
+  /**
+   * The identifier of the notification
+   * from the `notificationReceived` listener.
+   *
+   * @since 9.0.0
+   */
+  id: string;
 }
 
 /**
