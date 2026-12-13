@@ -118,6 +118,7 @@ export class FirebaseFirestoreWeb
 {
   private static errorCacheSizeBytesInvalid =
     'cacheSizeBytes must be -1 or at least 1048576.';
+  private static errorLimitInvalid = 'limit is invalid.';
   /** The server takes no query limit above this value. */
   private static maximumQueryLimit = 2147483647;
   private static minimumCacheSizeBytes = 1048576;
@@ -616,6 +617,13 @@ export class FirebaseFirestoreWeb
         );
       case 'limit':
       case 'limitToLast': {
+        // ALWAYS check only a number here. A missing limit must pass, as before.
+        if (
+          typeof queryConstraints.limit === 'number' &&
+          !Number.isInteger(queryConstraints.limit)
+        ) {
+          throw new Error(FirebaseFirestoreWeb.errorLimitInvalid);
+        }
         // NEVER use Math.min here. It turns a missing limit into NaN.
         const cappedLimit =
           queryConstraints.limit > FirebaseFirestoreWeb.maximumQueryLimit

@@ -982,10 +982,10 @@ Execute multiple write operations as a single batch.
 
 #### QueryLimitConstraint
 
-| Prop        | Type                                  | Description                                                                                   | Since |
-| ----------- | ------------------------------------- | --------------------------------------------------------------------------------------------- | ----- |
-| **`type`**  | <code>'limit' \| 'limitToLast'</code> | The type of the constraint.                                                                   | 5.2.0 |
-| **`limit`** | <code>number</code>                   | The maximum number of items to return. A value above `2147483647` is treated as `2147483647`. | 5.2.0 |
+| Prop        | Type                                  | Description                                                                                                           | Since |
+| ----------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | ----- |
+| **`type`**  | <code>'limit' \| 'limitToLast'</code> | The type of the constraint.                                                                                           | 5.2.0 |
+| **`limit`** | <code>number</code>                   | The maximum number of items to return. Must be a whole number. A value above `2147483647` is treated as `2147483647`. | 5.2.0 |
 
 
 #### QueryStartAtConstraint
