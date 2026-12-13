@@ -36,7 +36,7 @@
     "husky": "9.1.7",
     "lint-staged": "17.0.5",
     "patch-package": "8.0.1",
-    "pkg-pr-new": "0.0.20",
+    "pkg-pr-new": "0.0.95",
     "prettier": "3.4.2",
     "prettier-plugin-java": "2.9.7",
     "swiftlint": "2.0.0",

@@ -53,7 +53,7 @@
     "verify:web": "npm run build",
     "lint": "npm run eslint && npm run prettier -- --check && npm run swiftlint -- lint",
     "fmt": "npm run eslint -- --fix && npm run prettier -- --write && npm run swiftlint -- --fix --format",
-    "eslint": "eslint . --ext ts",
+    "eslint": "eslint .",
     "prettier": "prettier \"**/*.{css,html,ts,js,java}\"",
     "swiftlint": "node-swiftlint",
     "docgen": "docgen --api FirebasePerformancePlugin --output-readme README.md --output-json dist/docs.json",
@@ -64,15 +64,15 @@
   },
   "devDependencies": {
     "@capacitor/android": "9.0.0",
-    "@capacitor/cli": "9.0.0",
+    "@capacitor/cli": "9.2.0",
     "@capacitor/core": "9.0.0",
     "@capacitor/docgen": "0.3.1",
     "@capacitor/ios": "9.0.0",
-    "@ionic/eslint-config": "0.4.0",
-    "eslint": "8.57.0",
+    "@ionic/eslint-config": "0.5.0",
+    "eslint": "10.16.0",
     "firebase": "13.4.0",
     "prettier-plugin-java": "2.9.7",
-    "rimraf": "6.1.2",
+    "rimraf": "6.1.4",
     "rollup": "4.62.3",
     "swiftlint": "2.0.0",
     "typescript": "5.9.3"
@@ -85,9 +85,6 @@
     "firebase": {
       "optional": true
     }
-  },
-  "eslintConfig": {
-    "extends": "@ionic/eslint-config/recommended"
   },
   "capacitor": {
     "ios": {
