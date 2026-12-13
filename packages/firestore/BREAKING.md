@@ -97,6 +97,20 @@ await FirebaseFirestore.getCollection({
 
 On Android, a `limit` below `-2147483648` was cut in the same way and could return documents. It is now rejected like every other negative limit.
 
+### Query limits with a fraction
+
+This affects apps that pass a `limit` with a fraction to a query, for example `2.5`.
+
+Firestore accepts only a whole number as a limit. A value with a fraction is now rejected on all platforms with the message `limit is invalid.`. Before, the result differed:
+
+- On Android, the fraction was cut off. So `2.5` returned two documents.
+- On iOS, the query was rejected with the message `limit must be provided.`.
+- On Web, the server refused a query with `2.5`. `getCollection` then waited for 10 seconds and returned only the documents from the cache.
+
+Pass a whole number, for example with `Math.floor(...)` or `Math.ceil(...)`.
+
+On iOS, a `limit` that is no number at all, for example a string, is now rejected with `limit is invalid.` as well. Before, the message was `limit must be provided.`.
+
 ### Android Gradle variables
 
 This plugin no longer reads the following variable from your app's `variables.gradle` file:

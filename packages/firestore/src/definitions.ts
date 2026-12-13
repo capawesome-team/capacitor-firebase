@@ -1048,6 +1048,7 @@ export interface QueryLimitConstraint {
   type: 'limit' | 'limitToLast';
   /**
    * The maximum number of items to return.
+   * Must be a whole number.
    * A value above `2147483647` is treated as `2147483647`.
    *
    * @since 5.2.0
