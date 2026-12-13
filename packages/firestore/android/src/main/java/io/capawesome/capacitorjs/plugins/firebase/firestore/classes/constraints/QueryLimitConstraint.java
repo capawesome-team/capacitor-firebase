@@ -7,15 +7,16 @@ import org.json.JSONException;
 
 public class QueryLimitConstraint implements QueryNonFilterConstraint {
 
-    private int limit;
+    private long limit;
     private String type;
 
     public QueryLimitConstraint(JSObject queryConstraint) throws JSONException {
         this.type = queryConstraint.getString("type");
-        this.limit = queryConstraint.getInt("limit");
+        // ALWAYS cap the limit. The server takes no limit above the int range, and the SDK cuts a larger one to 32 bits.
+        this.limit = Math.min(queryConstraint.getLong("limit"), Integer.MAX_VALUE);
     }
 
-    public int getLimit() {
+    public long getLimit() {
         return limit;
     }
 
