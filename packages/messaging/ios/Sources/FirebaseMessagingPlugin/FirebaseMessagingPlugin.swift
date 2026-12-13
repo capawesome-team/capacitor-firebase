@@ -14,6 +14,7 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "FirebaseMessaging"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "checkPermissions", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "completeNotification", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "createChannel", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "deleteChannel", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "deleteToken", returnType: CAPPluginReturnPromise),
@@ -37,8 +38,6 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
     static let eventRegistered = "registered"
     static let eventTokenReceived = "tokenReceived"
     static let eventUnregistered = "unregistered"
-    /// iOS ends the app if the completion handler of a remote notification is not called within 30 seconds.
-    private static let completionHandlerTimeoutSeconds = 25
     private var implementation: FirebaseMessaging?
     private static weak var instance: FirebaseMessagingPlugin?
     private var isFirebaseConfigured: Bool {
@@ -61,12 +60,10 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     /// Call from `application(_:didReceiveRemoteNotification:fetchCompletionHandler:)` of the app delegate.
-    /// The plugin calls `completionHandler` after a fixed delay. Pass `nil` if the app calls it itself.
+    /// The plugin calls `completionHandler` at the latest after a fixed time. Pass `nil` if the app calls it itself.
     public static func handleRemoteNotificationReceived(_ userInfo: [AnyHashable: Any], completionHandler: ((UIBackgroundFetchResult) -> Void)?) {
         if let completionHandler = completionHandler {
-            DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(completionHandlerTimeoutSeconds)) {
-                completionHandler(.newData)
-            }
+            FirebaseMessaging.addCompletionHandler(completionHandler, userInfo: userInfo)
         }
         // The plugin outlives its bridge, so a plugin without a bridge counts as not loaded.
         guard let instance = instance, instance.bridge != nil else {
@@ -118,6 +115,22 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
                 self.resolveCall(call, result)
             }
         })
+    }
+
+    @objc func completeNotification(_ call: CAPPluginCall) {
+        do {
+            let options = try CompleteNotificationOptions(call)
+
+            implementation?.completeNotification(options, completion: { error in
+                if let error = error {
+                    self.rejectCall(call, error)
+                } else {
+                    self.resolveCall(call)
+                }
+            })
+        } catch {
+            rejectCall(call, error)
+        }
     }
 
     @objc func createChannel(_ call: CAPPluginCall) {

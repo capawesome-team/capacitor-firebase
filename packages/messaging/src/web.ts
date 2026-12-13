@@ -15,6 +15,7 @@ import {
 
 import type {
   Channel,
+  CompleteNotificationOptions,
   DeleteChannelOptions,
   FirebaseMessagingPlugin,
   GetDeliveredNotificationsResult,
@@ -141,6 +142,12 @@ export class FirebaseMessagingWeb
   }
 
   public async removeAllDeliveredNotifications(): Promise<void> {
+    this.throwUnimplementedError();
+  }
+
+  public async completeNotification(
+    _options: CompleteNotificationOptions,
+  ): Promise<void> {
     this.throwUnimplementedError();
   }
 

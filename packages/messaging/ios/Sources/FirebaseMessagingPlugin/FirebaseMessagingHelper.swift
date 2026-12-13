@@ -16,6 +16,11 @@ public class FirebaseMessagingHelper {
     public static func createNotificationResult(userInfo: [AnyHashable: Any]) -> JSObject {
         var result = JSObject()
         result["data"] = JSTypes.coerceDictionaryToJSObject(userInfo) ?? [:]
+        result["id"] = getMessageId(userInfo: userInfo)
         return result
+    }
+
+    public static func getMessageId(userInfo: [AnyHashable: Any]) -> String? {
+        return userInfo["gcm.message_id"] as? String
     }
 }

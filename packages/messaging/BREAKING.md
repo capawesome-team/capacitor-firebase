@@ -70,7 +70,7 @@ func application(_ application: UIApplication, didReceiveRemoteNotification user
 }
 ```
 
-The plugin now calls `completionHandler` for you, 25 seconds after the notification was received. If your app calls it itself, pass `nil` instead.
+The plugin now calls `completionHandler` for you. It does so when your app calls `completeNotification(...)`, and at the latest 25 seconds after the notification was received. If your app calls it itself, pass `nil` instead.
 
 Without this change, the `notificationReceived` listener is no longer called for silent push notifications on iOS.
 
