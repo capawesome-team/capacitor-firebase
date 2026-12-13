@@ -233,7 +233,6 @@ This plugin no longer reads the following variables from your app's `variables.g
 
 - `firebaseAuthVersion` (`com.google.firebase:firebase-auth`)
 - `playServicesAuthVersion` (`com.google.android.gms:play-services-auth`)
-- `playServicesGamesV2Version` (`com.google.android.gms:play-services-games-v2`)
 - `facebookLoginVersion` (`com.facebook.android:facebook-login`)
 - `librariesIdentityGoogleidVersion` (`com.google.android.libraries.identity.googleid:googleid`)
 
