@@ -57,6 +57,23 @@ Things to know about `subscribeToTopic` and `unsubscribeFromTopic`:
 - On a device without Google Play services, the Firebase SDK never finishes the operation, so the call neither resolves nor rejects. Call `isAvailable` first.
 - If your app sets the version of `firebase-messaging` itself, use `26.0.2` or later. With an older version, a topic call can stay open for good, for example when the server refuses it or when it starts without a network.
 
+### Silent push notifications on iOS
+
+This affects apps that receive silent push notifications on iOS. The plugin now receives them through a function that your app delegate calls, so that a notification that arrives before the plugin is loaded is not lost. The plugin no longer listens for the `didReceiveRemoteNotification` notification. Replace it in your `AppDelegate.swift`:
+
+```diff
++ import FirebaseMessagingPlugin
+
+func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable : Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
+-  NotificationCenter.default.post(name: Notification.Name.init("didReceiveRemoteNotification"), object: completionHandler, userInfo: userInfo)
++  FirebaseMessagingPlugin.handleRemoteNotificationReceived(userInfo, completionHandler: completionHandler)
+}
+```
+
+The plugin now calls `completionHandler` for you, 25 seconds after the notification was received. If your app calls it itself, pass `nil` instead.
+
+Without this change, the `notificationReceived` listener is no longer called for silent push notifications on iOS.
+
 ### Android Gradle variables
 
 This plugin no longer reads the following variable from your app's `variables.gradle` file:

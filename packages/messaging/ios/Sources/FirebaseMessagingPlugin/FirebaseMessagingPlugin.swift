@@ -37,10 +37,14 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
     static let eventRegistered = "registered"
     static let eventTokenReceived = "tokenReceived"
     static let eventUnregistered = "unregistered"
+    /// iOS ends the app if the completion handler of a remote notification is not called within 30 seconds.
+    private static let completionHandlerTimeoutSeconds = 25
     private var implementation: FirebaseMessaging?
+    private static weak var instance: FirebaseMessagingPlugin?
     private var isFirebaseConfigured: Bool {
         return implementation?.isFirebaseConfigured == true
     }
+    private static var pendingRemoteNotifications: [[AnyHashable: Any]] = []
 
     @objc override public func checkPermissions(_ call: CAPPluginCall) {
         implementation?.checkPermissions(completion: { result, error in
@@ -56,10 +60,30 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
         NotificationCenter.default.removeObserver(self)
     }
 
+    /// Call from `application(_:didReceiveRemoteNotification:fetchCompletionHandler:)` of the app delegate.
+    /// The plugin calls `completionHandler` after a fixed delay. Pass `nil` if the app calls it itself.
+    public static func handleRemoteNotificationReceived(_ userInfo: [AnyHashable: Any], completionHandler: ((UIBackgroundFetchResult) -> Void)?) {
+        if let completionHandler = completionHandler {
+            DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(completionHandlerTimeoutSeconds)) {
+                completionHandler(.newData)
+            }
+        }
+        // The plugin outlives its bridge, so a plugin without a bridge counts as not loaded.
+        guard let instance = instance, instance.bridge != nil else {
+            pendingRemoteNotifications.append(userInfo)
+            return
+        }
+        instance.implementation?.handleRemoteNotificationReceived(userInfo)
+    }
+
     override public func load() {
         implementation = FirebaseMessaging(plugin: self, config: firebaseMessagingConfig())
         NotificationCenter.default.addObserver(self, selector: #selector(self.didRegisterForRemoteNotifications(notification:)), name: .capacitorDidRegisterForRemoteNotifications, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(self.didReceiveRemoteNotification(notification:)), name: Notification.Name.init("didReceiveRemoteNotification"), object: nil)
+        Self.instance = self
+        for userInfo in Self.pendingRemoteNotifications {
+            implementation?.handleRemoteNotificationReceived(userInfo)
+        }
+        Self.pendingRemoteNotifications.removeAll()
     }
 
     @objc public func notifyApnsTokenReceivedListeners(_ event: ApnsTokenReceivedEvent) {
@@ -264,10 +288,6 @@ public class FirebaseMessagingPlugin: CAPPlugin, CAPBridgedPlugin {
         } catch {
             rejectCall(call, error)
         }
-    }
-
-    @objc private func didReceiveRemoteNotification(notification: NSNotification) {
-        implementation?.handleRemoteNotificationReceived(notification: notification)
     }
 
     @objc private func didRegisterForRemoteNotifications(notification: NSNotification) {

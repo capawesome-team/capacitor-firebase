@@ -82,14 +82,12 @@ import FirebaseCore
         })
     }
 
-    public func handleRemoteNotificationReceived(notification: NSNotification) {
+    public func handleRemoteNotificationReceived(_ userInfo: [AnyHashable: Any]) {
         guard isFirebaseConfigured else {
             return
         }
-        if let userInfo = notification.userInfo {
-            Messaging.messaging().appDidReceiveMessage(userInfo)
-        }
-        self.plugin.notifyNotificationReceivedListeners(NotificationReceivedEvent(notification: notification))
+        Messaging.messaging().appDidReceiveMessage(userInfo)
+        self.plugin.notifyNotificationReceivedListeners(NotificationReceivedEvent(userInfo: userInfo))
     }
 
     @objc public func isAvailable(completion: @escaping (_ result: IsAvailableResult?, _ error: Error?) -> Void) {
