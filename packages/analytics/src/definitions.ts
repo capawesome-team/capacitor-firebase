@@ -229,6 +229,13 @@ export interface SetCurrentScreenOptions {
    */
   screenName: string | null;
   /**
+   * The class of the screen.
+   *
+   * If it is not set, the screen class on **Android** is the class of the
+   * activity. On **iOS**, it is the class of the view controller that shows
+   * the web view, which is `CAPBridgeViewController` unless your app uses a
+   * subclass.
+   *
    * Only available for Android and iOS.
    *
    * @default null

@@ -37,7 +37,9 @@ The Firebase iOS SDK has been updated to version `13.3.0`. See the [release note
 
 ### Screen class on iOS
 
-In a Capacitor 9 app, the Firebase SDK records a new screen class for the screen of the app on iOS. Before, it was `CAPBridgeViewController`. Now it is the name of the SwiftUI hosting controller of the app, which starts with `_TtGC7SwiftUI19UIHostingController`. This comes from the new entry point of Capacitor 9. You see it in `screen_view` events, unless you set the `screenClassOverride` option of `setCurrentScreen(...)`.
+In a Capacitor 9 app, the Firebase SDK can no longer take the screen class by itself on iOS. The screen of the app is now hosted by SwiftUI, and the name of that host is longer than the SDK allows. `setCurrentScreen(...)` therefore sends the class of the view controller that shows the web view, which is `CAPBridgeViewController` unless your app uses a subclass. This is the same value as before. Set the `screenClassOverride` option to send another one.
+
+The automatic screen reporting of the Firebase SDK still sees the SwiftUI host. If your app relies on it, call `setCurrentScreen(...)` for each screen, or turn the automatic reporting off with the `FirebaseAutomaticScreenReportingEnabled` key in your `Info.plist` file.
 
 ### `setConsent`
 

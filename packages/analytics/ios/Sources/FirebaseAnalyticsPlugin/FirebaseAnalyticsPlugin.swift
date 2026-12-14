@@ -170,7 +170,7 @@ public class FirebaseAnalyticsPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func setCurrentScreen(_ call: CAPPluginCall) {
-        let options = SetCurrentScreenOptions(call)
+        let options = SetCurrentScreenOptions(call, viewController: bridge?.viewController)
 
         implementation?.setCurrentScreen(options, completion: { error in
             if let error = error {

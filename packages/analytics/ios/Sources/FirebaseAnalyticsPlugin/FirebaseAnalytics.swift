@@ -102,14 +102,14 @@ import FirebaseAnalytics
 
     @objc public func setCurrentScreen(_ options: SetCurrentScreenOptions, completion: @escaping (Error?) -> Void) {
         let screenName = options.screenName
-        let screenClassOverride = options.screenClassOverride
+        let screenClass = options.screenClass
 
         var params = [String: Any]()
         if screenName != nil {
             params[AnalyticsParameterScreenName] = screenName
         }
-        if screenClassOverride != nil {
-            params[AnalyticsParameterScreenClass] = screenClassOverride
+        if screenClass != nil {
+            params[AnalyticsParameterScreenClass] = screenClass
         }
         DispatchQueue.main.async {
             Analytics.logEvent(AnalyticsEventScreenView,
