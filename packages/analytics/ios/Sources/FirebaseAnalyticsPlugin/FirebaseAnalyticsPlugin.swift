@@ -30,7 +30,7 @@ public class FirebaseAnalyticsPlugin: CAPPlugin, CAPBridgedPlugin {
     private var implementation: FirebaseAnalytics?
 
     override public func load() {
-        implementation = FirebaseAnalytics()
+        implementation = FirebaseAnalytics(plugin: self)
     }
 
     @objc func getAppInstanceId(_ call: CAPPluginCall) {

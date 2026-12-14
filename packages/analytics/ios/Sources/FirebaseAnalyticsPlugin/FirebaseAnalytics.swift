@@ -6,8 +6,10 @@ import FirebaseCore
 import FirebaseAnalytics
 
 @objc public class FirebaseAnalytics: NSObject {
+    private let plugin: FirebaseAnalyticsPlugin
 
-    override init() {
+    init(plugin: FirebaseAnalyticsPlugin) {
+        self.plugin = plugin
         super.init()
         // The App Check plugin must set its provider factory before Firebase is configured.
         let installProviderFactory = NSSelectorFromString("installProviderFactory")
@@ -104,14 +106,15 @@ import FirebaseAnalytics
         let screenName = options.screenName
         let screenClassOverride = options.screenClassOverride
 
-        var params = [String: Any]()
-        if screenName != nil {
-            params[AnalyticsParameterScreenName] = screenName
-        }
-        if screenClassOverride != nil {
-            params[AnalyticsParameterScreenClass] = screenClassOverride
-        }
         DispatchQueue.main.async {
+            var params = [String: Any]()
+            if screenName != nil {
+                params[AnalyticsParameterScreenName] = screenName
+            }
+            // Without a class, the SDK takes the class of the SwiftUI hosting controller, which is longer than the SDK allows.
+            if let screenClass = screenClassOverride ?? self.getBridgeViewControllerClassName() {
+                params[AnalyticsParameterScreenClass] = screenClass
+            }
             Analytics.logEvent(AnalyticsEventScreenView,
                                parameters: params)
         }
@@ -136,5 +139,12 @@ import FirebaseAnalytics
     @objc public func setUserProperty(_ options: SetUserPropertyOptions, completion: @escaping (Error?) -> Void) {
         Analytics.setUserProperty(options.value, forName: options.key)
         completion(nil)
+    }
+
+    private func getBridgeViewControllerClassName() -> String? {
+        guard let viewController = plugin.bridge?.viewController else {
+            return nil
+        }
+        return String(describing: type(of: viewController))
     }
 }

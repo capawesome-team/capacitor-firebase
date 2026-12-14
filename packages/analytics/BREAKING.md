@@ -35,10 +35,6 @@ The `firebase` peer dependency has been updated to version `^13.4.0`. Ensure you
 
 The Firebase iOS SDK has been updated to version `13.3.0`. See the [release notes](https://firebase.google.com/support/release-notes/ios) for the changes of the SDK.
 
-### Screen class on iOS
-
-In a Capacitor 9 app, the Firebase SDK records a new screen class for the screen of the app on iOS. Before, it was `CAPBridgeViewController`. Now it is the name of the SwiftUI hosting controller of the app, which starts with `_TtGC7SwiftUI19UIHostingController`. This comes from the new entry point of Capacitor 9. You see it in `screen_view` events, unless you set the `screenClassOverride` option of `setCurrentScreen(...)`.
-
 ### `setConsent`
 
 This affects every app that calls `setConsent(...)`. The method now takes one optional property for each consent type, so that one call sets several consent types. This is how the Firebase SDKs work. The `type` and `status` options and the `ConsentType` enum have been removed.

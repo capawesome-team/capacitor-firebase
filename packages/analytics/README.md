@@ -566,10 +566,10 @@ Only available for iOS.
 
 #### SetCurrentScreenOptions
 
-| Prop                      | Type                        | Description                         | Default           | Since |
-| ------------------------- | --------------------------- | ----------------------------------- | ----------------- | ----- |
-| **`screenName`**          | <code>string \| null</code> |                                     |                   | 0.1.0 |
-| **`screenClassOverride`** | <code>string \| null</code> | Only available for Android and iOS. | <code>null</code> | 0.1.0 |
+| Prop                      | Type                        | Description                                                                                                                                                                                                                                                                                       | Default           | Since |
+| ------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- | ----- |
+| **`screenName`**          | <code>string \| null</code> |                                                                                                                                                                                                                                                                                                   |                   | 0.1.0 |
+| **`screenClassOverride`** | <code>string \| null</code> | The class of the screen. If it is not set, the screen class on **Android** is the class of the activity. On **iOS**, it is the class of the view controller that shows the web view, which is `CAPBridgeViewController` unless your app uses a subclass. On the **Web**, no screen class is sent. | <code>null</code> | 0.1.0 |
 
 
 #### LogEventOptions
