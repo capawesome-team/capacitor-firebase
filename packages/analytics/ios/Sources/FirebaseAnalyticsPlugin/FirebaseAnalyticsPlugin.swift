@@ -30,7 +30,7 @@ public class FirebaseAnalyticsPlugin: CAPPlugin, CAPBridgedPlugin {
     private var implementation: FirebaseAnalytics?
 
     override public func load() {
-        implementation = FirebaseAnalytics()
+        implementation = FirebaseAnalytics(plugin: self)
     }
 
     @objc func getAppInstanceId(_ call: CAPPluginCall) {
@@ -170,7 +170,7 @@ public class FirebaseAnalyticsPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func setCurrentScreen(_ call: CAPPluginCall) {
-        let options = SetCurrentScreenOptions(call, viewController: bridge?.viewController)
+        let options = SetCurrentScreenOptions(call)
 
         implementation?.setCurrentScreen(options, completion: { error in
             if let error = error {
