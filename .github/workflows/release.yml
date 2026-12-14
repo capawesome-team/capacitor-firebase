@@ -38,5 +38,6 @@ jobs:
         uses: changesets/action@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
         with:
           publish-script: npm run release
+          version-script: npm run changeset:version
           commit-message: "chore(release): publish"
           pr-title: "chore(release): publish"

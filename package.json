@@ -24,6 +24,7 @@
     "affected:docgen": "turbo run docgen --affected",
     "affected:build": "turbo run build --affected",
     "changeset": "changeset",
+    "changeset:version": "changeset version && npm install --package-lock-only",
     "release": "npm run build && changeset publish",
     "release:preview": "pkg-pr-new publish './packages/*'",
     "postinstall": "patch-package",
