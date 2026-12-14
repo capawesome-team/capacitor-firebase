@@ -1,5 +1,29 @@
 # @capacitor-firebase/storage
 
+## 9.0.0
+
+### Major Changes
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): refactor(android)!: no longer read the Gradle version variables of the native SDKs (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat!: update to Capacitor 9 (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat!: update the Firebase SDKs to `firebase` 13.4.0, Firebase iOS SDK 13.3.0 and the versions of the Firebase Android BoM 35.3.0 (see `BREAKING.md`)
+
+- [`ce416c625bd31a88894ca4361e3b47139d6915fe`](https://github.com/capawesome-team/capacitor-firebase/commit/ce416c625bd31a88894ca4361e3b47139d6915fe) ([#1142](https://github.com/capawesome-team/capacitor-firebase/pull/1142)): feat(ios)!: remove CocoaPods support (see `BREAKING.md`)
+
+- [`cb5b40a34aab2df8745ae01293c19450326a9719`](https://github.com/capawesome-team/capacitor-firebase/commit/cb5b40a34aab2df8745ae01293c19450326a9719) ([#1099](https://github.com/capawesome-team/capacitor-firebase/pull/1099)): fix(ios)!: `getMetadata` now returns `generation` and `metadataGeneration` as strings (see `BREAKING.md`)
+
+- [`c2e9f479f34e2579b433ec7886f879c617bcee5a`](https://github.com/capawesome-team/capacitor-firebase/commit/c2e9f479f34e2579b433ec7886f879c617bcee5a) ([#1100](https://github.com/capawesome-team/capacitor-firebase/pull/1100)): fix(android)!: `listFiles` now returns the `path` of each file without a leading slash (see `BREAKING.md`)
+
+### Patch Changes
+
+- [`a4d2289fb0c17832da638a2b8913c3bcd00b4b51`](https://github.com/capawesome-team/capacitor-firebase/commit/a4d2289fb0c17832da638a2b8913c3bcd00b4b51) ([#1139](https://github.com/capawesome-team/capacitor-firebase/pull/1139)): fix: no longer load the `firebase` package when the CommonJS build is imported
+
+- [`a86c5a35fda956dbecca22d291fb4175c93c42e0`](https://github.com/capawesome-team/capacitor-firebase/commit/a86c5a35fda956dbecca22d291fb4175c93c42e0) ([#1185](https://github.com/capawesome-team/capacitor-firebase/pull/1185)): docs: describe when to call `useEmulator`
+
+- [`a86c5a35fda956dbecca22d291fb4175c93c42e0`](https://github.com/capawesome-team/capacitor-firebase/commit/a86c5a35fda956dbecca22d291fb4175c93c42e0) ([#1185](https://github.com/capawesome-team/capacitor-firebase/pull/1185)): fix(ios): reject `useEmulator` if the host is empty
+
 ## 8.7.0
 
 ### Patch Changes
