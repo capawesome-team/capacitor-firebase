@@ -1,5 +1,10 @@
 {
   "$schema": "https://turborepo.org/schema.json",
+  "globalDependencies": [
+    ".prettierrc.js",
+    "eslint.config.cjs",
+    "swiftlint.config.js"
+  ],
   "tasks": {
     "verify:android": {},
     "verify:ios": {},
