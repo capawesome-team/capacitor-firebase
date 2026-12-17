@@ -464,6 +464,7 @@ export interface FirebaseAuthenticationPlugin {
    * Updates the email address of the currently signed in user.
    *
    * @since 0.1.0
+   * @deprecated Use `verifyBeforeUpdateEmail(...)` instead.
    */
   updateEmail(options: UpdateEmailOptions): Promise<void>;
   /**
