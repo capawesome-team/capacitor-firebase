@@ -159,12 +159,6 @@ No configuration required for this plugin.
 
 A working example can be found here: [robingenz/capacitor-firebase-plugin-demo](https://github.com/robingenz/capacitor-firebase-plugin-demo)
 
-## Starter templates
-
-The following starter templates are available:
-
-- [Ionstarter Angular Firebase](https://ionstarter.dev/)
-
 ## Usage
 
 The following examples show how to force a test crash, record non-fatal exceptions, add context to crash reports, manage automatic data collection, and handle unsent reports. All methods are available on Android and iOS. On the Web, only `recordException(...)` and `log(...)` are available, see [Web](#web).
