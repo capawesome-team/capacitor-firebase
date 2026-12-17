@@ -1,5 +1,11 @@
 # Changelog
 
+## 9.1.0
+
+### Minor Changes
+
+- [`7bb9fbf930490cd176e2390d7e6dde5a80b46d83`](https://github.com/capawesome-team/capacitor-firebase/commit/7bb9fbf930490cd176e2390d7e6dde5a80b46d83) ([#1202](https://github.com/capawesome-team/capacitor-firebase/pull/1202)): feat: deprecate `updateEmail(...)`
+
 ## 9.0.0
 
 ### Major Changes
