@@ -80,12 +80,6 @@ No configuration required for this plugin.
 
 A working example can be found here: [robingenz/capacitor-firebase-plugin-demo](https://github.com/robingenz/capacitor-firebase-plugin-demo)
 
-## Starter templates
-
-The following starter templates are available:
-
-- [Ionstarter Angular Firebase](https://ionstarter.dev/)
-
 ## Usage
 
 The following examples show how to upload and download files, get a download URL, list files, read and update file metadata, delete files, and connect to the Cloud Storage emulator.
