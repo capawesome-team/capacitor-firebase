@@ -1,0 +1,50 @@
+name: Add labels from the issue form
+
+on:
+  issues:
+    types:
+      - opened
+
+permissions:
+  issues: write
+
+jobs:
+  add-labels:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add package and platform labels
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # NEVER interpolate the issue body into the script. It is user input.
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          # Prints the answer below the "### <label>" heading that GitHub renders for each form field.
+          read_field() {
+            awk -v heading="### $1" '
+              { sub(/\r$/, "") }
+              $0 == heading { found = 1; next }
+              found && /^### / { exit }
+              found && NF { print; exit }
+            ' <<< "$ISSUE_BODY"
+          }
+          # Turns a name like "Node.js" into "nodejs". ALWAYS drop commas, or gh adds each part as its own label.
+          to_slug() {
+            printf '%s' "$1" | tr '[:upper:] ' '[:lower:]-' | tr -cd 'a-z0-9-'
+          }
+
+          labels=()
+          plugin=$(read_field "Plugin")
+          if [ -n "$plugin" ]; then
+            labels+=(--add-label "package: $(to_slug "$plugin")")
+          fi
+          platforms=$(read_field "Platform(s)")
+          # GitHub renders a multi-select dropdown as "Android, iOS".
+          IFS=',' read -ra platform_list <<< "$platforms"
+          for platform in "${platform_list[@]}"; do
+            labels+=(--add-label "platform: $(to_slug "${platform# }")")
+          done
+
+          if [ ${#labels[@]} -gt 0 ]; then
+            gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" "${labels[@]}"
+          fi

@@ -2,4 +2,4 @@
 
 ## Reporting a Vulnerability
 
-Please report security vulnerabilities via email to [support@capawesome.io](mailto:support@capawesome.io).
+Please do not report security vulnerabilities in public issues. Report them via email to [security@capawesome.io](mailto:security@capawesome.io).
