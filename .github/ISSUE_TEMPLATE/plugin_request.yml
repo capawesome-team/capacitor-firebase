@@ -1,5 +1,5 @@
-name: ⚙️ Request a new plugin 
-title: "feat: "
+name: ⚙️ Request a new plugin
+title: "feat: add <name> plugin"
 description: Propose a new plugin for this project
 labels: ["feature", "needs: triage"]
 
@@ -8,17 +8,20 @@ body:
     attributes:
       label: Name
       description: Propose a human-readable name for the plugin.
-      placeholder: File Picker
+      placeholder: In-App Messaging
     validations:
       required: true
-  - type: checkboxes
+  - type: dropdown
     attributes:
       label: Platform(s)
       description: Select the platforms on which the plugin should be available.
+      multiple: true
       options:
-        - label: Android
-        - label: iOS
-        - label: Web
+        - Android
+        - iOS
+        - Web
+    validations:
+      required: true
   - type: textarea
     attributes:
       label: Description
@@ -27,15 +30,17 @@ body:
       required: true
   - type: textarea
     attributes:
+      label: Native APIs or SDKs
+      description: Link the native APIs or SDKs the plugin would use, if you know them.
+  - type: textarea
+    attributes:
       label: Additional context
       description: Add any other context or screenshots about the plugin request here.
   - type: checkboxes
     attributes:
-      label:  Before submitting 
+      label: Before submitting
       description: |
-        Please ensure your idea fulfills all of the following requirements.
+        Please read the [plugin request guidelines](https://capawesome.io/docs/contributing/plugin-requests/) first.
       options:
-      - label: I have read and followed the [plugin request guidelines](https://capawesome.io/docs/contributing/plugin-requests/).
-        required: true
-      - label: I have attached links to possibly related issues and discussions.
+      - label: I have searched the existing issues and discussions.
         required: true

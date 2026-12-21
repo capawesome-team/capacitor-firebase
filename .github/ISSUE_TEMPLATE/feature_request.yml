@@ -4,22 +4,35 @@ description: Suggest an idea for this project
 labels: ["feature", "needs: triage"]
 
 body:
-  - type: checkboxes
+  - type: dropdown
     attributes:
-      label: Plugin(s)
-      description: Select the plugins that this feature request affects.
+      label: Plugin
+      description: Select the plugin that this feature request affects.
       options:
-        - label: Analytics
-        - label: App
-        - label: App Check
-        - label: Authentication
-        - label: Crashlytics
-        - label: Cloud Firestore
-        - label: Cloud Functions
-        - label: Cloud Messaging
-        - label: Cloud Storage
-        - label: Performance
-        - label: Remote Config
+        - Analytics
+        - App
+        - App Check
+        - Authentication
+        - Crashlytics
+        - Firestore
+        - Functions
+        - Messaging
+        - Performance
+        - Remote Config
+        - Storage
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Platform(s)
+      description: Select the platforms that this feature request affects.
+      multiple: true
+      options:
+        - Android
+        - iOS
+        - Web
+    validations:
+      required: true
   - type: textarea
     attributes:
       label: Current problem
@@ -43,11 +56,9 @@ body:
       description: Add any other context or screenshots about the feature request here.
   - type: checkboxes
     attributes:
-      label:  Before submitting 
+      label: Before submitting
       description: |
-        Please ensure your idea fulfills all of the following requirements.
+        Please read the [feature request guidelines](https://capawesome.io/docs/contributing/feature-requests/) first.
       options:
-      - label: I have read and followed the [feature request guidelines](https://capawesome.io/docs/contributing/feature-requests/).
-        required: true
-      - label: I have attached links to possibly related issues and discussions.
+      - label: I have searched the existing issues and discussions.
         required: true
