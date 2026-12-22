@@ -1,7 +1,7 @@
 name: ⚙️ Request a new plugin
 title: "feat: add <name> plugin"
 description: Propose a new plugin for this project
-labels: ["feature", "needs: triage"]
+labels: ["type/feature", "state/needs-triage"]
 
 body:
   - type: input
