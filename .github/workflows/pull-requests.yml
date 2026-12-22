@@ -1,8 +1,7 @@
 name: Pull requests
 
 on:
-  # NEVER check out or run code from the pull request in this workflow. Its token can write.
-  pull_request_target:
+  pull_request:
     types:
       - opened
       - edited
