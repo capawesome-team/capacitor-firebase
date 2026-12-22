@@ -1,0 +1,16 @@
+name: Pull requests
+
+on:
+  # NEVER check out or run code from the pull request in this workflow. Its token can write.
+  pull_request_target:
+    types:
+      - opened
+      - edited
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  pull-requests:
+    uses: capawesome-team/.github/.github/workflows/pull-requests.yml@main

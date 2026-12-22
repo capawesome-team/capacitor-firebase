@@ -36,13 +36,13 @@ jobs:
           labels=()
           plugin=$(read_field "Plugin")
           if [ -n "$plugin" ]; then
-            labels+=(--add-label "package: $(to_slug "$plugin")")
+            labels+=(--add-label "package/$(to_slug "$plugin")")
           fi
           platforms=$(read_field "Platform(s)")
           # GitHub renders a multi-select dropdown as "Android, iOS".
           IFS=',' read -ra platform_list <<< "$platforms"
           for platform in "${platform_list[@]}"; do
-            labels+=(--add-label "platform: $(to_slug "${platform# }")")
+            labels+=(--add-label "platform/$(to_slug "${platform# }")")
           done
 
           if [ ${#labels[@]} -gt 0 ]; then
