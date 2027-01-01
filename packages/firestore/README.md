@@ -1283,7 +1283,7 @@ The `getCollection(...)` method reads the documents of a single collection at th
 
 ### Does the plugin work offline?
 
-Yes, you can enable offline persistence with the `enablePersistence(...)` method, which must be called before any other Firestore method. You can also disable and re-enable the use of the network with `disableNetwork()` and `enableNetwork()`. The persistent storage, including pending writes and cached documents, can be cleared with `clearPersistence()`, which must be called before the first read or write, or after `terminate()`.
+Yes. On Android and iOS, offline persistence is enabled by default. On the web it is disabled by default, and you enable it with the `enablePersistence(...)` method, which must be called before any other Firestore method. You can also disable and re-enable the use of the network with `disableNetwork()` and `enableNetwork()`. The persistent storage, including pending writes and cached documents, can be cleared with `clearPersistence()`, which must be called before the first read or write, or after `terminate()`.
 
 ### Can I use a Firestore database other than the default one?
 
